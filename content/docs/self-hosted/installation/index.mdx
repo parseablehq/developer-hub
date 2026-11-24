@@ -21,8 +21,7 @@ Parseable distributed cluster is recommended for production grade deployment. It
 
 In a Distributed deployment, multiple Ingestion nodes work together to ingest data, allowing for better scalability and load distribution. This setup supports ingestion from either a single high-volume data source or multiple independent sources, making it the recommended choice for handling large data streams efficiently. 
 
-- [Kubernetes: Enterprise without a license](/self-hosted/installation/distributed/k8s-helm-enterprise)
-- [Kubernetes: Enterprise with a license](/self-hosted/installation/distributed/k8s-helm-enterprise-license)
+- [Kubernetes](/self-hosted/installation/distributed/k8s-helm-enterprise)
 - [Docker Compose](/self-hosted/installation/distributed/docker-compose)
 - [Bare Metal and VMs](/self-hosted/installation/distributed/linux)
 - [Railway](/self-hosted/installation/distributed/railway)
@@ -37,7 +36,7 @@ The Standalone variant of the Parseable Observability Platform is designed for q
 
 In the Enterprise edition, standalone mode runs ingestion, query, Prism, PromQL, alerts, RBAC, and control APIs in one server process. It supports both `local-store` and object-store backends. SQL, PromQL, counts, log context, APM, agent-observability, correlation, and internal queries execute locally. Standalone mode avoids cluster synchronization, and local storage and background services are initialized and shut down in the same process. Arrow Flight queries read local staging data instead of forwarding recent-range queries to an ingestor. The combined server mounts the ingestion API, Prometheus remote-write API, and OTLP ingestion APIs.
 
-- [Kubernetes](/self-hosted/installation/standalone/k8s-oss)
+- [Kubernetes (OSS)](/self-hosted/installation/standalone/k8s-oss)
 - [Docker](/self-hosted/installation/standalone/docker)
 - [Bare Metal and VMs](/self-hosted/installation/standalone/linux)
 - [Railway](/self-hosted/installation/standalone/railway)
