@@ -29,9 +29,9 @@ service:
 ```
 ## Support for Protocol Buffers
 
-Parseable supports ingesting OpenTelemetry traces sent from OTEL collectors in Protocol Buffers format. Protobuf trace requests are decoded as `ExportTraceServiceRequest`. Payloads larger than the configured maximum event payload size are rejected before decoding. Malformed protobuf payloads return an invalid-request error beginning `Failed to decode protobuf message`.
+Parseable supports ingesting OpenTelemetry traces sent from OTEL collectors in Protobuf format. Protobuf trace requests are decoded as `ExportTraceServiceRequest`. Payloads larger than the configured maximum event payload size are rejected before decoding. Malformed protobuf payloads return an invalid-request error beginning `Failed to decode protobuf message`.
 
-Below is an example configuration of the OTEL collector to send traces to Parseable in Protocol Buffers format.
+Below is an example configuration of the OTEL collector to send traces to Parseable in Protobuf format.
 
 ```yaml
 exporters:

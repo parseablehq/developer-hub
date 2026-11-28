@@ -26,16 +26,6 @@ Charts can be added to dashboards from multiple sources:
 - **Keystone**: AI-generated insights can be added as dashboard tiles
 - **Chart Builder**: Build visualizations using the built-in chart builder
 
-### AI-Generated Heatmap Tiles
-
-Enterprise AI-generated dashboard and standalone tile schemas accept `chartType: "heatmap"`. AI-generated heatmaps require SQL/code tiles; PromQL AI-generated heatmaps are not supported.
-
-The heatmap configuration requires:
-
-- A non-empty categorical or time-bucket field in `config.axes.x.field`
-- Exactly one numeric field in `config.axes.y.field`
-- At least one non-empty categorical field in `config.axes.groupBy.field`
-
 ## Chart Builder Types
 
 There are two ways to build charts:
@@ -67,6 +57,9 @@ The chart builder follows a 3-step process to create powerful visualizations:
 - **Donut**: Similar to pie with a hollow center
 - **Query Value**: For displaying single metric values
 - **Gauge**: For showing progress or thresholds
+- **Scatter**: For plotting unconnected points using a numeric or time-based X field and a numeric Y field
+- **Bubble**: For plotting values using X, Y, and Radius fields
+- **Sankey**: For visualizing flows between sources and targets
 - **Heatmap**: For displaying values across time and categories with a color scale
 
 **Dataset Selection:**

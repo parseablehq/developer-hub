@@ -6,7 +6,7 @@ title: Release notes
 
 November 28, 2026
 
-Parseable v3.2.8 adds OTLP protobuf ingestion, coordinated schema resolution, heatmaps, expanded SQL tooling, and Enterprise standalone deployment and forecasting model management. It also improves authentication resilience, authorization, navigation, and query behavior while correcting metrics, charting, and standalone issues; some supplied changes had incomplete evidence, so this inventory is not exhaustive.
+Parseable v3.2.8 adds OTLP protobuf ingestion, coordinated schema resolution, heatmaps, expanded SQL tooling, Enterprise standalone deployment and forecasting model management. It also improves authentication resilience, authorization, navigation, and query behavior while correcting metrics, charting, and standalone issues.
 
 ### Features
 
@@ -21,17 +21,13 @@ Parseable v3.2.8 adds OTLP protobuf ingestion, coordinated schema resolution, he
 
 ### Improvements
 
+- **Revamped SQL Editor in UI:** Revamped Prism’s SQL editor for a faster, smoother, and more intuitive query-writing experience.
 - **Resilient OIDC startup:** Parseable now starts when OIDC discovery is unavailable and enables OIDC login after background discovery succeeds.
 - **Improved command palette:** The command palette now groups keyboard-navigable results, adds quick actions and navigation commands, and opens matching field groups automatically.
 - <EnterpriseBadge /> **Per-user AI artifacts:** Saved Keystones, tags, conversations, and Q&A agents are isolated by user within each tenant.
 - **Stricter query authorization:** PromQL and Arrow Flight schema operations now enforce credentials, tenant boundaries, and the relevant dataset or schema permissions.
-- <EnterpriseBadge /> **Unlimited trial streams:** Free and ProTrial Enterprise plans no longer limit users to five created streams across supported ingestion paths.
 - <EnterpriseBadge /> **Improved PromQL evaluation:** Histogram queries can use optimized execution paths and topk now selects winners independently at each evaluation timestamp.
-- <EnterpriseBadge /> **Shared Kubernetes chart:** OSS and Enterprise Kubernetes deployments now use the shared Parseable Helm chart instead of a separate Enterprise chart.
 - **Separate edition installers:** Dedicated OSS download scripts install Parseable while the default download scripts install Parseable Enterprise.
-- **Clearer settings states:** Settings now opens the appropriate default section at the base URL and shows clearer permission-denied messages.
-- **Safer alert destinations:** Outbound alert validation now treats well-known and local-use NAT64 prefixes as private destinations by default.
-- **Configurable storage concurrency:** Operators can configure process-wide object-store upload and stream synchronization concurrency limits.
 - **Graceful statistics responses:** Dataset statistics requests now return an empty successful response when collection is disabled or statistics are not yet available.
 
 ### Fixes
