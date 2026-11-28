@@ -3,7 +3,9 @@ title: Kubernetes
 ---
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 
-Install Parseable on Kubernetes with Helm. The Enterprise setup below lets you ingest up to 50 GB per month without a license file. If you want to use OSS, follow the [OSS setup steps](#install-parseable-oss).
+Install Parseable on Kubernetes with Helm. The Enterprise setup below lets you ingest up to 50 GB per month with the built-in license. If you want to use OSS, follow the [OSS setup steps](#install-parseable-oss).
+
+For Enterprise standalone with `local-store`, use the [standalone Kubernetes guide](/self-hosted/installation/standalone/kubernetes).
 
 ## Prerequisites
 
@@ -15,7 +17,7 @@ Before you begin, make sure you have:
 - An existing, empty object-store bucket with access credentials
 
 <Callout type="warning">
-  Upgrade to a Parseable Helm chart release that supports Enterprise without a license before applying these values. Use Enterprise image `v3.2.7` or later. Updating only the image tag on an older chart is not enough.
+  Use Helm chart `3.2.8` or later for this guide and Enterprise image `v3.2.8` or later for the Enterprise values. Updating only the image tag on an older chart is not enough.
 </Callout>
 
 Confirm the Kubernetes context and find an available storage class:
@@ -97,9 +99,9 @@ s3.access.key=minioadmin
 s3.secret.key=minioadmin
 s3.region=us-east-1
 s3.bucket=parseable
-addr=0.0.0.0:8000
 username=admin
 password=admin
+cluster.secret=$(openssl rand -hex 8)
 EOF
 ```
 
@@ -116,15 +118,15 @@ Use `s3-store` in [`enterprise-values.yaml`](#5-create-enterprise-valuesyaml).
 Create a file named `parseable-env-secret` using the bucket, region, access key, and secret key provided by your AWS administrator:
 
 ```bash
-cat <<'EOF' > parseable-env-secret
-addr=0.0.0.0:8000
+cat << EOF > parseable-env-secret
 username=admin
-password=<password>
+password=admin
 s3.url=<s3.url>
 s3.access.key=<s3.access.key>
 s3.secret.key=<s3.secret.key>
 s3.bucket=<s3.bucket>
 s3.region=<s3.region>
+cluster.secret=$(openssl rand -hex 8)
 EOF
 ```
 
@@ -141,12 +143,12 @@ Use `s3-store` in [`enterprise-values.yaml`](#5-create-enterprise-valuesyaml).
 Create a file named `parseable-env-secret` using the bucket details provided by your Google Cloud administrator:
 
 ```bash
-cat <<'EOF' > parseable-env-secret
-addr=0.0.0.0:8000
+cat << EOF > parseable-env-secret
 username=admin
-password=<password>
+password=admin
 gcs.url=<gcs.url>
 gcs.bucket=<gcs.bucket>
+cluster.secret=$(openssl rand -hex 8)
 EOF
 ```
 
@@ -163,14 +165,14 @@ Use `gcs-store` in [`enterprise-values.yaml`](#5-create-enterprise-valuesyaml).
 Create a file named `parseable-env-secret` using the storage account, container, and access key provided by your Azure administrator:
 
 ```bash
-cat <<'EOF' > parseable-env-secret
-addr=0.0.0.0:8000
+cat << EOF > parseable-env-secret
 username=admin
-password=<password>
+password=admin
 azr.access_key=<azr.access_key>
 azr.account=<azr.account>
 azr.container=<azr.container>
 azr.url=<azr.url>
+cluster.secret=$(openssl rand -hex 8)
 EOF
 ```
 
@@ -179,19 +181,13 @@ Use `blob-store` in [`enterprise-values.yaml`](#5-create-enterprise-valuesyaml).
 </Step>
 <Step>
 
-## 3. Create the Kubernetes Secrets
-
-Create one Secret for the object-store and administrator credentials, then another for communication between Enterprise pods. The generated cluster secret stays the same on later Helm upgrades.
+## 3. Create the Kubernetes Secret
 
 ```bash
 chmod 600 parseable-env-secret
 kubectl create secret generic parseable-env-secret \
   --namespace parseable \
   --from-env-file=parseable-env-secret
-
-kubectl create secret generic parseable-cluster-secret \
-  --namespace parseable \
-  --from-literal=cluster-secret="$(openssl rand -hex 16)"
 ```
 
 If you selected Google Cloud Storage, also create the service-account key Secret:
@@ -220,7 +216,10 @@ OSS and Enterprise Kubernetes deployments use the shared Helm chart from [`parse
 ```bash
 helm repo add parseable https://charts.parseable.com
 helm repo update parseable
+helm show chart parseable/parseable
 ```
+
+Confirm that the chart version is `3.2.8` or later.
 
 </Step>
 <Step>
@@ -245,16 +244,11 @@ parseable:
     #   secretKey: key.json
     #   mountPath: /var/secrets/google
 
-  clusterSecret:
-    enabled: true
-    secretName: parseable-cluster-secret
-    secretKey: cluster-secret
-
   enterprise:
     enabled: true
     image:
       repository: quay.io/parseablehq/parseable-enterprise
-      tag: "v3.2.7" # Must be v3.2.7 or later
+      tag: "v3.2.8"
       pullPolicy: Always
 
   distributed:
@@ -401,7 +395,6 @@ kubectl logs statefulset/parseable-querier --namespace parseable
 kubectl logs statefulset/parseable-ingestor --namespace parseable
 ```
 
-- An Enterprise image older than `v3.2.7` requires a license file. Use `v3.2.7` or later for the setup above.
 - `Pending` PVCs usually indicate an invalid storage class or unavailable volume provisioner.
 - `CreateContainerConfigError` usually indicates a missing Secret or Secret key.
 - Object-store authentication errors usually indicate incorrect credentials, permissions, endpoint, bucket, or container values.
@@ -412,11 +405,64 @@ kubectl logs statefulset/parseable-ingestor --namespace parseable
 
 ## Install Parseable OSS
 
-To install Parseable OSS in distributed mode, use the [OSS distributed example values](https://github.com/parseablehq/helm-charts/blob/main/charts/parseable/examples/oss-distributed.yaml). This deploys an ingestor and a querier.
+To install Parseable OSS in distributed mode, save the following values as `oss-distributed.yaml`. This deploys an ingestor and a querier.
+
+```yaml
+parseable:
+  deploymentMode: distributed
+
+  image:
+    repository: quay.io/parseablehq/parseable
+    tag: "v3.2.8"
+    pullPolicy: Always
+
+  store:
+    # MinIO and Amazon S3: s3-store
+    # Google Cloud Storage: gcs-store
+    # Azure Blob Storage: blob-store
+    type: s3-store
+    secretName: parseable-env-secret
+    # Google Cloud Storage only: uncomment this block.
+    # gcsCredentials:
+    #   secretName: parseable-gcs-key
+    #   secretKey: key.json
+    #   mountPath: /var/secrets/google
+
+  distributed:
+    ingestor:
+      replicas: 1
+      env:
+        RUST_LOG: warn
+      resources:
+        requests:
+          cpu: 1
+          memory: 512Mi
+        limits:
+          cpu: 2
+          memory: 2Gi
+      persistence:
+        staging:
+          enabled: true
+          storageClass: <storage-class>
+          accessMode: ReadWriteOnce
+          size: 5Gi
+
+    querier:
+      replicas: 1
+      env:
+        RUST_LOG: warn
+      resources:
+        requests:
+          cpu: 1
+          memory: 512Mi
+        limits:
+          cpu: 2
+          memory: 2Gi
+```
 
 1. Complete steps 1 and 2 above to create the namespace and choose an object store.
-2. In step 3, create only `parseable-env-secret` (and `parseable-gcs-key` if you use Google Cloud Storage). Skip `parseable-cluster-secret`.
-3. Complete step 4 to add the Parseable Helm repository. Save the linked values file as `oss-distributed.yaml`, set the object store, and replace `<storage-class>` with your StorageClass.
+2. In step 2, omit the `cluster.secret=$(openssl rand -hex 8)` line from the selected storage example. In step 3, create `parseable-env-secret` (and `parseable-gcs-key` if you use Google Cloud Storage).
+3. Complete step 4 to add the Parseable Helm repository. Set the object store in `oss-distributed.yaml` and replace `<storage-class>` with your StorageClass.
 
 4. Install with the OSS values:
 
