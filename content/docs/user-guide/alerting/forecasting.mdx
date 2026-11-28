@@ -10,11 +10,11 @@ We predict future data and alert you if it's expected to cross your limit.
 
 ### Forecasting models
 
-Enterprise forecasting supports Chronos-Bolt Tiny, Small, and Base. Chronos-Bolt Tiny and Small are embedded in release binaries. Chronos-Bolt Base can be downloaded separately.
+Enterprise forecasting supports Chronos-Bolt Tiny, Small, and Base through native Rust inference. Chronos-Bolt Tiny and Small are embedded in release binaries. Chronos-Bolt Base can be downloaded separately.
 
-You can select a forecasting model for counts, forecast, and anomaly workflows. This preference is stored per user. If the user does not have a `forecastModel` preference, `chronos-bolt-small` is used as the default.
+You can select a model for forecast, counts, and anomaly workflows. The supported preference values are `chronos-bolt-tiny`, `chronos-bolt-small`, and `chronos-bolt-base`. Each user's selection is stored in Enterprise preferences and is used by all three workflows. If the user does not have a `forecastModel` preference, `chronos-bolt-small` is used as the default.
 
-Forecast alerts retain the selected model in their metadata. A model selected as the default cannot be deleted until another model is made the default.
+Forecast alerts retain the selected forecast model in their metadata. A downloaded model cannot be deleted while it is the default; select another model as the default first.
 
 ### Configuration
 

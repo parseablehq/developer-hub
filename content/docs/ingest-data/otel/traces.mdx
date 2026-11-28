@@ -4,7 +4,7 @@ redirect_from:
   - /OpenTelemetry/traces
 ---
 
-Parseable ingests OpenTelemetry traces from OTEL collectors through the `/v1/traces` endpoint. The endpoint accepts `Content-Type: application/json` and `Content-Type: application/x-protobuf`. A missing or unsupported `Content-Type` returns a request error stating that `application/json` or `application/x-protobuf` is expected.
+Parseable ingests OpenTelemetry traces from OTEL collectors through the `/v1/traces` endpoint. The endpoint accepts `Content-Type: application/json` and `Content-Type: application/x-protobuf`. A missing or unsupported `Content-Type` returns an invalid-request error stating that `application/json` or `application/x-protobuf` is expected.
 
 Below is the sample configuration of the OTEL collector to send the traces to Parseable
 
@@ -29,7 +29,9 @@ service:
 ```
 ## Support for Protocol Buffers
 
-Parseable supports ingesting OpenTelemetry traces sent from OTEL collectors in Protocol Buffers format. Protobuf trace requests are decoded as `ExportTraceServiceRequest`. Below is an example configuration of the OTEL collector to send traces to Parseable in Protocol Buffers format.
+Parseable supports ingesting OpenTelemetry traces sent from OTEL collectors in Protocol Buffers format. Protobuf trace requests are decoded as `ExportTraceServiceRequest`. Payloads larger than the configured maximum event payload size are rejected before decoding. Malformed protobuf payloads return an invalid-request error beginning `Failed to decode protobuf message`.
+
+Below is an example configuration of the OTEL collector to send traces to Parseable in Protocol Buffers format.
 
 ```yaml
 exporters:

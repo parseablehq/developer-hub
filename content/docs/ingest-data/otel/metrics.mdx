@@ -330,4 +330,6 @@ Each metric record has data which is one of `sum` `gauge` `histogram` `exponenti
 
 Flattened summary and exponential-histogram rows include `data_point_flags` and `data_point_flags_description`. A `data_point_flags` value of `1` has the description `NO_RECORDED_VALUE_MASK`.
 
+The configured dataset field-count limit also applies to OTLP inputs. A field count equal to the limit is accepted; a field count above the limit is rejected.
+
 Each data has one or more data points. Each data point is stored as individual record in Parseable and all resource attributes, scope name, version, other metric elements such as metric name, description, metadata etc are copied in each ingested record. In the above example, there are 2 dataPoints under `sum` record, thus, Parseable stores the incoming event as 2 records making it simpler to query and analyse.

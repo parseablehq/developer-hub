@@ -28,7 +28,7 @@ Charts can be added to dashboards from multiple sources:
 
 ### AI-Generated Heatmap Tiles
 
-AI-generated dashboard and standalone tiles can use `chartType: "heatmap"`. Heatmaps require SQL/code tiles; PromQL heatmap tiles are rejected.
+Enterprise AI-generated dashboard and standalone tile schemas accept `chartType: "heatmap"`. AI-generated heatmaps require SQL/code tiles; PromQL AI-generated heatmaps are not supported.
 
 The heatmap configuration requires:
 
@@ -87,11 +87,17 @@ The configuration options vary based on your selected chart type:
 ![](../static/timeseries-plot.png)
 
 #### For Heatmaps:
-- Select a time field
-- Select a numeric value and aggregation
-- Add at least one group-by category
 
-PromQL heatmaps require matrix or range-query results containing multiple time series. Vector results are not plotted as heatmaps.
+Heatmaps are available for visual chart builder charts, code/SQL charts, and PromQL range-query tiles.
+
+Builder heatmaps require:
+- A time field
+- A numeric value with aggregation
+- At least one group-by category
+
+Heatmap cells use time on the X axis, grouped values on the Y axis, and color for the numeric value. Dashboard heatmaps display the configured X- and Y-axis titles.
+
+PromQL heatmaps require matrix or range-query results containing multiple time series. Instant-vector results are not plotted as heatmaps.
 
 Heatmaps display a color scale. They do not use the standard chart legend or crosshair.
 

@@ -7,14 +7,14 @@ redirect_from:
 
 ## Start Parseable
 
-The default installation scripts, `scripts/download.sh` and `scripts/download.ps1`, download Parseable Enterprise and install the executable as `parseable-enterprise`. Install it and start Parseable in local-store mode:
+The default installation scripts, `scripts/download.sh` and `scripts/download.ps1`, download Parseable Enterprise and install the executable as `parseable-enterprise`. They use the latest Parseable OSS GitHub release tag to download the corresponding Enterprise binary from `https://cdn.parseable.com/parseablepublicrelease/parseable-enterprise/<release-tag>/...`. Install it and start Parseable in local-store mode:
 
 ```sh
 curl -fsSL https://logg.ing/install | bash
 parseable-enterprise local-store
 ```
 
-On Windows x86_64, use the Enterprise installation script in PowerShell:
+On Windows x86_64/amd64, use the Enterprise installation script in PowerShell. It installs the executable as `parseable-enterprise.exe`:
 
 ```powershell
 powershell -c "irm https://logg.ing/install-windows | iex"

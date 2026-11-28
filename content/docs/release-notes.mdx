@@ -6,48 +6,50 @@ title: Release notes
 
 November 28, 2026
 
-Parseable v3.2.8 adds OTLP protobuf ingestion, heatmap visualizations, distributed schema resolution, expanded SQL workflows, and Enterprise forecasting model management and standalone deployment. It also strengthens authorization, improves operational resilience, and fixes PromQL, dashboard, metrics, and settings behavior.
+Parseable v3.2.8 adds OTLP protobuf ingestion, coordinated schema resolution, heatmaps, expanded SQL tooling, and Enterprise standalone deployment and forecasting model management. It also improves authentication resilience, authorization, navigation, and query behavior while correcting metrics, charting, and standalone issues; some supplied changes had incomplete evidence, so this inventory is not exhaustive.
 
 ### Features
 
-- **OTLP protobuf ingestion:** OTLP log, metric, and trace endpoints now accept Protocol Buffers in addition to JSON.
-- **Distributed schema resolution:** Distributed ingestors can reconcile new field names and types with a schema authority before writing data.
-- <EnterpriseBadge /> **Enterprise standalone mode:** Enterprise can run ingestion, querying, Prism, PromQL, alerts, RBAC, and control APIs together in one process with local or object storage.
-- **Heatmap visualizations:** Dashboards and the SQL editor can display heatmaps, including AI-generated heatmaps in Enterprise.
-- <EnterpriseBadge /> **Forecast model management:** Enterprise users can select, download, monitor, retry, and delete supported Chronos-Bolt forecasting models from My preferences.
-- **Expanded SQL workspace:** The SQL editor now provides dataset and schema browsing, starter templates, a saved-query library, and additional result visualizations.
-- **Revamped command palette:** The command palette now groups datasets, filters, and alerts and provides quick actions for alerts, dashboards, and Keystones.
-- **Table reset controls:** Logs Explore, SQL results, and Agent Runs now provide controls for restoring table defaults.
-- **Separate edition installers:** Dedicated scripts now install OSS as `parseable`, while the default scripts install Enterprise as `parseable-enterprise`.
+- **OTLP protobuf ingestion:** OTLP log, metric, and trace endpoints now accept Protocol Buffers payloads in addition to JSON.
+- **Coordinated schema resolution:** Distributed ingestors can coordinate unresolved field types through a schema authority and route conflicting values into typed sibling columns.
+- <EnterpriseBadge /> **Enterprise standalone deployment:** Enterprise can run ingestion, querying, Prism, PromQL, alerts, RBAC, and control APIs together in one process with local or object storage.
+- <EnterpriseBadge /> **Forecast model management:** Enterprise users can select Chronos-Bolt Tiny, Small, or Base for forecasting workflows and manage downloadable models through preferences and APIs.
+- **Dashboard heatmap charts:** Dashboards and the SQL editor can visualize supported builder, SQL, and PromQL range data as heatmaps.
+- <EnterpriseBadge /> **AI-generated heatmap tiles:** Enterprise AI-generated dashboards and standalone tiles can use heatmaps backed by SQL data.
+- **Expanded SQL workspace:** The SQL editor adds schema browsing, autocomplete, starter templates, saved-query management, multiple tabs, and additional visualizations.
+- **Table reset controls:** Logs Explore, SQL results, and Agent Runs now provide controls for restoring their table configuration.
 
 ### Improvements
 
-- **Resilient OIDC startup:** Parseable can start while OIDC discovery is unavailable and enable OIDC login after background discovery succeeds.
-- **Standalone query handling:** Standalone queries remain local, no longer require a cluster-secret prompt, and can run in Logs Explore before `latestEventAt` is available.
-- **Configurable storage concurrency:** Operators can configure process-wide limits for object-store uploads and stream synchronization.
-- **Stronger resource authorization:** Dataset, PromQL, Arrow Flight schema, and AI-resource access now use tighter permission, tenant, and user ownership boundaries.
-- <EnterpriseBadge /> **Improved PromQL execution:** Histogram queries can use sorted execution paths and `topk` now selects winners independently at each timestamp.
-- <EnterpriseBadge /> **Unlimited trial streams:** Free and ProTrial plans no longer limit users to five user-created streams.
-- <EnterpriseBadge /> **Shared Kubernetes chart:** OSS and Enterprise Kubernetes deployments now use the shared Helm chart.
-- **Safer alert targets:** Outbound alert validation now treats well-known and local-use NAT64 prefixes as private ranges requiring explicit authorization and allowlisting.
-- **Clearer statistics fallback:** Dataset statistics requests now return HTTP 200 with an empty object when collection is disabled or statistics are not yet available.
-- **Improved SQL workflows:** SQL tabs, saved-query actions, field controls, chart validation, and result-table layouts now provide more consistent editing behavior.
-- <EnterpriseBadge /> **Paid Pro workspace flow:** New cloud workspaces now use the Pro plan flow with work-email validation instead of offering a trial-plan choice.
+- **Resilient OIDC startup:** Parseable now starts when OIDC discovery is unavailable and enables OIDC login after background discovery succeeds.
+- **Improved command palette:** The command palette now groups keyboard-navigable results, adds quick actions and navigation commands, and opens matching field groups automatically.
+- <EnterpriseBadge /> **Per-user AI artifacts:** Saved Keystones, tags, conversations, and Q&A agents are isolated by user within each tenant.
+- **Stricter query authorization:** PromQL and Arrow Flight schema operations now enforce credentials, tenant boundaries, and the relevant dataset or schema permissions.
+- <EnterpriseBadge /> **Unlimited trial streams:** Free and ProTrial Enterprise plans no longer limit users to five created streams across supported ingestion paths.
+- <EnterpriseBadge /> **Improved PromQL evaluation:** Histogram queries can use optimized execution paths and topk now selects winners independently at each evaluation timestamp.
+- <EnterpriseBadge /> **Shared Kubernetes chart:** OSS and Enterprise Kubernetes deployments now use the shared Parseable Helm chart instead of a separate Enterprise chart.
+- **Separate edition installers:** Dedicated OSS download scripts install Parseable while the default download scripts install Parseable Enterprise.
+- **Clearer settings states:** Settings now opens the appropriate default section at the base URL and shows clearer permission-denied messages.
+- **Safer alert destinations:** Outbound alert validation now treats well-known and local-use NAT64 prefixes as private destinations by default.
+- **Configurable storage concurrency:** Operators can configure process-wide object-store upload and stream synchronization concurrency limits.
+- **Graceful statistics responses:** Dataset statistics requests now return an empty successful response when collection is disabled or statistics are not yet available.
 
 ### Fixes
 
-- <EnterpriseBadge /> **Stale metric handling:** Stale OTLP histogram and summary points no longer appear as counter resets or distort affected PromQL calculations.
-- **Cluster metrics collection:** Cluster metrics now work when the serving node uses TLS or runs in standalone mode.
-- **Dashboard chart correctness:** Dashboard previews, pie and donut mappings, exclusion filters, and chart field selection now behave correctly.
-- **Chart interaction fixes:** Chart range selection now clears stale hover state, and SQL chart clearing and value validation behave correctly.
-- **Metrics grouping preserved:** Switching Metrics views now preserves and restores selected grouping fields.
-- **Settings state corrections:** Settings now opens the appropriate default section and shows clearer access-denied states without changing the `/settings` URL.
-- **Typed filter removal:** Invalid custom values for typed filters remain removable instead of being converted to null.
-- **Retention editor initialization:** The retention editor now initializes from the dataset's saved retention duration.
+- <EnterpriseBadge /> **Correct stale metric handling:** Stale OTLP histogram and summary points no longer appear as counter resets or distort rate, increase, and histogram quantile results.
+- **Reliable standalone Explore queries:** Standalone Logs Explore can query newly ingested data before the stream's latest event timestamp becomes available.
+- **TLS cluster metrics collection:** Cluster metrics now read the serving node locally instead of calling its own TLS-enabled HTTP endpoints.
+- **Correct pie chart mapping:** Pie and donut charts now use the selected measure for values, aggregate repeated categories, and retain compatibility with legacy builder configurations.
+- **Correct exclusion filters:** Multi-value exclusion filters now require rows to differ from every excluded value.
+- **Reliable SQL chart validation:** SQL chart validation now accepts supported non-empty values and requires finite numeric values where numeric charts need them.
+- **Preserved metric grouping:** Switching Metrics views now preserves or restores selected grouping fields.
+- **Correct retention initialization:** The retention editor now starts from the dataset's saved duration and uses 30 days when no valid duration exists.
+- **Removable typed filters:** Custom filter values that cannot be coerced to a field type remain removable instead of becoming null values.
+- **Safer ingestion headers:** Invalid stream-name header bytes now return an invalid-header request error instead of causing an unwrap failure.
 
 ### Dependencies
 
-- <EnterpriseBadge /> **Native forecasting runtime:** Enterprise forecasting now uses native Rust inference instead of an embedded Python runtime and bundles the Tiny and Small model assets.
+No customer-facing changes in this category.
 
 ## v3.2.7
 

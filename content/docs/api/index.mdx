@@ -105,9 +105,11 @@ Parseable Enterprise exposes the following forecast-model routes through the Pan
 - `GET /models/{model}/status` returns a model's status. Possible statuses include `deleting`.
 - `DELETE /models/{model}/delete` deletes a model. After successful deletion, its status resets to `notStarted`.
 
-Only `chronos-bolt-base` is downloadable or deletable. Embedded models cannot be downloaded or deleted.
+Only `chronos-bolt-base` can be downloaded or deleted. Chronos-Bolt Tiny and Chronos-Bolt Small are embedded and cannot be downloaded or deleted.
 
 Deleting the current default model returns HTTP 409 with the code `forecastModelIsDefault`. Deleting a model during an active download returns HTTP 409 with the code `forecastModelDownloadActive`.
+
+Deleting Chronos-Bolt Base removes the loaded model, downloaded weights, checksum marker, and any partial download. Its status is `deleting` while deletion is in progress and resets to `notStarted` when deletion is complete.
 
 ## Authentication
 

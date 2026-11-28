@@ -70,6 +70,8 @@ Once you validate the selection
 
 Within each tenant, Keystones, their tags, and associated conversations are scoped to the user who owns them. Users cannot retrieve, update, list, or delete another user's Keystones. Q&A agents and continued conversations are also restricted to their owning user and tenant.
 
+When upgrading from legacy global storage, saved Keystones are migrated to the configured super-admin user. Conversations are migrated to their associated owner when the owner is known; otherwise, they are migrated to the super-admin.
+
 ## Configuration
 
 To enable Keystone, configure your LLM provider in your Parseable instance:
