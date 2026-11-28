@@ -67,7 +67,7 @@ password=admin
 EOF
 ```
 
-Use `local-store` in [`standalone-values.yaml`](#5-create-standalone-valuesyaml).
+Use `local-store` in [`enterprise-values.yaml`](#5-create-enterprise-valuesyaml).
 
 ### Option B: MinIO
 
@@ -236,9 +236,9 @@ Confirm that the chart version is `3.2.8` or later.
 </Step>
 <Step>
 
-## 5. Create `standalone-values.yaml`
+## 5. Create `enterprise-values.yaml`
 
-For Enterprise with `local-store`, create `standalone-values.yaml` with these values:
+For Enterprise with `local-store`, create `enterprise-values.yaml` with these values:
 
 ```yaml
 parseable:
@@ -249,7 +249,7 @@ parseable:
     image:
       repository: quay.io/parseablehq/parseable-enterprise
       tag: "v3.2.8"
-      pullPolicy: IfNotPresent
+      pullPolicy: Always
 
   store:
     type: local-store
@@ -295,7 +295,7 @@ You can render the chart before installing it:
 helm template parseable parseable \
   --repo https://charts.parseable.com \
   --namespace parseable \
-  --values ./standalone-values.yaml
+  --values ./enterprise-values.yaml
 ```
 
 This catches invalid storage combinations before anything is created in the
@@ -327,7 +327,7 @@ cluster.
 helm upgrade --install parseable parseable \
   --repo https://charts.parseable.com \
   --namespace parseable \
-  --values ./standalone-values.yaml \
+  --values ./enterprise-values.yaml \
   --wait --timeout 10m
 ```
 
@@ -380,7 +380,7 @@ kubectl logs statefulset/parseable-standalone --namespace parseable --tail=200
 
 The storage options and Secret commands in steps 1 through 4 also apply to OSS standalone. Choose any option in step 2, create its Kubernetes Secret in step 3, and add the Helm repository in step 4.
 
-For OSS, create a file named `standalone-values.yaml`:
+For OSS, create a file named `oss-standalone.yaml`:
 
 ```yaml
 parseable:
@@ -389,7 +389,7 @@ parseable:
   image:
     repository: quay.io/parseablehq/parseable
     tag: "v3.2.8"
-    pullPolicy: IfNotPresent
+    pullPolicy: Always
 
   store:
     # Local storage: local-store
@@ -430,13 +430,13 @@ parseable:
 
 Set `parseable.store.type` for the selected storage option. If you selected Google Cloud Storage, uncomment `parseable.store.gcsCredentials`. Replace each enabled volume's `<storage-class>` with a storage class returned by `kubectl get storageclass` and adjust volume sizes.
 
-Render the OSS values with the `helm template` command in step 5, then install:
+Render the OSS values with the `helm template` command in step 5, using `oss-standalone.yaml` as the values file, then install:
 
 ```bash
 helm upgrade --install parseable parseable \
   --repo https://charts.parseable.com \
   --namespace parseable \
-  --values ./standalone-values.yaml \
+  --values ./oss-standalone.yaml \
   --wait --timeout 10m
 ```
 

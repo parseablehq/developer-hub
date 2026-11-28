@@ -343,7 +343,7 @@ helm upgrade --install parseable parseable \
   --repo https://charts.parseable.com \
   --namespace parseable \
   --values ./enterprise-values.yaml \
-  --wait --timeout 10m  
+  --wait --timeout 10m
 ```
 
 </Step>
@@ -471,7 +471,7 @@ helm upgrade --install parseable parseable \
   --repo https://charts.parseable.com \
   --namespace parseable \
   --values ./oss-distributed.yaml \
-  --wait --timeout 10m   
+  --wait --timeout 10m
 ```
 
 5. Verify the ingestor and querier pods with `kubectl get pods -n parseable`. To open the console, run `kubectl port-forward service/parseable-querier-service 8000:80 -n parseable`, then visit `http://localhost:8000`.
