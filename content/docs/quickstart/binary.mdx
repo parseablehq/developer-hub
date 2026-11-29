@@ -7,18 +7,37 @@ redirect_from:
 
 ## Start Parseable
 
-Install the binary and start Parseable in local-store mode:
+### Enterprise
+
+Install Parseable Enterprise and start it in local-store mode:
 
 ```sh
 curl -fsSL https://logg.ing/install | bash
-parseable local-store
+parseable-enterprise local-store
 ```
 
-On Windows, use the installation script in PowerShell:
+On Windows x86_64/amd64, use the Enterprise installation script in PowerShell. It installs the executable as `parseable-enterprise.exe`:
 
 ```powershell
 powershell -c "irm https://logg.ing/install-windows | iex"
 ```
+
+### OSS
+
+Install Parseable OSS and start it in local-store mode:
+
+```sh
+curl -fsSL https://logg.ing/install-oss | bash
+parseable local-store
+```
+
+On Windows x86_64/amd64, use the OSS installation script in PowerShell. It installs the executable as `parseable.exe`:
+
+```powershell
+powershell -c "irm https://logg.ing/install-windows-oss | iex"
+```
+
+The shell installers support Linux x86_64, Linux ARM64, and macOS ARM64 release assets. Linux release binaries require glibc; the shell installers reject Alpine Linux and other musl-based systems.
 
 The local instance listens on port `8000`. Open [the Parseable console](http://localhost:8000) and sign in with the default credentials, `admin:admin`.
 

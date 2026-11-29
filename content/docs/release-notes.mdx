@@ -2,6 +2,56 @@
 title: Release notes
 ---
 
+## v3.2.8
+
+November 28, 2026
+
+Parseable v3.2.8 adds OTLP protobuf ingestion, coordinated schema resolution, heatmaps, expanded SQL tooling, Enterprise standalone deployment and forecasting model management. It also improves authentication resilience, authorization, navigation, and query behavior while correcting metrics, charting, and standalone issues.
+
+### Features
+
+- **OTLP protobuf ingestion:** OTLP log, metric, and trace endpoints now accept Protocol Buffers payloads in addition to JSON.
+- **Coordinated schema resolution:** Distributed ingestors can coordinate unresolved field types through a schema authority and route conflicting values into typed sibling columns.
+- <EnterpriseBadge /> **Enterprise standalone deployment:** Enterprise can run ingestion, querying, Prism, PromQL, alerts, RBAC, and control APIs together in one process with local or object storage.
+- <EnterpriseBadge /> **Forecast model management:** Enterprise users can select Chronos-Bolt Tiny, Small, or Base for forecasting workflows and manage downloadable models through preferences and APIs.
+- **Dashboard heatmap charts:** Dashboards and the SQL editor can visualize supported builder, SQL, and PromQL range data as heatmaps.
+- <EnterpriseBadge /> **AI-generated heatmap tiles:** Enterprise AI-generated dashboards and standalone tiles can use heatmaps backed by SQL data.
+- **Expanded SQL workspace:** The SQL editor adds schema browsing, autocomplete, starter templates, saved-query management, multiple tabs, and additional visualizations.
+- **Table reset controls:** Logs Explore, SQL results, and Agent Runs now provide controls for restoring their table configuration.
+
+### Improvements
+
+- **Revamped SQL Editor in UI:** Revamped Prism’s SQL editor for a faster, smoother, and more intuitive query-writing experience.
+- **Resilient OIDC startup:** Parseable now starts when OIDC discovery is unavailable and enables OIDC login after background discovery succeeds.
+- **Improved command palette:** The command palette now groups keyboard-navigable results, adds quick actions and navigation commands, and opens matching field groups automatically.
+- <EnterpriseBadge /> **Per-user AI artifacts:** Saved Keystones, tags, conversations, and Q&A agents are isolated by user within each tenant.
+- **Stricter query authorization:** PromQL and Arrow Flight schema operations now enforce credentials, tenant boundaries, and the relevant dataset or schema permissions.
+- <EnterpriseBadge /> **Improved PromQL evaluation:** Histogram queries can use optimized execution paths and topk now selects winners independently at each evaluation timestamp.
+- **Separate edition installers:** Dedicated OSS download scripts install Parseable while the default download scripts install Parseable Enterprise.
+- **Graceful statistics responses:** Dataset statistics requests now return an empty successful response when collection is disabled or statistics are not yet available.
+
+### Fixes
+
+- <EnterpriseBadge /> **Correct stale metric handling:** Stale OTLP histogram and summary points no longer appear as counter resets or distort rate, increase, and histogram quantile results.
+- **Reliable standalone Explore queries:** Standalone Logs Explore can query newly ingested data before the stream's latest event timestamp becomes available.
+- **TLS cluster metrics collection:** Cluster metrics now read the serving node locally instead of calling its own TLS-enabled HTTP endpoints.
+- **Correct pie chart mapping:** Pie and donut charts now use the selected measure for values, aggregate repeated categories, and retain compatibility with legacy builder configurations.
+- **Correct exclusion filters:** Multi-value exclusion filters now require rows to differ from every excluded value.
+- **Reliable SQL chart validation:** SQL chart validation now accepts supported non-empty values and requires finite numeric values where numeric charts need them.
+- **Preserved metric grouping:** Switching Metrics views now preserves or restores selected grouping fields.
+- **Correct retention initialization:** The retention editor now starts from the dataset's saved duration and uses 30 days when no valid duration exists.
+- **Removable typed filters:** Custom filter values that cannot be coerced to a field type remain removable instead of becoming null values.
+- **Safer ingestion headers:** Invalid stream-name header bytes now return an invalid-header request error instead of causing an unwrap failure.
+
+### Security fixes
+
+- **Protected alert-target credentials:** Alert-target APIs now redact stored credentials and enforce tighter authorization, preventing low-privilege users from reading tenant-wide notification secrets. See [GHSA-pgrq-8f73-x862](https://github.com/parseablehq/parseable/security/advisories/GHSA-pgrq-8f73-x862).
+- **Authenticated Arrow Flight schema access:** Arrow Flight schema requests now require authentication and dataset authorization, preventing unauthenticated disclosure of stream schemas. See [GHSA-xm3w-mjq8-mg6q](https://github.com/parseablehq/parseable/security/advisories/GHSA-xm3w-mjq8-mg6q).
+
+### Dependencies
+
+No customer-facing changes in this category.
+
 ## v3.2.7
 
 November 17, 2026

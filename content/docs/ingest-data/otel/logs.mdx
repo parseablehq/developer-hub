@@ -7,7 +7,7 @@ redirect_from:
   - /opentelemetry/opentelemetry-logs
 ---
 
-Parseable ingests OpenTelemetry logs over HTTP in JSON or Protocol Buffers format through the `/v1/logs` endpoint.
+Parseable enables ingesting OpenTelemetry logs sent from OTEL collectors in JSON or Protobuf format. Parseable exposes the `/v1/logs` endpoint, which accepts `Content-Type: application/json` and `Content-Type: application/x-protobuf`.
 
 Below is the sample configuration of the OTEL collector to send the logs to Parseable
 
@@ -29,9 +29,13 @@ service:
       exporters: [otlphttp/parseablelogs]
 ```
 
-## Protocol Buffers
+## Support for Protocol Buffers
 
-Parseable also supports ingesting the OpenTelemetry logs sent from the OTEL collectors in the Protocol Buffers format. Below is an example configuration of the OTEL collector to send the logs to Parseable in the Protocol Buffers format.
+Parseable supports ingesting OpenTelemetry logs sent from OTEL collectors in the Protobuf format. Protobuf requests are decoded as `ExportLogsServiceRequest`.
+
+Requests with a missing or unsupported `Content-Type` return an invalid-request error stating that `application/json` or `application/x-protobuf` is expected. Protobuf request bodies larger than the configured maximum event payload size are rejected before decoding. Malformed protobuf requests return an invalid-request error beginning with `Failed to decode protobuf message`.
+
+Below is an example configuration of the OTEL collector to send the logs to Parseable in the Protobuf format.
 
 ```yaml
 exporters:
