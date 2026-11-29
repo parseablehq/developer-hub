@@ -7,6 +7,8 @@ Install Parseable on Kubernetes with Helm. The Enterprise setup below lets you i
 
 For Enterprise standalone with `local-store`, use the [standalone Kubernetes guide](/self-hosted/installation/standalone/kubernetes).
 
+After installing either edition, use the [observability as code guide](/self-hosted/observability-as-code) to manage datasets, API keys, dashboards, and alerts with Helm.
+
 ## Prerequisites
 
 Before you begin, make sure you have:
@@ -346,9 +348,6 @@ helm upgrade --install parseable parseable \
   --wait --timeout 10m
 ```
 
-To manage datasets, API keys, dashboards, and alerts with this release, follow
-the [observability as code guide](/self-hosted/observability-as-code).
-
 </Step>
 <Step>
 
@@ -479,4 +478,3 @@ helm upgrade --install parseable parseable \
 
 5. Verify the ingestor and querier pods with `kubectl get pods -n parseable`. To open the console, run `kubectl port-forward service/parseable-querier-service 8000:80 -n parseable`, then visit `http://localhost:8000`.
 
-To manage datasets, API keys, dashboards, and alerts with this OSS release, follow the [observability as code guide](/self-hosted/observability-as-code).
