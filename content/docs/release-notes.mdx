@@ -43,6 +43,11 @@ Parseable v3.2.8 adds OTLP protobuf ingestion, coordinated schema resolution, he
 - **Removable typed filters:** Custom filter values that cannot be coerced to a field type remain removable instead of becoming null values.
 - **Safer ingestion headers:** Invalid stream-name header bytes now return an invalid-header request error instead of causing an unwrap failure.
 
+### Security fixes
+
+- **Protected alert-target credentials:** Alert-target APIs now redact stored credentials and enforce tighter authorization, preventing low-privilege users from reading tenant-wide notification secrets. See [GHSA-pgrq-8f73-x862](https://github.com/parseablehq/parseable/security/advisories/GHSA-pgrq-8f73-x862).
+- **Authenticated Arrow Flight schema access:** Arrow Flight schema requests now require authentication and dataset authorization, preventing unauthenticated disclosure of stream schemas. See [GHSA-xm3w-mjq8-mg6q](https://github.com/parseablehq/parseable/security/advisories/GHSA-xm3w-mjq8-mg6q).
+
 ### Dependencies
 
 No customer-facing changes in this category.
