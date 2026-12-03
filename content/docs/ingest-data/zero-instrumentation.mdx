@@ -32,7 +32,8 @@ You can deploy Vector using Helm on your Kubernetes cluster. We have created a v
 
 ```bash
 helm repo add vector https://helm.vector.dev
-wget https://www.parseable.com/blog/vector/vector-tetragon-values.yaml
+curl -fL -o vector-tetragon-values.yaml \
+  https://www.parseable.com/blog/vector/vector-tetragon-values.yaml
 helm install vector vector/vector --namespace vector --create-namespace --values vector-tetragon-values.yaml
 ```
 

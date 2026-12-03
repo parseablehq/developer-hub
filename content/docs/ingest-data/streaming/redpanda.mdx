@@ -16,8 +16,9 @@ Please ensure [Docker Compose](https://docs.docker.com/compose/) is installed on
 Then run the following commands to start the Docker Compose. It will deploy Redpanda, Redpanda Console, and Parseable (standalone).
 
 ```bash
-mkdir redpanda-parseable
-wget https://www.parseable.com/redpanda/docker-compose.yaml
+mkdir redpanda-parseable && cd redpanda-parseable
+curl -fL -o docker-compose.yaml \
+  https://www.parseable.com/redpanda/docker-compose.yaml
 docker-compose up -d
 ```
 

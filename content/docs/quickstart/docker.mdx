@@ -10,22 +10,54 @@ redirect_from:
 
 ## Start Parseable
 
-Install [Docker](https://www.docker.com/products/docker-desktop/) if it is not already available, then run:
+Install [Docker](https://www.docker.com/products/docker-desktop/) if it is not already available, then choose your Parseable edition.
+
+### Enterprise
 
 ```sh
-docker run -p 8000:8000 \
-  -p 8001:8001 \
-  -p 8002:8002 \
-  -v /tmp/parseable/data:/parseable/data \
-  -v /tmp/parseable/staging:/parseable/staging \
-  -e P_FS_DIR=/parseable/data \
-  -e P_STAGING_DIR=/parseable/staging \
+docker run --rm --name parseable-enterprise \
+  -v "$PWD/data/parseable-enterprise:/data" \
+  -e P_FS_DIR="/data/store" \
+  -e P_STAGING_DIR="/data/staging" \
+  -e P_USERNAME="admin" \
+  -e P_PASSWORD="admin" \
+  -p 8000:8000 \
+  quay.io/parseablehq/parseable-enterprise:latest \
+  parseable-enterprise local-store
+```
+
+### OSS
+
+```sh
+docker run --rm --name parseable \
+  -v "$PWD/data/parseable:/data" \
+  -e P_FS_DIR="/data/store" \
+  -e P_STAGING_DIR="/data/staging" \
+  -e P_USERNAME="admin" \
+  -e P_PASSWORD="admin" \
+  -p 8000:8000 \
   quay.io/parseablehq/parseable:latest \
   parseable local-store
 ```
 
 The container listens on port `8000`. Open [the Parseable console](http://localhost:8000) and sign in with the default credentials, `admin:admin`.
 
-## Verify and continue
+## Send a demo event
 
-When the console loads, follow the [quickstart](/get-started) to send one event to the `demo` dataset and confirm it appears in the log explorer. For production deployment options, see [self-hosted installation](/self-hosted/installation).
+In another terminal, send one JSON event to the `demo` dataset:
+
+```bash
+curl --location 'http://localhost:8000/api/v1/ingest' \
+  --header 'X-P-Stream: demo' \
+  --header 'Authorization: Basic YWRtaW46YWRtaW4=' \
+  --header 'Content-Type: application/json' \
+  --data '[{"message":"hello from Parseable"}]'
+```
+
+The authorization header uses the configured `admin:admin` credentials.
+
+## Verify it worked
+
+Open [the Parseable console](http://localhost:8000), select `demo` in the log explorer, and confirm that the event contains `"message": "hello from Parseable"`.
+
+If the event does not appear, confirm that the container is still running, then check the URL, credentials, and `X-P-Stream` header. For production deployment options, see [self-hosted installation](/self-hosted/installation).

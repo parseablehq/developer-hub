@@ -24,8 +24,8 @@ This document lists all the environment variables and HTTP headers supported by 
 | `P_PARQUET_COMPRESSION_ALGO` | `No` | Specify the compression algorithm to use for Parquet files. Support values are `UNCOMPRESSED`, `SNAPPY`, `GZIP`, `LZO`, `BROTLI`, `LZ4`, `ZSTD`. | `LZ4` | `GZIP` |
 | `P_OPENAI_API_KEY` | `No` | Specify your OpenAI API key to generate SQL automatically from plain text. | - | `sk-open-ai-api-key` |
 | `P_CORS` | `No` | Specify whether the server should enable/disable CORS. Supported values are `true` to disable, `false` to enable CORS | `true` | `false` |
-| `P_ALLOW_ORIGINS` | `No` | Comma-separated list of allowed CORS origins. Will be effective only if `P_CORS=true`. | `No` | Specify the memory threshold to use for Parseable server. | `100` | `80` |
-| `P_CPU_THRESHOLD` | `No` | Specify the CPU threshold to use for Parseable server. | `100` | `80` |
+| `P_ALLOW_ORIGINS` | `No` | Comma-separated list of allowed CORS origins. Effective only when `P_CORS=true`. | `-` | `https://app.example.com` |
+| `P_MEMORY_THRESHOLD` | `No` | Memory utilization threshold percentage for resource monitoring. | `100` | `80` |
 | `P_ENABLE_MULTIPART` | `No` | Enable multipart uploads to object store (S3, GCS, Azure Blob Store). When disabled, files are uploaded as a single object regardless of size. | `true` | `false` |
 | `P_MULTIPART_MIN_SIZE` | `No` | Minimum file size (in bytes) for multipart uploads to object store. Files smaller than this are uploaded as a single object. Minimum allowed value is `26214400` (25 MB). Will be effective only if `P_ENABLE_MULTIPART` is `true`. | `26214400` | `52428800` |
 | `P_MAX_CONCURRENT_OBJECT_STORE_UPLOADS` | `No` | Process-wide limit for concurrent object-store uploads. Missing, invalid, or zero values use the default. | `100` | `50` |

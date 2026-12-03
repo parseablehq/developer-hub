@@ -5,9 +5,7 @@ redirect_from:
 ---
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 
-This guide installs Parseable as a single standalone pod on Kubernetes. OSS supports local storage, MinIO, Amazon S3, Google Cloud Storage, and Azure Blob Storage. Enterprise standalone uses local storage and requires an Enterprise image tagged `v3.2.8` or later.
-
-To install Parseable OSS, follow the [OSS setup steps](#install-parseable-oss) at the end of this page.
+This guide installs Parseable Enterprise or OSS as a single standalone pod on Kubernetes. Enterprise standalone uses local storage. OSS supports local storage, MinIO, Amazon S3, Google Cloud Storage, and Azure Blob Storage.
 
 After installing either edition, use the [observability as code guide](/self-hosted/observability-as-code) to manage datasets, API keys, dashboards, and alerts with Helm.
 
@@ -56,6 +54,9 @@ installation and replace `parseable` in the commands below with that namespace.
 
 Choose exactly one storage option below. Replace every `<...>` placeholder in the selected option before creating the Kubernetes Secret.
 
+- Enterprise: choose local storage.
+- OSS: choose any supported storage option.
+
 After completing one option, continue to step 3.
 
 ### Option A: Local storage
@@ -69,7 +70,7 @@ password=admin
 EOF
 ```
 
-Use `local-store` in [`enterprise-values.yaml`](#5-create-enterprise-valuesyaml).
+Use `local-store` in the values file for your edition.
 
 ### Option B: MinIO
 
@@ -238,11 +239,16 @@ Confirm that the chart version is `3.2.8` or later.
 </Step>
 <Step>
 
-## 5. Create `enterprise-values.yaml`
+## 5. Create the values file
 
-For Enterprise with `local-store`, create `enterprise-values.yaml` with these values:
+Choose your Parseable edition.
 
-```yaml
+### Enterprise
+
+For Enterprise with `local-store`, run:
+
+```bash
+cat > parseable-values.yaml <<EOF
 parseable:
   deploymentMode: standalone
 
@@ -250,8 +256,8 @@ parseable:
     enabled: true
     image:
       repository: quay.io/parseablehq/parseable-enterprise
-      tag: "v3.2.8"
-      pullPolicy: Always
+      tag: "latest"
+      pullPolicy: IfNotPresent
 
   store:
     type: local-store
@@ -279,6 +285,7 @@ parseable:
           storageClass: <storage-class>
           accessMode: ReadWriteOnce
           size: 5Gi
+EOF
 ```
 
 The Enterprise image includes a built-in 50 GB license, so this installation needs no license Secret. The chart also accepts `latest` image tags, but a versioned tag makes the minimum version clear.
@@ -286,112 +293,19 @@ The Enterprise image includes a built-in 50 GB license, so this installation nee
 To enable OIDC, add the variables under `parseable.standalone.unified.env`. See
 the [OIDC guide](/user-guide/openid).
 
-Before continuing:
+### OSS
 
-1. Replace both `<storage-class>` values with a storage class returned by `kubectl get storageclass`.
-2. Adjust volume sizes for your workload.
-
-You can render the chart before installing it:
+Run:
 
 ```bash
-helm template parseable parseable \
-  --repo https://charts.parseable.com \
-  --namespace parseable \
-  --values ./enterprise-values.yaml
-```
-
-This catches invalid storage combinations before anything is created in the
-cluster.
-
-### Storage behavior
-
-- `staging.enabled: true` creates a staging PVC. `false` uses `emptyDir`, so pending staged data is lost if the Pod is replaced.
-- With `local-store`, `data.enabled: true` creates a data PVC. `false` uses `emptyDir`, so stored data is lost if the Pod is replaced.
-- If local-store data is disabled, staging must also be disabled. The chart rejects persistent staging with temporary local data.
-- Choose between PVC and `emptyDir` during installation. Changing that choice later requires recreating the StatefulSet.
-- Kubernetes rejects changing a volume claim template's `size` on an existing StatefulSet. If the StorageClass supports volume expansion, resize the generated PVC directly.
-
-<Callout type="warn">
-  **Upgrading to chart 3.1.0 or later**
-
-  New installations are not affected. If standalone Parseable was installed
-  with chart 3.0.2 or earlier, do not upgrade it directly. Create a separate
-  installation with chart 3.1.0 or later, migrate and verify the data, and then switch
-  traffic to the new installation.
-</Callout>
-
-</Step>
-<Step>
-
-## 6. Install Parseable
-
-```bash
-helm upgrade --install parseable parseable \
-  --repo https://charts.parseable.com \
-  --namespace parseable \
-  --values ./enterprise-values.yaml \
-  --wait --timeout 10m
-```
-
-</Step>
-<Step>
-
-## 7. Verify the installation
-
-```bash
-helm status parseable --namespace parseable
-kubectl get pods,pvc,services,statefulsets --namespace parseable
-```
-
-The Parseable pod should be `Running`, and every created PVC should be `Bound`.
-With the release name `parseable`, a standalone `local-store` install with both
-staging and data persistence enabled creates two PVCs:
-
-- `stage-volume-parseable-standalone-0`
-- `data-volume-parseable-standalone-0`
-
-</Step>
-<Step>
-
-## 8. Access Parseable
-
-```bash
-kubectl port-forward service/parseable-standalone-service 8000:80 --namespace parseable
-```
-
-Open `http://localhost:8000` and sign in with the username and password stored in `parseable-env-secret`.
-
-</Step>
-<Step>
-
-## 9. Troubleshooting
-
-```bash
-kubectl get events --namespace parseable --sort-by=.lastTimestamp
-kubectl describe pod --namespace parseable -l app.kubernetes.io/instance=parseable
-kubectl logs statefulset/parseable-standalone --namespace parseable --tail=200
-```
-
-- `Pending` PVCs usually indicate an invalid storage class or unavailable volume provisioner.
-- `CreateContainerConfigError` usually indicates a missing Secret or Secret key.
-
-</Step>
-</Steps>
-
-## Install Parseable OSS
-
-The storage options and Secret commands in steps 1 through 4 also apply to OSS standalone. Choose any option in step 2, create its Kubernetes Secret in step 3, and add the Helm repository in step 4.
-
-For OSS, create a file named `oss-standalone.yaml`:
-
-```yaml
+cat > parseable-values.yaml <<EOF
 parseable:
   deploymentMode: standalone
 
   image:
     repository: quay.io/parseablehq/parseable
-    tag: "v3.2.8"
-    pullPolicy: Always
+    tag: "latest"
+    pullPolicy: IfNotPresent
 
   store:
     # Local storage: local-store
@@ -428,18 +342,98 @@ parseable:
           storageClass: <storage-class>
           accessMode: ReadWriteOnce
           size: 5Gi
+EOF
 ```
 
-Set `parseable.store.type` for the selected storage option. If you selected Google Cloud Storage, uncomment `parseable.store.gcsCredentials`. Replace each enabled volume's `<storage-class>` with a storage class returned by `kubectl get storageclass` and adjust volume sizes.
+Set `parseable.store.type` for the storage option selected in step 2. For Google Cloud Storage, uncomment `parseable.store.gcsCredentials`.
 
-Render the OSS values with the `helm template` command in step 5, using `oss-standalone.yaml` as the values file, then install:
+Before continuing:
+
+1. Replace both `<storage-class>` values with a storage class returned by `kubectl get storageclass`.
+2. Adjust volume sizes for your workload.
+
+Render the values file before installing it:
 
 ```bash
-helm upgrade --install parseable parseable \
+helm template parseable parseable \
   --repo https://charts.parseable.com \
   --namespace parseable \
-  --values ./oss-standalone.yaml \
+  --values ./parseable-values.yaml
+```
+
+This catches invalid storage combinations before anything is created in the
+cluster.
+
+### Storage behavior
+
+- `staging.enabled: true` creates a staging PVC. `false` uses `emptyDir`, so pending staged data is lost if the Pod is replaced.
+- With `local-store`, `data.enabled: true` creates a data PVC. `false` uses `emptyDir`, so stored data is lost if the Pod is replaced.
+- If local-store data is disabled, staging must also be disabled. The chart rejects persistent staging with temporary local data.
+- Choose between PVC and `emptyDir` during installation. Changing that choice later requires recreating the StatefulSet.
+- Kubernetes rejects changing a volume claim template's `size` on an existing StatefulSet. If the StorageClass supports volume expansion, resize the generated PVC directly.
+
+<Callout type="warn">
+  **Upgrading to chart 3.1.0 or later**
+
+  New installations are not affected. If standalone Parseable was installed
+  with chart 3.0.2 or earlier, do not upgrade it directly. Create a separate
+  installation with chart 3.1.0 or later, migrate and verify the data, and then switch
+  traffic to the new installation.
+</Callout>
+
+</Step>
+<Step>
+
+## 6. Install Parseable
+
+```bash
+helm upgrade --install parseable parseable/parseable \
+  --namespace parseable \
+  --values ./parseable-values.yaml \
   --wait --timeout 10m
 ```
 
-Verify and access the OSS pod with the commands in steps 7 and 8. With S3, GCS, or Azure Blob Storage, permanent data is stored in the object store; the chart does not create or mount a data volume. Use an empty bucket or container for a new installation. Object-store authentication errors usually indicate incorrect credentials, permissions, endpoint, bucket, or container values.
+</Step>
+<Step>
+
+## 7. Verify the installation
+
+```bash
+helm status parseable --namespace parseable
+kubectl get pods,pvc,services,statefulsets --namespace parseable
+```
+
+The Parseable pod should be `Running`, and every created PVC should be `Bound`.
+With the release name `parseable`, a standalone `local-store` install with both
+staging and data persistence enabled creates two PVCs:
+
+- `stage-volume-parseable-standalone-0`
+- `data-volume-parseable-standalone-0`
+
+</Step>
+<Step>
+
+## 8. Access Parseable
+
+```bash
+kubectl -n parseable port-forward svc/parseable 8000:8000
+```
+
+Open `http://localhost:8000` and sign in with the username and password stored in `parseable-env-secret`.
+
+</Step>
+<Step>
+
+## 9. Troubleshooting
+
+```bash
+kubectl get events --namespace parseable --sort-by=.lastTimestamp
+kubectl describe pod --namespace parseable -l app.kubernetes.io/instance=parseable
+kubectl logs statefulset/parseable-standalone --namespace parseable --tail=200
+```
+
+- `Pending` PVCs usually indicate an invalid storage class or unavailable volume provisioner.
+- `CreateContainerConfigError` usually indicates a missing Secret or Secret key.
+
+</Step>
+</Steps>
