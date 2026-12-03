@@ -4,77 +4,94 @@ redirect_from:
   - /installation/standalone/linux
 ---
 
-This page explains the steps required to setup a systemd service for Parseable server in both S3 and local store mode.
+This page explains how to run Parseable as a systemd service. Binary installation and operating-system permissions are shared by both storage modes. Choose either local or S3 storage when you create the configuration and install the service.
 
 <Callout type="warn">
-The local store mode is recommended for testing purposes only. For production use, we recommend using S3 storage.
+Local storage is recommended for testing only. For production use, use an object store such as S3.
 </Callout>
 
-## Prerequisites
+## 1. Download the binary
 
-Parseable binary is available at `/usr/local/bin/`. Download the relevant binary from the release page.
-
-## Create configuration
+### Enterprise
 
 ```bash
-cat <<EOT >> /etc/default/parseable
+curl -fsSL https://logg.ing/install | sh
+sudo mv "$HOME/.parseable/bin/parseable-enterprise" /usr/local/bin/parseable-enterprise
+sudo chown root:root /usr/local/bin/parseable-enterprise
+sudo chmod 0755 /usr/local/bin/parseable-enterprise
+```
+
+### OSS
+
+```bash
+curl -fsSL https://logg.ing/install-oss | sh
+sudo mv "$HOME/.parseable/bin/parseable" /usr/local/bin/parseable
+sudo chown root:root /usr/local/bin/parseable
+sudo chmod 0755 /usr/local/bin/parseable
+```
+
+## 2. Create the service user and storage directories
+
+These commands create the user and group referenced by the systemd service. They also give that user permission to create files in the staging and local-data directories.
+
+```bash
+getent group parseable-user >/dev/null 2>&1 || sudo groupadd --system parseable-user
+id -u parseable-user >/dev/null 2>&1 || \
+  sudo useradd --system --gid parseable-user --no-create-home \
+  --shell /usr/sbin/nologin parseable-user
+sudo install -d -o parseable-user -g parseable-user -m 0750 \
+  /var/lib/parseable/staging /var/lib/parseable/data
+```
+
+## 3. Choose a storage mode
+
+### Local storage
+
+Create the environment file in your home directory, then move it to `/etc/default/`. Replace the example username and password before starting the service.
+
+```bash
+cat > "$HOME/parseable.env" <<'EOT'
 P_USERNAME="parseable"
 P_PASSWORD="parseable"
 P_ADDR="0.0.0.0:8000"
 P_STAGING_DIR="/var/lib/parseable/staging"
 P_FS_DIR="/var/lib/parseable/data"
 EOT
+chmod 0600 "$HOME/parseable.env"
+sudo mv "$HOME/parseable.env" /etc/default/parseable
+sudo chown root:parseable-user /etc/default/parseable
+sudo chmod 0640 /etc/default/parseable
 ```
 
-You can add additional environment variables to the `/etc/default/parseable` file as needed. You can find the details of all the environment variables in the [Environment Variables](/self-hosted/configuration) section.
-
-Download `parseable.local.service` in `/etc/systemd/system/`:
+Download the local-storage service file to your home directory. The conditional command updates `AssertFileIsExecutable` and `ExecStart` automatically when the Enterprise binary is installed.
 
 ```bash
-( cd /etc/systemd/system/; curl -O https://raw.githubusercontent.com/parseablehq/parseable/main/systemd/parseable.local.service )
+curl -fsSL \
+  -o "$HOME/parseable.local.service" \
+  https://raw.githubusercontent.com/parseablehq/parseable/main/systemd/parseable.local.service
+if [[ -x /usr/local/bin/parseable-enterprise ]]; then
+  sed -i 's|/usr/local/bin/parseable|/usr/local/bin/parseable-enterprise|g' \
+    "$HOME/parseable.local.service"
+fi
+sudo mv "$HOME/parseable.local.service" /etc/systemd/system/parseable.local.service
+sudo chown root:root /etc/systemd/system/parseable.local.service
+sudo chmod 0644 /etc/systemd/system/parseable.local.service
 ```
 
-### Start/Stop the service
-
-Once the service file is created, reload the systemd daemon and start the service.
+Reload systemd, enable the service, and start it:
 
 ```bash
-systemctl enable parseable.local.service
-service parseable start
+sudo systemctl daemon-reload
+sudo systemctl enable parseable.local.service
+sudo systemctl start parseable.local.service
 ```
 
-You can check the status of the service using the following command.
+### S3 storage
+
+Create the environment file in your home directory. Replace every placeholder with the relevant value before moving the file to `/etc/default/`.
 
 ```bash
-service parseable status
-```
-
-You can now access Parseable at the address `http://localhost:8000` (default configuration). If you added `P_ADDR` to the config file, please access the correct URL accordingly.
-
-To check logs, use `journalctl`, like:
-
-```bash
-journalctl -eu parseable.local.service
-```
-
-If you want to disable / uninstall Parseable, run the below command.
-
-```bash
-systemctl disable parseable.local.service
-```
-
-## Setup Parseable with S3 Storage
-
-Prerequisites
-- Parseable binary is available at `/usr/local/bin/`. Download the relevant binary from the [release page](https://github.com/parseablehq/parseable/releases).
-- S3 or compatible object store URL, access key, secret key, and bucket name to be used as storage.
-
-## Create configuration
-
-Please ensure to replace the placeholders with the relevant values.
-
-```bash
-cat <<EOT >> /etc/default/parseable
+cat > "$HOME/parseable.env" <<'EOT'
 P_USERNAME=<username>
 P_PASSWORD=<password>
 P_ADDR="0.0.0.0:8000"
@@ -85,39 +102,59 @@ P_S3_SECRET_KEY=<secret-key>
 P_S3_REGION=<region>
 P_S3_URL="https://s3.<region>.amazonaws.com"
 EOT
+chmod 0600 "$HOME/parseable.env"
+sudo mv "$HOME/parseable.env" /etc/default/parseable
+sudo chown root:parseable-user /etc/default/parseable
+sudo chmod 0640 /etc/default/parseable
 ```
 
-Download `parseable.s3.service` in `/etc/systemd/system/`:
+Download the S3 service file to your home directory. The conditional command updates `AssertFileIsExecutable` and `ExecStart` automatically when the Enterprise binary is installed.
 
 ```bash
-cd /etc/systemd/system/
-curl -O https://raw.githubusercontent.com/parseablehq/parseable/main/systemd/parseable.s3.service
+curl -fsSL \
+  -o "$HOME/parseable.s3.service" \
+  https://raw.githubusercontent.com/parseablehq/parseable/main/systemd/parseable.s3.service
+if [[ -x /usr/local/bin/parseable-enterprise ]]; then
+  sed -i 's|/usr/local/bin/parseable|/usr/local/bin/parseable-enterprise|g' \
+    "$HOME/parseable.s3.service"
+fi
+sudo mv "$HOME/parseable.s3.service" /etc/systemd/system/parseable.s3.service
+sudo chown root:root /etc/systemd/system/parseable.s3.service
+sudo chmod 0644 /etc/systemd/system/parseable.s3.service
 ```
 
-### Start/Stop the service
-Once the service file is created, reload the systemd daemon and start the service.
+Reload systemd, enable the service, and start it:
 
 ```bash
-systemctl enable parseable.s3.service
-service parseable start
+sudo systemctl daemon-reload
+sudo systemctl enable parseable.s3.service
+sudo systemctl start parseable.s3.service
 ```
 
-You can check the status of the service using the following command.
+You can add more environment variables to `/etc/default/parseable` for either storage mode. See [Environment Variables](/self-hosted/configuration) for all available options.
+
+## 4. Check and manage the service
+
+Use the unit for your selected storage mode:
 
 ```bash
-service parseable status
+# Local storage
+sudo systemctl status parseable.local.service
+sudo journalctl -eu parseable.local.service
+
+# S3 storage
+sudo systemctl status parseable.s3.service
+sudo journalctl -eu parseable.s3.service
 ```
 
-You can now access Parseable at the address `http://localhost:8000` (default configuration). If you added `P_ADDR` to the config file, please access the correct URL accordingly.
+Parseable is available at `http://localhost:8000` with the default configuration. If you changed `P_ADDR`, use the configured address instead.
 
-To check logs, use `journalctl`, like:
-
-```bash
-journalctl -eu parseable.s3.service
-```
-
-In case you want to disable or uninstall Parseable, run the below given command.
+Stop and disable the relevant service:
 
 ```bash
-systemctl disable parseable.s3.service
+# Local storage
+sudo systemctl disable --now parseable.local.service
+
+# S3 storage
+sudo systemctl disable --now parseable.s3.service
 ```
