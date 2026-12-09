@@ -133,11 +133,18 @@ Refer to [OIDC](/user-guide/openid) section for more details.
 
 Parseable Enterprise starts with a built-in license for up to 50 GB of ingestion per month for 12 months.
 
+<Callout type="info">
+  The `P_LICENSE_*` variables are deprecated as of release 3.2.8 and will be removed in 4.0.
+</Callout>
+
 This section lists environment variables that apply only to Parseable Enterprise deployments.
 
 | Variable Name | Required | Description | Default | Example |
 | --- | --- | --- | --- | --- |
 | `P_CLUSTER_SECRET` | `Yes` for distributed modes | Shared secret used to authenticate inter-node communication within a Parseable Enterprise cluster. Distributed modes require this value. Standalone startup does not require or prompt for it. | `-` | `<random-256-bit-secret>` |
+| `P_LICENSE_DATA_FILE_PATH` | `No` | Local path to the paid Parseable Enterprise license data file (JSON). | `-` | `/etc/parseable/license.json` |
+| `P_LICENSE_SIGNATURE_FILE_PATH` | `No` | Local path to the raw (binary) paid-license signature file. Set this or `P_LICENSE_SIGNATURE_BASE64` when applying a paid license. | `-` | `/etc/parseable/license.sig` |
+| `P_LICENSE_SIGNATURE_BASE64` | `No` | Base64-encoded paid-license signature. Takes priority over `P_LICENSE_SIGNATURE_FILE_PATH` when both are set. | `-` | `MEUCIQDx...==` |
 | `P_INGESTOR_URL_INFO` | `No` | Public ingestor URL exposed by the `/about` endpoint and used by the OTel generator. Set this to the externally reachable URL of your ingestor(s). | `-` | `https://ingest.example.com` |
 | `P_SERVER_LOGS_FILE_PATH` | `No` | File path where Parseable server logs are written. If unset, server logs are not persisted to file. | `-` | `/var/log/parseable/server.log` |
 | `P_AUDIT_LOGS_FILE_PATH` | `No` | File path where Parseable audit logs (JSON) are written. If unset, audit logs are not persisted to file. | `-` | `/var/log/parseable/audit.log` |
