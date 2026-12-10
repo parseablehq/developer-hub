@@ -19,6 +19,29 @@ Integrate Parseable with email to:
 - Email credentials configured
 - Parseable instance with alerting configured
 
+## Enterprise SMTP connector
+
+In Parseable Enterprise, administrators can manage one SMTP connector per tenant through these endpoints:
+
+- `GET /api/v1/notifications/smtp`
+- `PUT /api/v1/notifications/smtp`
+- `DELETE /api/v1/notifications/smtp`
+- `POST /api/v1/notifications/smtp/enable`
+- `POST /api/v1/notifications/smtp/disable`
+
+The supported provider presets and requirements are:
+
+| Provider | Server | Security | Authentication |
+|----------|--------|----------|----------------|
+| Gmail | `smtp.gmail.com:587` | STARTTLS | Username and password |
+| Outlook | `smtp.office365.com:587` | STARTTLS | Username and password |
+| Resend | `smtp.resend.com:465` | Implicit TLS | Username `resend` and `apiKey` |
+| Custom SMTP | Administrator-supplied host, port, and security | Administrator supplied | Optional; when authentication is used, both username and password are required |
+
+`PUT` requires `testRecipient`. Parseable sends a connection-test email and stores the candidate configuration only after the SMTP server accepts the message. `GET` never returns the password or API key.
+
+Disabling a connector retains its SMTP configuration. Deleting it removes the configuration from object storage. An enabled connector can send email with PDF attachments.
+
 ## Webhook Integration
 
 Create a webhook service to send email notifications:

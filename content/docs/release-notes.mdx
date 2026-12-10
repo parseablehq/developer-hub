@@ -2,6 +2,51 @@
 title: Release notes
 ---
 
+## v3.2.9
+
+December 10, 2026
+
+Parseable v3.2.9 adds stronger query resource controls, new authentication and administration options, and expanded in-product query and release workflows. It also improves recent-data queries, navigation continuity, chart precision, and reliability across OSS and Enterprise deployments.
+
+### Features
+
+- **Memory-aware query admission:** Queries now use configurable concurrency and memory-aware admission controls, with cancellation on client disconnects and one exclusive retry for eligible non-streaming memory failures.
+- **Authoritative OIDC role synchronization:** Administrators can optionally make provider group roles authoritative at each OIDC login instead of retaining roles previously assigned in Parseable.
+- **Query cancellation controls:** Running SQL and PromQL queries can now be cancelled directly from their editors.
+- **Latest-first limited queries:** Eligible bounded event queries with a limit and no explicit ordering now return the latest rows first by default.
+- **In-product release highlights:** A new What's new drawer presents release highlights, documentation links, and current-version status.
+- <EnterpriseBadge /> **Configurable Basic authentication:** Enterprise administrators can disable Basic authentication outside ingestion APIs, while the login page adapts to show OAuth access only.
+- <EnterpriseBadge /> **Managed SMTP connectors:** Enterprise administrators can configure, test, enable, disable, and delete one encrypted SMTP connector per tenant.
+- <EnterpriseBadge /> **Default license activation:** New Enterprise default licenses can require administrator activation with a valid business email before ingestion and queries are available.
+
+### Improvements
+
+- **Fresher staging query results:** Queries and counts now read recent staging files directly, include rows before manifest upload, and prioritize newer staged data for limited queries.
+- **Faster latest-first queries:** Manifest statistics, ordered file scans, and distributed aggregate pushdown reduce unnecessary work for eligible queries.
+- **Persistent investigation navigation:** Telemetry navigation now preserves eligible datasets, time context, filters, queries, and trace context across supported workflows.
+- **Safer confirmation dialogs:** Destructive-action dialogs now show a copyable confirmation value and submit on Enter only after an exact match.
+- **Dashboard title portability:** Dashboard exports include the dashboard title, and imports can use that title when it has not been manually edited.
+- <EnterpriseBadge /> **Expanded supported AI models:** Enterprise AI support adds newer OpenAI and Anthropic models and updates token pricing and Anthropic request handling.
+- <EnterpriseBadge /> **Clearer Enterprise actions:** Enterprise screens now provide role-aware license renewal, LLM setup guidance, and restrictions for unsupported Smart Cache configurations.
+- <EnterpriseBadge /> **More precise APM rates:** Enterprise APM insights now show greater error-rate precision, normalized request rates, and placeholders for missing values.
+- **Enterprise AI upgrade guidance:** Non-Enterprise users now see an Enterprise upgrade prompt when attempting AI alert analysis.
+
+### Fixes
+
+- **Authenticated Flight query failures:** Authenticated Flight queries no longer fail before returning results because execution metrics lacked a tenant label.
+- **Standalone schema persistence:** Standalone restarts no longer replace persisted stream schemas with empty schemas or recreate deleted streams during reload.
+- **Filtered limit result counts:** Filtered queries with limits now scan additional files when statistics cannot prove that enough matching rows were selected.
+- **Distributed role deletion:** Role deletions initiated through a querier are now synchronized to ingestors.
+- **Fractional metric chart scaling:** Metric charts now preserve small fractional values in axes and tooltips instead of rounding or scaling them as integers.
+- **Final-minute query coverage:** Custom query end times with remaining seconds or milliseconds are rounded up to avoid omitting records from the final minute.
+- **Schema detection recovery:** Schema detection now resets after failed requests and prevents duplicate requests while detection is active.
+- <EnterpriseBadge /> **Enterprise query permit lifetime:** Enterprise query paths now retain admission permits while results are consumed and return a server-busy error after sustained sorted-stream memory pressure.
+
+### Dependencies
+
+- **Rust and server dependencies:** Server dependencies are updated and building Parseable now requires Rust 1.95.0.
+- **Frontend dependency updates:** Application and development dependencies are updated, including Ant Design and Moment.
+
 ## v3.2.8
 
 November 28, 2026

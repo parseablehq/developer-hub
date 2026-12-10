@@ -41,6 +41,12 @@ The plugin works in **Dashboards** and **Explore**, but is **not** supported in 
 
 A useful side benefit: the same plugin lets you build dashboards from logs, traces, and metrics together — all telemetry signals in one place.
 
+## Cancelling a query
+
+While a PromQL query is running, the **Run** button changes to **Cancel** and displays a loading spinner. Select **Cancel** to stop active `promql` and `promql-instant` requests for the current stream and applied queries.
+
+Cancelled result views display **Query cancelled**. Running a new query clears the cancelled state.
+
 ## API Endpoints
 
 All endpoints require the `Authorization` header with a valid Parseable credential (basic auth). All query and metadata endpoints require the `Query` action permission. Instant queries, range queries, series metadata, label metadata, label values, TSDB status, and cardinality endpoints authorize access to the requested stream. The remote write endpoint requires the `Ingest` action permission.

@@ -17,6 +17,12 @@ Parseable provides a powerful SQL editor that allows you to query your telemetry
 
 You can also start with one of six templates: `Recent events`, `Total count`, `Events over time`, `Latest 10 rows`, `Daily trend`, or `Unique values`. Selecting a template fills the editor and runs the query against the first available dataset.
 
+## Run and Cancel Queries
+
+While a query is running, the Run button changes to Cancel and displays a loading spinner. Click Cancel to stop the active `fetch-sql-query` and `fetch-sql-count` requests. The result view then displays `Query cancelled`.
+
+The SQL keyboard shortcut does not start another query while a query is already running. Running a new query clears the cancelled state.
+
 ## Features
 
 - **Full SQL Support** - Use standard SQL queries to analyze your data
