@@ -12,7 +12,6 @@ This document lists all the environment variables and HTTP headers supported by 
 | --- | --- | --- | --- | --- |
 | `P_USERNAME` | `Yes` | Username for the admin user. Will be used to access API and UI. | admin | `AKIAIOSFODNN7` |
 | `P_PASSWORD` | `Yes` | Password for the admin user. Will be used to access API and UI. | admin | `wJalrXUtnaYrOq7phc6l` |
-| `P_BASIC_AUTH_DISABLE` | `No` | Reject Basic authentication outside ingestion APIs when set to `true`. Ingestion APIs continue to accept Basic authentication. Missing or invalid values use the default. | `false` | `true` |
 | `RUST_LOG` | `No` | Control the log level of Parseable server. By default, all logging is disabled, except for the error level. Refer the docs here for possible values. | error | `info` |
 | `P_ADDR` | `No` | Address (IP Address and Port without the scheme) on which the Parseable server would listen for new connections. | `127.0.0.1:8000` | `127.0.0.1:7000` |
 | `P_GRPC_PORT` | `No` | Port to be used for gRPC response. | `8001` | `5001` |
