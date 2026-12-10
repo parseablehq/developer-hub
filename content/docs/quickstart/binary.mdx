@@ -7,21 +7,86 @@ redirect_from:
 
 ## Start Parseable
 
-Install the binary and start Parseable in local-store mode:
+### Enterprise
+
+#### Linux and macOS
 
 ```sh
-curl -fsSL https://logg.ing/install | bash
-parseable local-store
+curl -fsSL https://logg.ing/install | sh
+
+export P_USERNAME=admin
+export P_PASSWORD=admin
+export P_STAGING_DIR=./staging
+export P_FS_DIR=./data
+export P_ADDR=0.0.0.0:8000
+
+~/.parseable/bin/parseable-enterprise local-store
 ```
 
-On Windows, use the installation script in PowerShell:
+#### Windows PowerShell
 
 ```powershell
-powershell -c "irm https://logg.ing/install-windows | iex"
+powershell -NoProfile -Command "irm https://logg.ing/install-windows | Out-String | iex"
+
+$env:P_USERNAME = "admin"
+$env:P_PASSWORD = "admin"
+$env:P_STAGING_DIR = ".\staging"
+$env:P_FS_DIR = ".\data"
+$env:P_ADDR = "0.0.0.0:8000"
+
+& "$HOME\.parseable\bin\parseable-enterprise.exe" local-store
 ```
+
+### OSS
+
+#### Linux and macOS
+
+```sh
+curl -fsSL https://logg.ing/install-oss | sh
+
+export P_USERNAME=admin
+export P_PASSWORD=admin
+export P_STAGING_DIR=./staging
+export P_FS_DIR=./data
+export P_ADDR=0.0.0.0:8000
+
+~/.parseable/bin/parseable local-store
+```
+
+#### Windows PowerShell
+
+```powershell
+powershell -NoProfile -Command "irm https://logg.ing/install-windows-oss | Out-String | iex"
+
+$env:P_USERNAME = "admin"
+$env:P_PASSWORD = "admin"
+$env:P_STAGING_DIR = ".\staging"
+$env:P_FS_DIR = ".\data"
+$env:P_ADDR = "0.0.0.0:8000"
+
+& "$HOME\.parseable\bin\parseable.exe" local-store
+```
+
+The shell installers support Linux x86_64, Linux ARM64, and macOS ARM64 release assets. Linux release binaries require glibc; the shell installers reject Alpine Linux and other musl-based systems.
 
 The local instance listens on port `8000`. Open [the Parseable console](http://localhost:8000) and sign in with the default credentials, `admin:admin`.
 
-## Verify and continue
+## Send a demo event
 
-When the console loads, follow the [quickstart](/get-started) to send one event to the `demo` dataset and confirm it appears in the log explorer. For production deployment options, see [self-hosted installation](/self-hosted/installation).
+In another terminal, send one JSON event to the `demo` dataset:
+
+```bash
+curl --location 'http://localhost:8000/api/v1/ingest' \
+  --header 'X-P-Stream: demo' \
+  --header 'Authorization: Basic YWRtaW46YWRtaW4=' \
+  --header 'Content-Type: application/json' \
+  --data '[{"message":"hello from Parseable"}]'
+```
+
+The authorization header uses the default `admin:admin` credentials.
+
+## Verify it worked
+
+Open [the Parseable console](http://localhost:8000), select `demo` in the log explorer, and confirm that the event contains `"message": "hello from Parseable"`.
+
+If the event does not appear, confirm that Parseable is still running, then check the URL, credentials, and `X-P-Stream` header. For production deployment options, see [self-hosted installation](/self-hosted/installation).

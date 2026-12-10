@@ -22,6 +22,19 @@ must expose its metadata at a discovery URL such as
 Parseable uses that metadata to find the authorization, token, userinfo, logout,
 and JWKS endpoints required for the login flow.
 
+## OIDC discovery availability
+
+If OIDC discovery fails during startup, Parseable logs the failure instead of
+terminating. Ingestion and non-OIDC authentication remain available while OIDC
+discovery is pending.
+
+Parseable retries discovery after 1 second, using exponential backoff that
+doubles the delay up to a maximum of 60 seconds. When discovery succeeds, OIDC login is enabled without restarting
+Parseable.
+
+While discovery is pending, `/api/v1/o/login` returns HTTP 503 with the message
+`The OIDC provider is not reachable yet; try again shortly`.
+
 ## Prerequisites
 
 Before you start, keep these values ready:
@@ -54,6 +67,15 @@ Console and login endpoints:
 | `P_ORIGIN_URI` | Yes | Public base URL where users access Parseable. This is used to build the callback URL. | `""` | `https://demo.parseable.com/` |
 | `P_OIDC_SCOPE` | No | OIDC scopes requested during login. Keep the default unless your provider requires a different scope set. | `openid profile email offline_access` | `openid profile email groups` |
 | `P_OIDC_SYNC_ROLES` | No | Make the identity provider's groups the source of truth for OIDC users' roles. See [Keep roles in sync with the identity provider](#keep-roles-in-sync-with-the-identity-provider). | `false` | `true` |
+
+<Callout type="warning">
+  Include `offline_access` in `P_OIDC_SCOPE` when OIDC sessions need to be
+  refreshed. If a session needs refresh but its refresh token is missing or
+  empty, Parseable removes the session and returns HTTP 401 Unauthorized. The
+  response asks the user to sign in again and tells administrators to configure
+  the `offline_access` scope. When a refresh token is present, existing refresh
+  behavior is unchanged.
+</Callout>
 
 <Callout type="info">
   Parseable builds the OIDC callback URL from `P_ORIGIN_URI`. Do not set

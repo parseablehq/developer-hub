@@ -1,16 +1,19 @@
 ---
-title: Kubernetes (OSS)
+title: Kubernetes
 redirect_from:
   - /installation/standalone/k8s
 ---
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 
-This guide installs Parseable OSS as a single standalone pod on Kubernetes. You can use local storage, MinIO, Amazon S3, Google Cloud Storage, or Azure Blob Storage.
+This guide installs Parseable Enterprise or OSS as a single standalone pod on Kubernetes. Enterprise standalone uses local storage. OSS supports local storage, MinIO, Amazon S3, Google Cloud Storage, and Azure Blob Storage.
+
+After installing either edition, use the [observability as code guide](/self-hosted/observability-as-code) to manage datasets, API keys, dashboards, and alerts with Helm.
 
 <Callout type="info">
-  Standalone mode supports Parseable OSS only. To install Parseable Enterprise,
-  use the [distributed Enterprise Kubernetes guide](/self-hosted/installation/distributed/k8s-helm-enterprise).
+  To run Enterprise with an object store and multiple pods, use the [distributed Enterprise Kubernetes guide](/self-hosted/installation/distributed/kubernetes).
 </Callout>
+
+Use Helm chart `3.2.8` or later for these instructions.
 
 ## Prerequisites
 
@@ -25,7 +28,6 @@ Confirm the Kubernetes context and find an available storage class:
 
 ```bash
 kubectl config current-context
-kubectl get nodes
 kubectl get storageclass
 ```
 
@@ -52,21 +54,23 @@ installation and replace `parseable` in the commands below with that namespace.
 
 Choose exactly one storage option below. Replace every `<...>` placeholder in the selected option before creating the Kubernetes Secret.
 
-After completing one option, continue to step 4.
+- Enterprise: choose local storage.
+- OSS: choose any supported storage option.
+
+After completing one option, continue to step 3.
 
 ### Option A: Local storage
 
 Create a file named `parseable-env-secret`:
 
 ```bash
-cat <<'EOF' > parseable-env-secret
-addr=0.0.0.0:8000
+cat << EOF > parseable-env-secret
 username=admin
-password=<password>
+password=admin
 EOF
 ```
 
-Use `local-store` in [`standalone-values.yaml`](#5-create-standalone-valuesyaml).
+Use `local-store` in the values file for your edition.
 
 ### Option B: MinIO
 
@@ -81,12 +85,12 @@ Replace `<storage-class>` with one of the storage class names returned by `kubec
 
 ```bash
 helm repo add minio https://charts.min.io/
-helm install \
+helm upgrade --install minio minio/minio \
   --namespace minio \
   --create-namespace \
-  --set buckets[0].name=parseable \
-  --set buckets[0].policy=none \
-  --set buckets[0].purge=false \
+  --set 'buckets[0].name=parseable' \
+  --set 'buckets[0].policy=none' \
+  --set 'buckets[0].purge=false' \
   --set rootUser=minioadmin \
   --set rootPassword=minioadmin \
   --set replicas=1 \
@@ -94,7 +98,8 @@ helm install \
   --set persistence.storageClass=<storage-class> \
   --set resources.requests.memory=128Mi \
   --set mode=standalone \
-  minio minio/minio
+  --set image.repository=docker.io/openebs/minio \
+  --set mcImage.repository=docker.io/openebs/mc
 ```
 
 Forward the MinIO console port:
@@ -114,7 +119,6 @@ s3.access.key=minioadmin
 s3.secret.key=minioadmin
 s3.region=us-east-1
 s3.bucket=parseable
-addr=0.0.0.0:8000
 username=admin
 password=admin
 EOF
@@ -125,17 +129,16 @@ EOF
   administrator credentials before using this setup outside a test cluster.
 </Callout>
 
-Use `s3-store` in [`standalone-values.yaml`](#5-create-standalone-valuesyaml).
+For OSS, set `parseable.store.type` to `s3-store` in the values at the end of this page.
 
 ### Option C: Amazon S3
 
 Create a file named `parseable-env-secret` using the bucket credentials provided by your AWS administrator:
 
 ```bash
-cat <<'EOF' > parseable-env-secret
-addr=0.0.0.0:8000
+cat << EOF > parseable-env-secret
 username=admin
-password=<password>
+password=admin
 s3.url=<s3.url>
 s3.access.key=<s3.access.key>
 s3.secret.key=<s3.secret.key>
@@ -150,17 +153,16 @@ EOF
   [S3 IRSA guide](/self-hosted/storage-targets/aws-s3#kubernetes-with-irsa).
 </Callout>
 
-Use `s3-store` in [`standalone-values.yaml`](#5-create-standalone-valuesyaml).
+For OSS, set `parseable.store.type` to `s3-store` in the values at the end of this page.
 
 ### Option D: Google Cloud Storage
 
 Create a file named `parseable-env-secret` using the bucket details provided by your Google Cloud administrator:
 
 ```bash
-cat <<'EOF' > parseable-env-secret
-addr=0.0.0.0:8000
+cat << EOF > parseable-env-secret
 username=admin
-password=<password>
+password=admin
 gcs.url=<gcs.url>
 gcs.bucket=<gcs.bucket>
 EOF
@@ -173,17 +175,16 @@ Keep the service-account JSON file ready. You will create its Kubernetes Secret 
   commit it to source control.
 </Callout>
 
-Use `gcs-store` in [`standalone-values.yaml`](#5-create-standalone-valuesyaml).
+For OSS, set `parseable.store.type` to `gcs-store` in the values at the end of this page.
 
 ### Option E: Azure Blob Storage
 
 Create a file named `parseable-env-secret` using the storage credentials provided by your Azure administrator:
 
 ```bash
-cat <<'EOF' > parseable-env-secret
-addr=0.0.0.0:8000
+cat << EOF > parseable-env-secret
 username=admin
-password=<password>
+password=admin
 azr.access_key=<azr.access_key>
 azr.account=<azr.account>
 azr.container=<azr.container>
@@ -191,7 +192,7 @@ azr.url=<azr.url>
 EOF
 ```
 
-Use `blob-store` in [`standalone-values.yaml`](#5-create-standalone-valuesyaml).
+For OSS, set `parseable.store.type` to `blob-store` in the values at the end of this page.
 
 </Step>
 <Step>
@@ -216,15 +217,6 @@ kubectl create secret generic parseable-gcs-key \
   --from-file=key.json='<path-to-service-account-json>'
 ```
 
-Confirm that the required Secrets exist without displaying their values:
-
-```bash
-kubectl get secret parseable-env-secret --namespace parseable
-kubectl get secret parseable-gcs-key --namespace parseable
-```
-
-The second command is required only for Google Cloud Storage.
-
 Delete the local plaintext configuration file after creating the Secret:
 
 ```bash
@@ -239,22 +231,80 @@ rm parseable-env-secret
 ```bash
 helm repo add parseable https://charts.parseable.com
 helm repo update parseable
+helm show chart parseable/parseable
 ```
+
+Confirm that the chart version is `3.2.8` or later.
 
 </Step>
 <Step>
 
-## 5. Create `standalone-values.yaml`
+## 5. Create the values file
 
-Create a file named `standalone-values.yaml`:
+Choose your Parseable edition.
 
-```yaml
+### Enterprise
+
+For Enterprise with `local-store`, run:
+
+```bash
+cat > parseable-values.yaml <<EOF
+parseable:
+  deploymentMode: standalone
+
+  enterprise:
+    enabled: true
+    image:
+      repository: quay.io/parseablehq/parseable-enterprise
+      tag: "latest"
+      pullPolicy: IfNotPresent
+
+  store:
+    type: local-store
+    secretName: parseable-env-secret
+
+  standalone:
+    unified:
+      env:
+        RUST_LOG: warn
+      resources:
+        requests:
+          cpu: 250m
+          memory: 1Gi
+        limits:
+          cpu: 500m
+          memory: 4Gi
+      persistence:
+        staging:
+          enabled: true
+          storageClass: <storage-class>
+          accessMode: ReadWriteOnce
+          size: 5Gi
+        data:
+          enabled: true
+          storageClass: <storage-class>
+          accessMode: ReadWriteOnce
+          size: 5Gi
+EOF
+```
+
+The Enterprise image includes a built-in 50 GB license, so this installation needs no license Secret. The chart also accepts `latest` image tags, but a versioned tag makes the minimum version clear.
+
+To enable OIDC, add the variables under `parseable.standalone.unified.env`. See
+the [OIDC guide](/user-guide/openid).
+
+### OSS
+
+Run:
+
+```bash
+cat > parseable-values.yaml <<EOF
 parseable:
   deploymentMode: standalone
 
   image:
     repository: quay.io/parseablehq/parseable
-    tag: "" # Defaults to the Helm chart appVersion
+    tag: "latest"
     pullPolicy: IfNotPresent
 
   store:
@@ -292,24 +342,23 @@ parseable:
           storageClass: <storage-class>
           accessMode: ReadWriteOnce
           size: 5Gi
+EOF
 ```
 
-To enable OIDC, add the variables under `parseable.standalone.unified.env`. See
-the [OIDC guide](/user-guide/openid).
+Set `parseable.store.type` for the storage option selected in step 2. For Google Cloud Storage, uncomment `parseable.store.gcsCredentials`.
 
 Before continuing:
 
-1. Set `parseable.store.type` for the storage option selected in step 3.
-2. If you selected Google Cloud Storage, uncomment the `gcsCredentials` block.
-3. Replace each enabled volume's `<storage-class>` with a storage class returned by `kubectl get storageclass`.
-4. Adjust volume sizes for your workload.
+1. Replace both `<storage-class>` values with a storage class returned by `kubectl get storageclass`.
+2. Adjust volume sizes for your workload.
 
-You can render the chart before installing it:
+Render the values file before installing it:
 
 ```bash
-helm template parseable parseable/parseable \
+helm template parseable parseable \
+  --repo https://charts.parseable.com \
   --namespace parseable \
-  --values ./standalone-values.yaml
+  --values ./parseable-values.yaml
 ```
 
 This catches invalid storage combinations before anything is created in the
@@ -320,7 +369,6 @@ cluster.
 - `staging.enabled: true` creates a staging PVC. `false` uses `emptyDir`, so pending staged data is lost if the Pod is replaced.
 - With `local-store`, `data.enabled: true` creates a data PVC. `false` uses `emptyDir`, so stored data is lost if the Pod is replaced.
 - If local-store data is disabled, staging must also be disabled. The chart rejects persistent staging with temporary local data.
-- With S3, GCS, or Azure Blob Storage, permanent data is stored in the object store. The chart does not create or mount a data volume.
 - Choose between PVC and `emptyDir` during installation. Changing that choice later requires recreating the StatefulSet.
 - Kubernetes rejects changing a volume claim template's `size` on an existing StatefulSet. If the StorageClass supports volume expansion, resize the generated PVC directly.
 
@@ -341,9 +389,8 @@ cluster.
 ```bash
 helm upgrade --install parseable parseable/parseable \
   --namespace parseable \
-  --values ./standalone-values.yaml \
-  --wait \
-  --timeout 10m
+  --values ./parseable-values.yaml \
+  --wait --timeout 10m
 ```
 
 </Step>
@@ -369,7 +416,7 @@ staging and data persistence enabled creates two PVCs:
 ## 8. Access Parseable
 
 ```bash
-kubectl port-forward service/parseable-standalone-service 8000:80 --namespace parseable
+kubectl -n parseable port-forward svc/parseable 8000:8000
 ```
 
 Open `http://localhost:8000` and sign in with the username and password stored in `parseable-env-secret`.
@@ -387,8 +434,6 @@ kubectl logs statefulset/parseable-standalone --namespace parseable --tail=200
 
 - `Pending` PVCs usually indicate an invalid storage class or unavailable volume provisioner.
 - `CreateContainerConfigError` usually indicates a missing Secret or Secret key.
-- Object-store authentication errors usually indicate incorrect credentials, permissions, endpoint, bucket, or container values.
-- Use an empty bucket or container for a new Parseable installation.
 
 </Step>
 </Steps>
