@@ -11,6 +11,24 @@ Parseable uses [Apache DataFusion](https://datafusion.apache.org/) as its query 
 3. DataFusion reads only the required data via S3 `GetRange` API
 4. Results are returned with minimal I/O and cost
 
+## Query Behavior
+
+### Implicit latest-first ordering
+
+Bounded, top-level, row-preserving event queries that use `LIMIT` without explicit ordering are sorted by `p_timestamp DESC NULLS LAST`.
+
+This implicit sort is not applied to unbounded queries, explicitly ordered queries, aggregates, time-series queries, joins, set operations, window or distinct plans, or otherwise qualifying plans that contain subqueries. The query output does not include `p_timestamp` unless it was selected.
+
+### Staging data
+
+Standalone queries read both completed `.arrows` files and in-progress `.arrows.part` staging files directly. Query predicates, including exact time bounds, are applied to this data.
+
+For queries with a pushed-down limit, staging data is read before manifest-backed data. Older sources are read only if the staging data does not satisfy the limit.
+
+### Memory-pressure retries
+
+If a non-streaming query fails because the query engine exhausts its memory or the server is under memory pressure, Parseable retries it once with exclusive access to all query slots. Streaming queries are not retried this way.
+
 ## Supported Functions
 
 Parseable supports all DataFusion SQL functions:

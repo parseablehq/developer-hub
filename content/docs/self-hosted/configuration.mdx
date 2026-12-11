@@ -32,7 +32,10 @@ This document lists all the environment variables and HTTP headers supported by 
 | `P_MAX_CONCURRENT_STREAM_SYNCS` | `No` | Process-wide limit for concurrent stream syncs. Missing, invalid, or zero values use the default. | `16` | `8` |
 | `P_MAX_EVENT_PAYLOAD_SIZE` | `No` | Maximum allowed event payload size in bytes for ingest endpoints. | `10485760` | `20971520` |
 | `P_MAX_FLATTEN_LEVEL` | `No` | Maximum level of flattening allowed for events. Prevents nested list type fields from getting created. | `10` | `5` |
-| `P_QUERY_MEMORY_LIMIT` | `No` | Set a fixed memory limit for query in GiB. | `-` | `4` |
+| `P_MAX_CONCURRENT_QUERIES` | `No` | Maximum number of concurrently executing queries. Additional queries wait for an execution slot. You can also set this with `--max-concurrent-queries`. | `5` | `10` |
+| `P_EXECUTION_BATCH_SIZE` | `No` | Query execution batch size. | `8192` | `16384` |
+| `P_DATAFUSION_TARGET_PARTITIONS` | `No` | Number of target query partitions. By default, Parseable uses the lower of four times the CPU count and one partition per 256 MiB of detected memory, with a minimum of one partition. | `<calculated>` | `8` |
+| `P_QUERY_MEMORY_LIMIT` | `No` | Set a fixed memory limit for queries in GiB. When unset, the query memory pool is 85% of the detected host or cgroup memory limit. | `85% of detected memory` | `4` |
 | `P_SQL_TIMEOUT` | `No` | SQL query execution timeout in seconds. Queries exceeding this duration return a timeout error. | `300` | `120` |
 | `P_ACTIX_REQUEST_TIMEOUT` | `No` | Client request timeout in seconds. | `5` | `10` |
 | `P_ACTIX_KEEP_ALIVE` | `No` | Server keep-alive in seconds. | `5` | `10` |
@@ -40,6 +43,8 @@ This document lists all the environment variables and HTTP headers supported by 
 | `P_ACTIX_BACKLOG` | `No` | Maximum number of pending connections. | `2048` | `4096` |
 | `P_ACTIX_MAX_CONNECTIONS` | `No` | Per worker maximum number of concurrent connections. | `25000` | `50000` |
 | `P_MULTI_TENANCY` | `No` | Enable tenant-aware request handling and tenant-scoped storage layout. See [Multi-tenancy](/user-guide/multi-tenancy). | `false` | `true` |
+
+Memory-pressure and unavailable-admission failures return HTTP 503 Service Unavailable.
 
 ### Applicable to distributed mode
 

@@ -38,6 +38,10 @@ The time is right to create an enterprise-grade offering, built on the solid fou
 
 ## How to get Parseable Enterprise
 
-Download it from [parseable.com/download](https://www.parseable.com/download). It runs as a single binary, a container, or a Kubernetes deployment, and includes a built-in license for up to 50 GB of ingestion per month for 12 months. No license key or sales call is needed.
+Download it from [parseable.com/download](https://www.parseable.com/download). It runs as a single binary, a container, or a Kubernetes deployment, and includes a built-in default license with a one-year term and a monthly ingestion quota of 50,000,000,000 bytes. No license key or sales call is needed.
+
+Parseable version `3.2.9` and later require a valid business email address to activate the default license before ingestion and queries are allowed. Invalid addresses and addresses from disposable or free email providers are rejected.
+
+Ingestion and query requests blocked because activation is missing receive a forbidden error with the reason `license not activated`. Activation is stored cluster-wide and persists across restarts.
 
 For production plans above the free tier, contact [sales@parseable.com](mailto:sales@parseable.com).

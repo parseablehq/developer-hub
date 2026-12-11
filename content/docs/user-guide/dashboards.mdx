@@ -182,6 +182,12 @@ These charts support full configuration: Y-axis plotting, filtering, grouping, a
 
 Each visualization includes customizable styling options for colors, labels, and formatting to match your dashboard aesthetic.
 
+## Exporting and Importing Dashboards
+
+Exported dashboard JSON includes a top-level `title` field populated with the dashboard title.
+
+When you import a dashboard by pasting or uploading JSON, the import uses the top-level `title` value unless you have already manually edited the title. Imported tiles accept non-empty relative or absolute time-range strings.
+
 ## Time Range
 
 Set a fixed time range for your dashboard to ensure all tiles load data consistently. You can save this time range with the dashboard, allowing for synchronized data views across all visualizations.

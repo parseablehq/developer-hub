@@ -66,6 +66,7 @@ Console and login endpoints:
 | `P_OIDC_ISSUER` | Yes | Issuer URL for the identity provider. The issuer must support OIDC discovery. | `""` | `https://accounts.google.com` |
 | `P_ORIGIN_URI` | Yes | Public base URL where users access Parseable. This is used to build the callback URL. | `""` | `https://demo.parseable.com/` |
 | `P_OIDC_SCOPE` | No | OIDC scopes requested during login. Keep the default unless your provider requires a different scope set. | `openid profile email offline_access` | `openid profile email groups` |
+| `P_OIDC_SYNC_ROLES` | No | Whether each OIDC login authoritatively synchronizes the user's roles with matching provider groups. The equivalent command-line setting is `--oidc-sync-roles`. | `false` | `true` |
 
 <Callout type="warning">
   Include `offline_access` in `P_OIDC_SCOPE` when OIDC sessions need to be
@@ -199,6 +200,17 @@ You can create roles from the Parseable UI or through the create role API. Once
 the roles exist, users can sign in with SSO and Parseable will apply the matching
 role permissions during login.
 
-Per-user customization is not available for OIDC users. If a user needs a
-different permission set, create a new role and manage that assignment from the
-identity provider.
+### Synchronize OIDC roles authoritatively
+
+By default, `P_OIDC_SYNC_ROLES` and `--oidc-sync-roles` are `false`. Matching
+OIDC group roles are added to a returning user's existing roles, and roles
+assigned within Parseable are retained.
+
+Set either option to `true` to enable authoritative synchronization. At every
+OIDC login, Parseable replaces the user's roles with exactly the defined
+Parseable roles whose names match the groups sent by the identity provider. If
+no groups match a defined role, Parseable applies the tenant's default role.
+
+When authoritative synchronization is enabled, a native account with the same
+email does not provide its roles to the OIDC user. Existing sessions retain
+their roles until they expire; synchronization applies at the next login.
