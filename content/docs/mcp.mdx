@@ -4,8 +4,6 @@ icon: Cable
 ---
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 
-<OfferingPills cloud enterprise className="mb-4" />
-
 Parseable MCP Server lets any MCP-compatible AI client work with your existing Parseable deployment. Instead of copying logs, schemas, alert details, or query output into a chat by hand, the client gets a clear tool surface for the work you would normally do in Prism or through APIs, such as finding datasets, checking schemas, running SQL or PromQL, reviewing alerts, and checking access information.
 
 It does not ingest telemetry, store query results, or create another observability backend. The MCP server is a bridge. Your AI client talks to the MCP server, the MCP server calls Parseable with the API key you provide, and Parseable still enforces the same RBAC permissions that apply everywhere else.
@@ -170,7 +168,7 @@ Profiles restrict the tools available to clients:
 | Profile | Exposed tools | Best for |
 | --- | --- | --- |
 | `core` | `list_datasets`, `get_dataset_schema`, and `query_sql` | Focused, read-only dataset discovery and SQL investigation. |
-| `full` | Every tool returned by Parseable | Investigations that need metrics, alerts, access review, cluster status, or other advanced tools. |
+| `full` | Every tool your Parseable edition returns (50 on OSS, up to 86 on Enterprise and Cloud) | Investigations that need traces, metrics, alerts, dashboards, access review, cluster status, or other advanced tools. |
 
 The default profile is `full`. To set core profile for local connections use `PARSEABLE_TOOL_PROFILE=core` or `--tool-profile core` in `init`. To set core profile for remote connections, include `X-Parseable-Tool-Profile: core` in the request headers. To use the full profile explicitly, or if the profile is not set, the full profile will be used.
 
@@ -180,45 +178,117 @@ Profiles should not be used as a replacement for RBAC within Parseable. API keys
 
 ## What the tools can do
 
-Parseable MCP Server exposes 27 built-in tools around the same objects you already work with in Parseable. Some tools only read data, while a few can change alert state or create alert resources. The exact result still depends on the API key. If the key cannot access a dataset or action in Parseable, the MCP tool cannot access it either.
+The tool catalog comes from your Parseable server, so the tools a client sees depend on the edition you run:
+
+| Edition | Tools | Breakdown |
+| --- | --- | --- |
+| Parseable OSS | 50 | 37 read tools and 13 action tools |
+| Parseable Enterprise | 86 | The 50 OSS tools plus 36 Enterprise read tools |
+| Parseable Cloud | Up to 86 | The Enterprise catalog, limited to the tools enabled for your deployment |
+
+Read tools only look at data and configuration. Action tools create, change, or delete alerts, alert targets, and dashboards, or evaluate an alert, which can send real notifications. The result still depends on the API key. If the key cannot access a dataset or action in Parseable, the MCP tool cannot access it either.
+
+<Callout type="warning">
+Alert and alert-target action tools need an API key with write access, such as the Writer or Editor role, and access-review and cluster tools need Admin. With a read-only key, these tools still appear in the client but return `403` when called.
+</Callout>
+
+### Tools in every edition
+
+| Group | Tool | Type | What it does |
+| --- | --- | --- | --- |
+| Datasets and events | `list_datasets` | Read | Lists the datasets the API key can access. |
+|  | `discover_datasets` | Read | Finds datasets that contain logs, metrics, or traces in a time range, for when you have not named a dataset. |
+|  | `resolve_dataset` | Read | Checks a dataset name from your request against the datasets the key can see. |
+|  | `resolve_time_range` | Read | Turns a time expression such as "last 30 minutes" into an exact start and end time. |
+|  | `get_dataset_info` | Read | Shows dataset metadata such as event times and storage configuration. |
+|  | `get_dataset_schema` | Read | Returns the fields and types available in a dataset. |
+|  | `get_dataset_stats` | Read | Returns event count, ingested bytes, and storage bytes for a dataset. |
+|  | `sample_events` | Read | Fetches a small, bounded sample of recent events from a dataset. |
+| Logs | `list_log_errors` | Read | Lists grouped error, fatal, and exception records from a logs dataset in a time range. |
+|  | `get_log_context` | Read | Fetches the records around a specific log row. |
+| Traces | `get_traces` | Read | Lists bounded traces or spans from a traces dataset. |
+|  | `get_trace` | Read | Returns the span details for one trace ID. |
+|  | `get_trace_activity` | Read | Returns a bounded time series of trace activity. |
+|  | `list_trace_errors` | Read | Lists failed and error spans from a traces dataset in a time range. |
+| Queries | `query_sql` | Read | Runs a read-only SQL query against a dataset with query controls applied. |
+|  | `explain_query` | Read | Explains a SQL query plan without running the query. |
+| Alerts | `list_alerts` | Read | Lists alerts with their state, severity, tags, and related metadata. |
+|  | `get_alert` | Read | Returns the full configuration for a specific alert. |
+|  | `list_alert_tags` | Read | Lists the tags used across alerts. |
+|  | `enable_alert` | Action | Enables an existing alert. |
+|  | `disable_alert` | Action | Disables an existing alert. |
+|  | `evaluate_alert` | Action | Evaluates an alert immediately. This can send real notifications if the condition matches. |
+|  | `create_alert` | Action | Creates an alert from a complete alert specification. |
+|  | `update_alert` | Action | Updates an alert. Requires `alertId` and a complete `spec`. |
+|  | `delete_alert` | Action | Deletes an alert by resource ID. |
+| Alert targets | `list_alert_targets` | Read | Lists notification targets such as Slack, webhook, or Alertmanager targets. |
+|  | `get_alert_target` | Read | Returns the full configuration for a specific alert target. |
+|  | `create_alert_target` | Action | Creates a notification target for alert delivery. |
+|  | `update_alert_target` | Action | Updates an alert target. Requires `targetId` and a complete `spec`. |
+|  | `delete_alert_target` | Action | Deletes an alert target by resource ID. |
+| Dashboards and filters | `list_dashboards` | Read | Lists the dashboards the key can see. |
+|  | `get_dashboard` | Read | Returns one dashboard with its tiles. |
+|  | `list_dashboard_tags` | Read | Lists the tags used across dashboards. |
+|  | `list_filters` | Read | Lists saved filters the key can see. |
+|  | `get_filter` | Read | Returns one saved filter by ID. |
+|  | `save_tile` | Action | Saves a tile to an existing dashboard. |
+|  | `create_dashboard` | Action | Creates a dashboard. |
+|  | `update_dashboard` | Action | Updates a dashboard. Requires `dashboardId` and a complete `dashboard`. |
+|  | `delete_dashboard` | Action | Deletes a dashboard by resource ID. |
+| Access review | `list_users` | Read | Lists users visible to the API key. |
+|  | `get_user` | Read | Shows one user's profile, direct roles, group roles, and group membership. |
+|  | `get_user_roles` | Read | Shows the roles assigned to a specific user. |
+|  | `list_roles` | Read | Lists the roles configured in Parseable. |
+|  | `get_role` | Read | Shows the permissions attached to a specific role. |
+|  | `get_default_role` | Read | Shows the default role assigned to new users. |
+| Cluster and storage | `ping` | Read | Checks whether the MCP server can reach Parseable and returns basic connectivity details. |
+|  | `get_cluster_status` | Read | Shows node status for a distributed Parseable deployment. |
+|  | `get_cluster_metrics` | Read | Returns high-level cluster metrics for ingest, query, and storage. |
+|  | `get_retention` | Read | Shows the retention policy for a dataset. |
+|  | `get_hot_tier_config` | Read | Shows hot-tier configuration and usage for a dataset. |
+
+### Enterprise and Cloud tools
+
+These tools are added by Parseable Enterprise and Parseable Cloud. All of them are read tools. Tools marked "Uses LLM" call the AI provider configured in your Parseable deployment, so they need one set up.
 
 | Group | Tool | What it does |
 | --- | --- | --- |
-| Datasets and events | `list_datasets` | Lists the datasets the API key can access. |
-|  | `get_dataset_info` | Shows dataset metadata such as retention, time range, and dataset configuration. |
-|  | `get_dataset_schema` | Returns the fields and types available in a dataset. |
-|  | `get_dataset_stats` | Returns dataset-level statistics such as event count and storage size. |
-|  | `sample_events` | Fetches a small, bounded sample of recent events from a dataset. |
-| Queries | `query_sql` | Runs a read-only SQL query against a dataset with query controls applied. |
-|  | `query_promql` | Runs an instant or range PromQL query against a metrics dataset. |
-|  | `explain_query` | Explains a SQL query plan without executing the query itself. |
-| Alerts | `list_alerts` | Lists alerts along with state, severity, tags, and related metadata. |
-|  | `get_alert` | Returns the full configuration for a specific alert. |
-|  | `list_alert_tags` | Lists the tags currently used across alerts. |
-|  | `enable_alert` | Enables an existing alert. |
-|  | `disable_alert` | Disables an existing alert. |
-|  | `evaluate_alert` | Evaluates an alert immediately. This can send real notifications if the condition matches. |
-|  | `create_alert` | Creates a new alert through a guided flow that collects the required alert fields. |
-|  | `update_alert` | Updates an alert. Requires `alertId` and a complete `spec`. |
-|  | `delete_alert` | Deletes an alert by resource ID. |
-| Alert targets | `list_alert_targets` | Lists configured notification targets such as Slack, webhook, or Alertmanager targets. |
-|  | `get_alert_target` | Returns the full configuration for a specific alert target. |
-|  | `create_alert_target` | Creates a new notification target for alert delivery. |
-|  | `update_alert_target` | Updates an alert target. Requires `targetId` and a complete `spec`. |
-|  | `delete_alert_target` | Deletes an alert target by resource ID. |
-| Dashboards and tiles | `save_tile` | Saves a tile. |
-|  | `create_dashboard` | Creates a dashboard. |
-|  | `update_dashboard` | Updates a dashboard. Requires `dashboardId` and a complete `dashboard`. |
-|  | `delete_dashboard` | Deletes a dashboard by resource ID. |
-| Access review | `list_users` | Lists users visible to the API key. |
-|  | `get_user_roles` | Shows the roles assigned to a specific user. |
-|  | `list_roles` | Lists the roles configured in Parseable. |
-|  | `get_role` | Shows the permissions attached to a specific role. |
-|  | `get_default_role` | Shows the default role assigned to new users. |
-| Cluster and retention | `ping` | Checks whether the MCP server can reach Parseable and returns basic connectivity details. |
-|  | `get_cluster_status` | Shows node status for a distributed Parseable deployment. |
-|  | `get_cluster_metrics` | Returns high-level cluster metrics for ingest, query, and storage. |
-|  | `get_retention` | Shows the retention policy for a dataset. |
+| SQL | `generate_sql` | Generates bounded, read-only SQL from a plain-language goal. Uses LLM. |
+|  | `validate_sql` | Checks SQL against the dialect, dataset access, read-only policy, row limits, and time-range rules without running it. |
+|  | `explain_sql` | Returns the query plan and bounded cost information for validated SQL. |
+|  | `execute_sql` | Runs validated, read-only SQL and returns a bounded table. |
+|  | `get_field_values` | Returns bounded distinct values for selected fields in a dataset and time range. |
+| Metrics and PromQL | `query_promql` | Runs an instant or range PromQL query against a metrics dataset. |
+|  | `generate_promql` | Generates PromQL from a plain-language goal without running it. Uses LLM. |
+|  | `validate_promql` | Checks PromQL syntax, metric access, limits, and time-range rules without running it. |
+|  | `execute_promql` | Runs a validated PromQL instant or range query and returns bounded series. |
+|  | `list_metrics` | Lists metric names in a metrics dataset. |
+|  | `get_metric_metadata` | Returns type, help text, unit, and labels for selected metrics. |
+|  | `get_metric_label_values` | Returns bounded values for selected labels of a metric. |
+|  | `get_metric_cardinality` | Analyzes metric series cardinality. |
+|  | `list_metric_series` | Lists bounded series from a metrics dataset, optionally narrowed by matchers. |
+|  | `get_metrics` | Fetches bounded metric series using structured metric, label, and aggregation inputs. |
+|  | `get_metric_change_points` | Detects spikes, dips, steps, and trend changes in metric series. |
+| Logs | `get_logs` | Fetches filtered logs with a bounded count, histogram, samples, and common patterns. |
+|  | `get_log_patterns` | Groups similar log messages and exceptions. |
+|  | `get_log_change_points` | Detects meaningful changes in log pattern frequency or overall log rates. |
+| Services and traces | `list_services` | Lists observed services with traffic, latency, and error signals. |
+|  | `get_service_insights` | Returns latency, traffic, errors, saturation, and metadata for one service. |
+|  | `get_service_map` | Returns upstream and downstream dependencies from a traces dataset. |
+|  | `list_trace_error_groups` | Lists trace errors grouped by exception type, message, and service, with counts over time. |
+|  | `get_error_traces` | Returns representative traces for one error group. |
+|  | `get_error_frequency` | Returns how often one error group occurs and how that changes over time. |
+|  | `correlate_signals` | Finds time-aligned relationships across logs, metrics, and traces. |
+| Alerts | `generate_alert_query` | Generates a preview-only SQL alert query. Uses LLM. |
+|  | `get_alert_state_history` | Returns firing and recovery history for one alert. |
+|  | `get_alert_mttr` | Calculates mean time to recovery for one alert or all visible alerts. |
+| Dashboards | `generate_tile` | Generates or revises a tile configuration without saving it. Uses LLM. |
+|  | `validate_tile` | Validates a tile without saving it. |
+|  | `generate_dashboard` | Generates or revises a dashboard configuration without saving it. Uses LLM. |
+|  | `validate_dashboard` | Validates a dashboard without saving it. |
+| Access review | `list_user_groups` | Lists user groups with their roles and membership. |
+|  | `get_user_group` | Returns one user group with its roles and users. |
+| Documentation | `search_documentation` | Searches the Parseable documentation and blog. |
 
 ## Common workflows
 
@@ -234,7 +304,7 @@ Example prompts:
 
 ### Query metrics
 
-For metrics, use PromQL through the MCP server. You can ask for an instant query when you need the current value, or a range query when you want to inspect how a series changed over time.
+For metrics, use PromQL through the MCP server. PromQL tools are available in Parseable Enterprise and Cloud. You can ask for an instant query when you need the current value, or a range query when you want to inspect how a series changed over time.
 
 Example prompts:
 
@@ -276,6 +346,6 @@ Parseable MCP Server does not store telemetry data, query history, result sets, 
 - If the local server does not start, check that `PARSEABLE_URL` and `PARSEABLE_API_KEY` are present in the generated client configuration.
 - If you get `401` or `403`, check the API key first. `401` usually means the key is missing, invalid, or rotated. `403` means the key is valid but does not have permission for that dataset or action.
 - If a dataset is missing, check the dataset name and the roles assigned to the API key.
-- If PromQL does not work, confirm that you are querying a metrics dataset and that your Parseable deployment supports PromQL.
+- If PromQL tools are missing, check your edition. `query_promql` and the other PromQL tools are available in Parseable Enterprise and Cloud, not in Parseable OSS. If they are present but fail, confirm that you are querying a metrics dataset.
 - If a query times out, reduce the time range or result size before increasing timeouts.
 - If a remote connection fails, check the MCP endpoint URL, HTTPS configuration, request headers, and network reachability.
