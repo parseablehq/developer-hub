@@ -141,6 +141,8 @@ will be flattened to
 
 before it gets stored. While querying, this field should be referred to as foo_bar. For example, select `foo_bar` from `<dataset-name>`. The flattened field will be available in the schema as well.
 
+If multiple keys produce the same flattened field name, the last key's value is used, and previous values are ignored.
+
 ## Batching and Compression
 
 Wherever applicable, we recommend enabling the log agent's compression and batching features to reduce network traffic and improve ingestion performance. The maximum payload size in Parseable is 10 MiB (10485760 Bytes). The payload can contain single log event as a JSON object or multiple log events in a JSON array. There is no limit to the number of batched events in a single call.
