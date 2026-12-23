@@ -1,0 +1,9 @@
+{
+  "title": "Terraform",
+  "pages": [
+    "index",
+    "aws",
+    "azure",
+    "gcp"
+  ]
+}

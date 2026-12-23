@@ -1,0 +1,565 @@
+---
+title: Azure AKS with Terraform
+description: Create cloud infrastructure and install Parseable using published Terraform Registry modules.
+---
+
+This guide shows you how to create an AKS cluster and Azure Blob storage, then install Enterprise Parseable on the cluster. The sample has one ingestor worker and one query/system worker for querier, Prism, and Kubernetes system pods.
+
+This guide includes all the Terraform files and commands you need to complete the installation. Copy the files below into your own Terraform project. Both module calls use the published `parseablehq/parseable/kubernetes` Registry release. You can also [browse the source repository](https://github.com/parseablehq/terraform-kubernetes-parseable) to inspect the modules and examples.
+
+<Callout type="warning">
+  This is a small test installation. Parseable is exposed on public HTTP without TLS, and this guide does not configure a backup for Parseable data. Credentials and ingestion traffic are not encrypted on the public connection. Add HTTPS and a recovery policy before production use.
+</Callout>
+
+## What Terraform creates
+
+| Resource | Why it is created |
+| --- | --- |
+| Resource group | Holds the Azure resources from this example. |
+| Virtual network, worker subnet, and AKS identity | Gives the nodes a network. AKS can manage its subnet. AKS uses its managed load balancer for outbound access. |
+| AKS cluster with two node pools | The query/system pool runs querier, Prism, and system pods. The ingestor pool runs ingestors. Each sample worker is `Standard_D2s_v5` with a 50 GiB node disk. |
+| Storage Account and private Blob container | Holds Parseable data. The app reads its access key from the infra state. |
+| Parseable namespace, Secret, Helm release, and managed disks | Run Parseable and keep ingestor staging, querier hot tier, and Prism cache on persistent disks. |
+| Traefik and one public load balancer | Port 8000 opens Prism; port 8001 accepts ingestion traffic. |
+
+The worker node disk is separate from each Parseable persistent volume. Cloud resources, load balancers, and persistent disks can incur charges while they exist.
+
+## Before you start
+
+Install Terraform 1.11 or later and the Azure CLI. Use an Azure subscription and identity allowed to create resource groups, networks, AKS, and Storage Accounts. Check that the region has enough VM quota for both node pools.
+
+You can also use OpenTofu 1.12 or later. Replace `terraform` with `tofu` in the commands below.
+
+```bash
+az login
+az account set --subscription YOUR_SUBSCRIPTION_ID
+```
+
+Get your public IP:
+
+```bash
+curl https://checkip.amazonaws.com
+```
+
+Add `/32` to the public IP from the command above and set it as `api_server_authorized_ip_ranges`. This allows that IP to reach the AKS Kubernetes API, which Terraform and `kubectl` use. Set `traefik_allowed_cidrs` to the same IP to limit access to Parseable. To make Parseable reachable from any IP for testing, set `traefik_allowed_cidrs = ["0.0.0.0/0"]`. The example starts with access limited to your IP.
+
+Make a folder for this installation:
+
+```bash
+mkdir -p parseable-azure/infra parseable-azure/app
+cd parseable-azure
+```
+
+All remaining commands run from this `parseable-azure` folder. Save the following code blocks under the shown filenames. In each `terraform.tfvars` file, replace the `REPLACE_...` values before applying.
+
+If this folder is in Git, create `.gitignore` so local credentials and state are not committed:
+
+```text
+**/.terraform/
+**/terraform.tfstate*
+**/*.tfvars
+**/*.tfplan
+```
+
+Keep the generated `.terraform.lock.hcl` files in version control so provider versions stay consistent.
+
+## 1. Create the cloud infrastructure
+
+Set `subscription_id`, a globally unique `storage_account_name`, and your public IP. Choose a region and VM sizes with available AKS quota. The sample uses Central India and two `Standard_D2s_v5` workers.
+
+**`infra/versions.tf`**
+
+```hcl
+terraform {
+  required_version = ">= 1.11.0"
+
+  required_providers {
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = ">= 4.0, < 5.0"
+    }
+  }
+}
+
+provider "azurerm" {
+  features {}
+  subscription_id = var.subscription_id
+}
+```
+
+**`infra/main.tf`**
+
+```hcl
+module "azure_infrastructure" {
+  source  = "registry.terraform.io/parseablehq/parseable/kubernetes//modules/azure-infrastructure"
+  version = "~> 0.1.0"
+
+  name                            = var.name
+  location                        = var.location
+  kubernetes_version              = var.kubernetes_version
+  network                         = var.network
+  api_server_authorized_ip_ranges = var.api_server_authorized_ip_ranges
+  node_groups                     = var.node_groups
+  storage_account_name            = var.storage_account_name
+  container_name                  = var.container_name
+  tags                            = var.tags
+}
+```
+
+**`infra/variables.tf`**
+
+```hcl
+variable "subscription_id" {
+  description = "Azure subscription ID for this deployment."
+  type        = string
+}
+
+variable "location" {
+  description = "Azure region for AKS and Blob storage."
+  type        = string
+}
+
+variable "name" {
+  description = "AKS cluster name and resource prefix."
+  type        = string
+}
+
+variable "kubernetes_version" {
+  description = "Optional supported AKS Kubernetes version."
+  type        = string
+  default     = null
+}
+
+variable "network" {
+  description = "VNet and node subnet CIDRs."
+  type = object({
+    vnet_cidr   = string
+    subnet_cidr = string
+  })
+}
+
+variable "api_server_authorized_ip_ranges" {
+  description = "Public IP CIDRs allowed to reach the AKS API."
+  type        = list(string)
+}
+
+variable "node_groups" {
+  description = "Query/system and ingestor worker pool sizes."
+  type = object({
+    query = object({
+      vm_size   = string
+      count     = number
+      disk_size = number
+    })
+    ingestor = object({
+      vm_size   = string
+      count     = number
+      disk_size = number
+    })
+  })
+}
+
+variable "storage_account_name" {
+  description = "Globally unique Azure Storage account name."
+  type        = string
+}
+
+variable "container_name" {
+  description = "Parseable Blob container name."
+  type        = string
+  default     = "parseable"
+}
+
+variable "tags" {
+  description = "Azure resource tags."
+  type        = map(string)
+  default     = {}
+}
+```
+
+**`infra/outputs.tf`**
+
+```hcl
+output "subscription_id" {
+  description = "Azure subscription used for this deployment."
+  value       = var.subscription_id
+}
+
+output "cluster_name" {
+  description = "Name of the AKS cluster."
+  value       = module.azure_infrastructure.cluster_name
+}
+
+output "resource_group_name" {
+  description = "Resource group containing AKS."
+  value       = module.azure_infrastructure.resource_group_name
+}
+
+output "storage_account_name" {
+  description = "Parseable Blob storage account."
+  value       = module.azure_infrastructure.storage_account_name
+}
+
+output "storage_container_name" {
+  description = "Parseable Blob container."
+  value       = module.azure_infrastructure.storage_container_name
+}
+
+output "storage_access_key" {
+  description = "Sensitive Blob access key used by the current Parseable chart."
+  value       = module.azure_infrastructure.storage_access_key
+  sensitive   = true
+}
+```
+
+**`infra/terraform.tfvars`**
+
+```hcl
+subscription_id      = "REPLACE_WITH_AZURE_SUBSCRIPTION_ID"
+location             = "centralindia"
+name                 = "parseable-aks"
+storage_account_name = "REPLACEWITHUNIQUEACCOUNT"
+container_name       = "parseable"
+
+# Use the public IP from: curl https://checkip.amazonaws.com
+api_server_authorized_ip_ranges = ["REPLACE_WITH_YOUR_PUBLIC_IP/32"]
+
+network = {
+  vnet_cidr   = "10.44.0.0/16"
+  subnet_cidr = "10.44.1.0/24"
+}
+
+# One system/query worker and one ingestor worker. Disk size is GiB per node.
+node_groups = {
+  query    = { vm_size = "Standard_D2s_v5", count = 1, disk_size = 50 }
+  ingestor = { vm_size = "Standard_D2s_v5", count = 1, disk_size = 50 }
+}
+
+tags = { Project = "parseable", ManagedBy = "terraform" }
+```
+
+
+Now create the infrastructure:
+
+```bash
+terraform -chdir=infra init
+terraform -chdir=infra plan
+terraform -chdir=infra apply
+```
+
+Review the plan before approving it. Wait for the cluster and both worker pools to finish. The output values from this step are read by `app/` in the next step.
+
+## 2. Install Parseable
+
+Set a strong `parseable_password`, a stable `cluster_secret` from `openssl rand -hex 8`, and your public IP in `traefik_allowed_cidrs`. Keep the same cluster secret on later applies.
+
+`app/versions.tf` reads `infra/terraform.tfstate` and configures the cloud, Helm, and Kubernetes providers. This is why Terraform can reach the new cluster without changing your local kubeconfig.
+
+**`app/versions.tf`**
+
+```hcl
+terraform {
+  required_version = ">= 1.11.0"
+
+  required_providers {
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = ">= 4.0, < 5.0"
+    }
+    helm = {
+      source  = "hashicorp/helm"
+      version = ">= 3.0.0, < 4.0.0"
+    }
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = ">= 3.2.1, < 4.0.0"
+    }
+  }
+}
+
+data "terraform_remote_state" "infra" {
+  backend = "local"
+  config  = { path = "${path.module}/../infra/terraform.tfstate" }
+}
+
+locals {
+  subscription_id        = data.terraform_remote_state.infra.outputs.subscription_id
+  cluster_name           = data.terraform_remote_state.infra.outputs.cluster_name
+  resource_group_name    = data.terraform_remote_state.infra.outputs.resource_group_name
+  storage_account_name   = data.terraform_remote_state.infra.outputs.storage_account_name
+  storage_container_name = data.terraform_remote_state.infra.outputs.storage_container_name
+  storage_access_key     = data.terraform_remote_state.infra.outputs.storage_access_key
+}
+
+provider "azurerm" {
+  features {}
+  subscription_id = local.subscription_id
+}
+
+data "azurerm_kubernetes_cluster" "parseable" {
+  name                = local.cluster_name
+  resource_group_name = local.resource_group_name
+}
+
+provider "helm" {
+  kubernetes = {
+    host                   = data.azurerm_kubernetes_cluster.parseable.kube_config[0].host
+    client_certificate     = base64decode(data.azurerm_kubernetes_cluster.parseable.kube_config[0].client_certificate)
+    client_key             = base64decode(data.azurerm_kubernetes_cluster.parseable.kube_config[0].client_key)
+    cluster_ca_certificate = base64decode(data.azurerm_kubernetes_cluster.parseable.kube_config[0].cluster_ca_certificate)
+  }
+}
+
+provider "kubernetes" {
+  host                   = data.azurerm_kubernetes_cluster.parseable.kube_config[0].host
+  client_certificate     = base64decode(data.azurerm_kubernetes_cluster.parseable.kube_config[0].client_certificate)
+  client_key             = base64decode(data.azurerm_kubernetes_cluster.parseable.kube_config[0].client_key)
+  cluster_ca_certificate = base64decode(data.azurerm_kubernetes_cluster.parseable.kube_config[0].cluster_ca_certificate)
+}
+```
+
+**`app/main.tf`**
+
+```hcl
+# Enterprise distributed test on two AKS workers.
+# AKS and Blob storage are created first in ../infra.
+module "parseable" {
+  source  = "registry.terraform.io/parseablehq/parseable/kubernetes"
+  version = "~> 0.1.0"
+
+  namespace             = "parseable"
+  release_name          = "parseable"
+  chart_version         = "3.2.8"
+  deployment_mode       = "distributed"
+  store_type            = "blob-store"
+  traefik               = true
+  traefik_allowed_cidrs = var.traefik_allowed_cidrs
+
+  image = {
+    enterprise = true
+    tag        = "v3.2.8"
+  }
+
+  parseable_env = {
+    username         = var.parseable_username
+    password         = var.parseable_password
+    "cluster.secret" = var.cluster_secret
+    "azr.url"        = "https://${local.storage_account_name}.blob.core.windows.net"
+    "azr.account"    = local.storage_account_name
+    "azr.container"  = local.storage_container_name
+    "azr.access_key" = local.storage_access_key
+  }
+
+  parseable_env_revision = var.parseable_env_revision
+
+  replica_count = {
+    ingestor = 1
+    querier  = 1
+    prism    = 1
+  }
+
+  resources = {
+    ingestor = {
+      requests = { cpu = "250m", memory = "512Mi" }
+      limits   = { cpu = "1", memory = "2Gi" }
+    }
+    querier = {
+      requests = { cpu = "250m", memory = "512Mi" }
+      limits   = { cpu = "1", memory = "2Gi" }
+    }
+    prism = {
+      requests = { cpu = "250m", memory = "512Mi" }
+      limits   = { cpu = "1", memory = "2Gi" }
+    }
+  }
+
+  persistence = {
+    ingestor = {
+      staging = { enabled = true, size = "5Gi", storageClass = "managed-csi" }
+    }
+    querier = {
+      hotTier = { enabled = true, size = "15Gi", storageClass = "managed-csi" }
+    }
+    prism = {
+      persistence = { enabled = false }
+      cache       = { enabled = true, size = "5Gi", storageClass = "managed-csi" }
+    }
+  }
+
+  node_selectors = {
+    ingestor = { role = "ingestor" }
+    querier  = { role = "query" }
+    prism    = { role = "query" }
+  }
+}
+```
+
+**`app/variables.tf`**
+
+```hcl
+variable "parseable_username" {
+  description = "Parseable administrator username."
+  type        = string
+}
+
+variable "parseable_password" {
+  description = "Parseable administrator password."
+  type        = string
+  sensitive   = true
+}
+
+variable "cluster_secret" {
+  description = "Stable shared secret for distributed Parseable."
+  type        = string
+  sensitive   = true
+}
+
+variable "traefik_allowed_cidrs" {
+  description = "Public IP ranges allowed to reach Parseable through Traefik. Use your public IP with /32."
+  type        = list(string)
+
+  validation {
+    condition     = length(var.traefik_allowed_cidrs) > 0 && alltrue([for cidr in var.traefik_allowed_cidrs : can(cidrhost(cidr, 0))])
+    error_message = "Set traefik_allowed_cidrs to at least one valid CIDR, such as 203.0.113.10/32."
+  }
+}
+
+variable "parseable_env_revision" {
+  description = "Set to 2 for the first credential change, then increase for each later change. Omit on first install."
+  type        = number
+  default     = null
+}
+```
+
+**`app/outputs.tf`**
+
+```hcl
+output "namespace" {
+  description = "Kubernetes namespace where Parseable is deployed."
+  value       = module.parseable.namespace
+}
+
+output "load_balancer_service" {
+  description = "Traefik Service exposing Prism and ingestor through one public LoadBalancer."
+  value       = module.parseable.traefik_service
+}
+
+output "prism_endpoint" {
+  description = "Public HTTP endpoint for Prism on port 8000."
+  value       = module.parseable.public_http_endpoint
+}
+
+output "ingestor_endpoint" {
+  description = "Public HTTP endpoint for ingestion on port 8001."
+  value       = module.parseable.public_ingestor_endpoint
+}
+
+output "status" {
+  description = "Parseable Helm release status."
+  value       = module.parseable.status
+}
+```
+
+**`app/terraform.tfvars`**
+
+```hcl
+parseable_username = "admin"
+parseable_password = "REPLACE_WITH_A_STRONG_PASSWORD"
+
+# Generate once with: openssl rand -hex 8
+cluster_secret = "REPLACE_WITH_A_STABLE_CLUSTER_SECRET"
+
+# Find your public IP with: curl https://checkip.amazonaws.com
+traefik_allowed_cidrs = ["REPLACE_WITH_YOUR_PUBLIC_IP/32"]
+
+# When changing credentials after installation, set 2; increase for later changes.
+# parseable_env_revision = 2
+```
+
+
+Install Parseable:
+
+```bash
+terraform -chdir=app init
+terraform -chdir=app plan
+terraform -chdir=app apply
+```
+
+The app creates the Kubernetes namespace and Secrets, installs the Parseable Helm chart, and exposes Prism and ingestion through one load balancer. If you change Parseable credentials later, set `parseable_env_revision = 2` in `app/terraform.tfvars`, then increase it for each later change and apply again. Keep `cluster_secret` stable.
+
+## 3. Check the installation
+
+```bash
+terraform -chdir=app output status
+terraform -chdir=app output prism_endpoint
+terraform -chdir=app output ingestor_endpoint
+```
+
+Open the Prism endpoint in a browser and sign in with the username and password from `app/terraform.tfvars`. The ingestor endpoint uses the same load balancer on port 8001. A browser may warn about HTTP; these test endpoints do not have TLS. If the address is still pending after the load balancer appears, run `terraform -chdir=app apply -refresh-only`.
+
+To inspect the Kubernetes resources:
+
+```bash
+az aks get-credentials --resource-group parseable-aks-rg --name parseable-aks
+kubectl get pods,pvc,svc -n parseable
+```
+
+Change the resource group and cluster name if you changed `name` in `infra/terraform.tfvars`. Terraform connects to AKS directly; this command is only for your own `kubectl` use.
+
+## Want to move Terraform state to Azure Blob storage?
+
+Create a separate private Storage Account and Blob container for Terraform state. They are **not** the Storage Account and container that `infra/` creates for Parseable data. Give your Azure identity Blob data access to the state container.
+
+Add this block **inside the existing `terraform` block** in `infra/versions.tf`:
+
+```hcl
+backend "azurerm" {
+  storage_account_name = "YOUR_TERRAFORM_STATE_ACCOUNT"
+  container_name       = "tfstate"
+  key                  = "parseable/azure/infra.tfstate"
+  use_cli              = true
+  use_azuread_auth     = true
+}
+```
+
+Add this block inside the existing `terraform` block in `app/versions.tf`, using a **different** state path:
+
+```hcl
+backend "azurerm" {
+  storage_account_name = "YOUR_TERRAFORM_STATE_ACCOUNT"
+  container_name       = "tfstate"
+  key                  = "parseable/azure/app.tfstate"
+  use_cli              = true
+  use_azuread_auth     = true
+}
+```
+
+Replace only `data "terraform_remote_state" "infra"` in `app/versions.tf` with this block, so the app reads the infra outputs from their new location:
+
+```hcl
+data "terraform_remote_state" "infra" {
+  backend = "azurerm"
+  config = {
+    storage_account_name = "YOUR_TERRAFORM_STATE_ACCOUNT"
+    container_name       = "tfstate"
+    key                  = "parseable/azure/infra.tfstate"
+    use_cli              = true
+    use_azuread_auth     = true
+  }
+}
+```
+
+Keep the `locals` and provider blocks in `app/versions.tf`. The infra backend and app `terraform_remote_state` settings must point to the **same infra state**. Run `terraform -chdir=infra init -migrate-state` and then `terraform -chdir=app init -migrate-state` to move the existing local state files. Do this before another `plan` or `apply`.
+
+## Destroy the deployment
+
+Destroy the app while the cluster still exists, then destroy the cloud infrastructure:
+
+```bash
+terraform -chdir=app destroy
+terraform -chdir=infra destroy
+```
+
+If Azure blocks deletion of the data Storage Account, remove the objects in the Parseable Blob container first. Check the destroy plan before confirming. Terraform does not delete your separate Terraform state container.
+
+For all module inputs and outputs, see the [Parseable Terraform Registry page](https://registry.terraform.io/modules/parseablehq/parseable/kubernetes). The code above uses module version `~> 0.1.0`, chart `3.2.8`, and Enterprise image `v3.2.8`.

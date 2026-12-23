@@ -1,0 +1,39 @@
+---
+title: Install with Terraform
+description: Create a Kubernetes cluster and install Parseable on AWS, Azure, or Google Cloud.
+---
+
+These guides walk you through installing Parseable with Terraform on AWS, Azure, or Google Cloud. You will create the infrastructure Parseable needs, including a Kubernetes cluster and object storage, and finish with Parseable running on the cluster.
+
+You can also use OpenTofu 1.12 or later. Use `tofu` in place of `terraform` in the commands.
+
+## Choose your cloud provider
+
+Select the provider where you want to run Parseable. Each guide gives you files to copy into your own Terraform project. You provide cloud access and choose settings such as region and worker size. The files use the [published Parseable Terraform modules](https://registry.terraform.io/modules/parseablehq/parseable/kubernetes) to create the resources.
+
+| Cloud | Installation guide |
+| --- | --- |
+| AWS | [EKS and S3](/docs/self-hosted/installation/terraform/aws) |
+| Azure | [AKS and Blob storage](/docs/self-hosted/installation/terraform/azure) |
+| Google Cloud | [GKE and Cloud Storage](/docs/self-hosted/installation/terraform/gcp) |
+
+You can also [browse the module source and examples](https://github.com/parseablehq/terraform-kubernetes-parseable) on GitHub.
+
+## How the installation works
+
+The cloud guides use two small Terraform configurations, run in this order:
+
+1. **`infra/`** creates the cluster, worker nodes, network, and object storage. It calls a cloud infrastructure submodule from the Terraform Registry.
+2. **`app/`** reads the infra outputs, connects to the new cluster, and calls the Parseable Kubernetes module from the same Registry release. It installs Parseable and exposes the UI and ingestion endpoint.
+
+Run `terraform apply` once in each folder. This keeps the cluster available when you later change or remove the app. When cleaning up, destroy `app/` before `infra/`.
+
+The guides use Parseable Enterprise in distributed mode with two worker nodes. They are small **test installations**. The examples expose HTTP without TLS and have no data backup policy. Add HTTPS, backups, and capacity suited to your workload before using them for production traffic.
+
+## State and secrets
+
+The quick path keeps Terraform state locally in each folder. The app reads the infra state file to learn the cluster and object store details. If you move infra state to a remote backend, update the app's `terraform_remote_state` block to read that same backend. Each cloud guide shows the exact change.
+
+Terraform state can contain the Parseable password and cloud storage credentials. Keep `.tfvars` and state files out of Git, and use an encrypted, access controlled backend for shared deployments. The Terraform state bucket or container is separate from the object store used for Parseable data.
+
+If you already have a Kubernetes cluster and only need Parseable, you can use the [Helm installation guide](/docs/self-hosted/installation/distributed/kubernetes). The [Terraform Registry module](https://registry.terraform.io/modules/parseablehq/parseable/kubernetes) can also install Parseable into an existing cluster when your team manages application releases with Terraform.

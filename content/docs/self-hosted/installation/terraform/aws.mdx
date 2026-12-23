@@ -1,0 +1,612 @@
+---
+title: AWS EKS with Terraform
+description: Create cloud infrastructure and install Parseable using published Terraform Registry modules.
+---
+
+This guide shows you how to create an EKS cluster and an S3 bucket, then install Enterprise Parseable on the cluster. The sample has one ingestor worker and one worker for querier, Prism, and Kubernetes system pods.
+
+This guide includes all the Terraform files and commands you need to complete the installation. Copy the files below into your own Terraform project. Both module calls use the published `parseablehq/parseable/kubernetes` Registry release. You can also [browse the source repository](https://github.com/parseablehq/terraform-kubernetes-parseable) to inspect the modules and examples.
+
+<Callout type="warning">
+  This is a small test installation. Parseable is exposed on public HTTP without TLS, and this guide does not configure a backup for Parseable data. Credentials and ingestion traffic are not encrypted on the public connection. Add HTTPS and a recovery policy before production use.
+</Callout>
+
+## What Terraform creates
+
+| Resource | Why it is created |
+| --- | --- |
+| VPC, two public and two private subnets, internet gateway, route tables, and one NAT gateway | Public load balancer traffic enters through the public subnets. Workers stay in private subnets and use NAT to download images. |
+| EKS cluster and two managed worker groups | One group runs ingestors. The other runs querier, Prism, and system pods. Each sample worker is `t3.large` with a 50 GiB node disk. |
+| EKS add-ons and IAM roles | Networking, DNS, and the EBS CSI driver work in the cluster. The driver can create EBS volumes. |
+| Private S3 bucket and bucket-scoped IAM role | Parseable stores its data in S3. Its Kubernetes service account uses the IAM role, so the app needs no S3 access keys. |
+| Parseable namespace, Secret, Helm release, and EBS volumes | Run Parseable and keep ingestor staging, querier hot tier, and Prism cache on persistent disks. |
+| Traefik and one public load balancer | Port 8000 opens Prism; port 8001 accepts ingestion traffic. |
+
+The worker node disk is separate from each Parseable persistent volume. Cloud resources, load balancers, NAT, and persistent disks can incur charges while they exist.
+
+## Before you start
+
+Install Terraform 1.11 or later and the AWS CLI. Sign in with an IAM role or user that can create VPC, EKS, S3, and IAM resources. Use the same AWS identity for both Terraform steps. An IAM role is preferable to the account root user.
+
+You can also use OpenTofu 1.12 or later. Replace `terraform` with `tofu` in the commands below.
+
+```bash
+aws sts get-caller-identity
+```
+
+Get your public IP:
+
+```bash
+curl https://checkip.amazonaws.com
+```
+
+If you use an AWS CLI profile, select it before running Terraform: `export AWS_PROFILE=your-profile`. Add `/32` to the public IP from the command above and set it as `cluster_endpoint_public_access_cidrs`. This allows that IP to reach the EKS Kubernetes API, which Terraform and `kubectl` use. Set `traefik_allowed_cidrs` to the same IP to limit access to Parseable. To make Parseable reachable from any IP for testing, set `traefik_allowed_cidrs = ["0.0.0.0/0"]`. The example starts with access limited to your IP.
+
+Make a folder for this installation:
+
+```bash
+mkdir -p parseable-aws/infra parseable-aws/app
+cd parseable-aws
+```
+
+All remaining commands run from this `parseable-aws` folder. Save the following code blocks under the shown filenames. In each `terraform.tfvars` file, replace the `REPLACE_...` values before applying.
+
+If this folder is in Git, create `.gitignore` so local credentials and state are not committed:
+
+```text
+**/.terraform/
+**/terraform.tfstate*
+**/*.tfvars
+**/*.tfplan
+```
+
+Keep the generated `.terraform.lock.hcl` files in version control so provider versions stay consistent.
+
+## 1. Create the cloud infrastructure
+
+Set a globally unique `s3_bucket_name`, a current EKS Kubernetes version supported in your region, two available zones, and your public IP. The sample uses the Mumbai region. Check the node sizes and network CIDRs before applying.
+
+**`infra/versions.tf`**
+
+```hcl
+terraform {
+  required_version = ">= 1.11.0"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = ">= 6.59.0, < 7.0"
+    }
+  }
+}
+
+provider "aws" {
+  region = var.region
+}
+```
+
+**`infra/main.tf`**
+
+```hcl
+# AWS infrastructure only. The Kubernetes example installs Parseable afterward.
+module "aws_infrastructure" {
+  source  = "registry.terraform.io/parseablehq/parseable/kubernetes//modules/aws-infrastructure"
+  version = "~> 0.1.0"
+
+  name                                 = var.name
+  availability_zones                   = var.availability_zones
+  network                              = var.network
+  kubernetes_version                   = var.kubernetes_version
+  node_groups                          = var.node_groups
+  node_ami_type                        = var.node_ami_type
+  cluster_endpoint_public_access_cidrs = var.cluster_endpoint_public_access_cidrs
+  s3_bucket_name                       = var.s3_bucket_name
+  tags                                 = var.tags
+}
+```
+
+**`infra/variables.tf`**
+
+```hcl
+variable "region" {
+  description = "AWS region for the EKS cluster and S3 bucket."
+  type        = string
+}
+
+variable "name" {
+  description = "Name for the EKS cluster and VPC."
+  type        = string
+}
+
+variable "kubernetes_version" {
+  description = "Supported EKS Kubernetes version."
+  type        = string
+}
+
+variable "availability_zones" {
+  description = "Availability zones for the EKS VPC."
+  type        = list(string)
+}
+
+variable "network" {
+  description = "VPC CIDR, subnets, and gateway settings."
+  type = object({
+    vpc_cidr           = string
+    public_subnets     = list(string)
+    private_subnets    = list(string)
+    single_nat_gateway = bool
+  })
+}
+
+variable "node_groups" {
+  description = "EKS worker groups and their size, disk, labels, and taints."
+  type = map(object({
+    instance_types = list(string)
+    min_size       = number
+    max_size       = number
+    desired_size   = number
+    disk_size      = number
+    subnet_indices = optional(list(number))
+    labels         = optional(map(string), {})
+    taints = optional(list(object({
+      key    = string
+      value  = string
+      effect = string
+    })), [])
+    tags = optional(map(string), {})
+  }))
+}
+
+variable "node_ami_type" {
+  description = "AMI type for EKS managed worker nodes."
+  type        = string
+  default     = "AL2023_x86_64_STANDARD"
+}
+
+variable "cluster_endpoint_public_access_cidrs" {
+  description = "Public IP CIDR ranges allowed to reach the EKS Kubernetes API."
+  type        = list(string)
+}
+
+variable "s3_bucket_name" {
+  description = "Globally unique name for the Parseable S3 bucket."
+  type        = string
+}
+
+variable "tags" {
+  description = "Tags to add to the AWS infrastructure."
+  type        = map(string)
+  default     = {}
+}
+```
+
+**`infra/outputs.tf`**
+
+```hcl
+output "cluster_name" {
+  description = "EKS cluster name for the Parseable deployment."
+  value       = module.aws_infrastructure.cluster_name
+}
+
+output "s3_bucket_name" {
+  description = "S3 bucket for Parseable data."
+  value       = module.aws_infrastructure.s3_bucket_name
+}
+
+output "region" {
+  description = "AWS region for the Parseable installation."
+  value       = var.region
+}
+
+output "s3_iam_role_arn" {
+  description = "IAM role for the Parseable Kubernetes service account."
+  value       = module.aws_infrastructure.s3_iam_role_arn
+}
+```
+
+**`infra/terraform.tfvars`**
+
+```hcl
+region             = "ap-south-1"
+name               = "parseable-eks"
+kubernetes_version = "1.35" # Choose a version supported in your region.
+s3_bucket_name     = "REPLACE_WITH_GLOBALLY_UNIQUE_BUCKET_NAME"
+
+# Choose available zones in your AWS account and one subnet CIDR per zone.
+availability_zones = ["ap-south-1a", "ap-south-1b"]
+network = {
+  vpc_cidr           = "10.44.0.0/16"
+  public_subnets     = ["10.44.1.0/24", "10.44.2.0/24"]
+  private_subnets    = ["10.44.11.0/24", "10.44.12.0/24"]
+  single_nat_gateway = true
+}
+
+# One worker for ingestor; another for querier, Prism, and system pods.
+node_groups = {
+  ingestor = {
+    instance_types = ["t3.large"]
+    min_size       = 1
+    max_size       = 1
+    desired_size   = 1
+    disk_size      = 50 # GiB per worker node
+    labels         = { role = "ingestor" }
+  }
+  query = {
+    instance_types = ["t3.large"]
+    min_size       = 1
+    max_size       = 1
+    desired_size   = 1
+    disk_size      = 50 # GiB per worker node
+    labels         = { role = "query" }
+  }
+}
+
+node_ami_type = "AL2023_x86_64_STANDARD"
+# Get your public IP with: curl https://checkip.amazonaws.com
+cluster_endpoint_public_access_cidrs = ["REPLACE_WITH_YOUR_PUBLIC_IP/32"]
+
+tags = {
+  Project   = "parseable"
+  ManagedBy = "terraform"
+}
+```
+
+
+Now create the infrastructure:
+
+```bash
+terraform -chdir=infra init
+terraform -chdir=infra plan
+terraform -chdir=infra apply
+```
+
+Review the plan before approving it. Wait for the cluster and both worker pools to finish. The output values from this step are read by `app/` in the next step.
+
+## 2. Install Parseable
+
+Set a strong `parseable_password`, a stable `cluster_secret` from `openssl rand -hex 8`, and your public IP in `traefik_allowed_cidrs`. Keep the same cluster secret on later applies.
+
+`app/versions.tf` reads `infra/terraform.tfstate` and configures the cloud, Helm, and Kubernetes providers. This is why Terraform can reach the new cluster without changing your local kubeconfig.
+
+**`app/versions.tf`**
+
+```hcl
+terraform {
+  required_version = ">= 1.11.0"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = ">= 6.59.0, < 7.0"
+    }
+    helm = {
+      source  = "hashicorp/helm"
+      version = ">= 3.0.0, < 4.0.0"
+    }
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = ">= 3.2.1, < 4.0.0"
+    }
+  }
+}
+
+data "terraform_remote_state" "infra" {
+  backend = "local"
+
+  config = {
+    path = "${path.module}/../infra/terraform.tfstate"
+  }
+}
+
+locals {
+  region          = data.terraform_remote_state.infra.outputs.region
+  cluster_name    = data.terraform_remote_state.infra.outputs.cluster_name
+  s3_bucket_name  = data.terraform_remote_state.infra.outputs.s3_bucket_name
+  s3_iam_role_arn = data.terraform_remote_state.infra.outputs.s3_iam_role_arn
+}
+
+provider "aws" {
+  region = local.region
+}
+
+data "aws_eks_cluster" "parseable" {
+  name = local.cluster_name
+}
+
+provider "helm" {
+  kubernetes = {
+    host                   = data.aws_eks_cluster.parseable.endpoint
+    cluster_ca_certificate = base64decode(data.aws_eks_cluster.parseable.certificate_authority[0].data)
+    exec = {
+      api_version = "client.authentication.k8s.io/v1beta1"
+      command     = "aws"
+      args        = ["eks", "get-token", "--region", local.region, "--cluster-name", local.cluster_name]
+    }
+  }
+}
+
+provider "kubernetes" {
+  host                   = data.aws_eks_cluster.parseable.endpoint
+  cluster_ca_certificate = base64decode(data.aws_eks_cluster.parseable.certificate_authority[0].data)
+
+  exec {
+    api_version = "client.authentication.k8s.io/v1beta1"
+    command     = "aws"
+    args        = ["eks", "get-token", "--region", local.region, "--cluster-name", local.cluster_name]
+  }
+}
+```
+
+**`app/main.tf`**
+
+```hcl
+# Enterprise distributed test on two EKS workers.
+# EKS and S3 are created first in ../infra.
+resource "kubernetes_storage_class_v1" "gp3" {
+  metadata { name = "parseable-gp3" }
+
+  storage_provisioner    = "ebs.csi.aws.com"
+  volume_binding_mode    = "WaitForFirstConsumer"
+  allow_volume_expansion = true
+
+  parameters = { type = "gp3", encrypted = "true" }
+}
+
+module "parseable" {
+  source  = "registry.terraform.io/parseablehq/parseable/kubernetes"
+  version = "~> 0.1.0"
+
+  namespace             = "parseable"
+  release_name          = "parseable"
+  chart_version         = "3.2.8"
+  deployment_mode       = "distributed"
+  store_type            = "s3-store"
+  traefik               = true
+  traefik_allowed_cidrs = var.traefik_allowed_cidrs
+
+  image = {
+    enterprise = true
+    tag        = "v3.2.8"
+  }
+
+  parseable_env = {
+    username         = var.parseable_username
+    password         = var.parseable_password
+    "cluster.secret" = var.cluster_secret
+    "s3.url"         = "https://s3.${local.region}.amazonaws.com"
+    "s3.bucket"      = local.s3_bucket_name
+    "s3.region"      = local.region
+  }
+
+  parseable_env_revision = var.parseable_env_revision
+
+  replica_count = {
+    ingestor = 2
+    querier  = 1
+    prism    = 1
+  }
+
+  # Small test requests for the two t3.large workers.
+  resources = {
+    ingestor = {
+      requests = { cpu = "250m", memory = "512Mi" }
+      limits   = { cpu = "1", memory = "2Gi" }
+    }
+    querier = {
+      requests = { cpu = "250m", memory = "512Mi" }
+      limits   = { cpu = "1", memory = "2Gi" }
+    }
+    prism = {
+      requests = { cpu = "250m", memory = "512Mi" }
+      limits   = { cpu = "1", memory = "2Gi" }
+    }
+  }
+
+  persistence = {
+    ingestor = {
+      staging = {
+        enabled      = true
+        size         = "5Gi"
+        storageClass = kubernetes_storage_class_v1.gp3.metadata[0].name
+      }
+    }
+    querier = {
+      hotTier = {
+        enabled      = true
+        size         = "15Gi"
+        storageClass = kubernetes_storage_class_v1.gp3.metadata[0].name
+      }
+    }
+    prism = {
+      persistence = { enabled = false }
+      cache = {
+        enabled      = true
+        size         = "5Gi"
+        storageClass = kubernetes_storage_class_v1.gp3.metadata[0].name
+      }
+    }
+  }
+
+  node_selectors = {
+    ingestor = { role = "ingestor" }
+    querier  = { role = "query" }
+    prism    = { role = "query" }
+  }
+
+  service_account = {
+    create = true
+    name   = "parseable"
+    annotations = {
+      "eks.amazonaws.com/role-arn" = local.s3_iam_role_arn
+    }
+  }
+
+  depends_on = [kubernetes_storage_class_v1.gp3]
+}
+```
+
+**`app/variables.tf`**
+
+```hcl
+variable "parseable_username" {
+  description = "Parseable administrator username."
+  type        = string
+}
+
+variable "parseable_password" {
+  description = "Parseable administrator password."
+  type        = string
+  sensitive   = true
+}
+
+variable "cluster_secret" {
+  description = "Stable shared secret for distributed Parseable."
+  type        = string
+  sensitive   = true
+}
+
+variable "traefik_allowed_cidrs" {
+  description = "Public IP ranges allowed to reach Parseable through Traefik. Use your public IP with /32."
+  type        = list(string)
+
+  validation {
+    condition     = length(var.traefik_allowed_cidrs) > 0 && alltrue([for cidr in var.traefik_allowed_cidrs : can(cidrhost(cidr, 0))])
+    error_message = "Set traefik_allowed_cidrs to at least one valid CIDR, such as 203.0.113.10/32."
+  }
+}
+
+variable "parseable_env_revision" {
+  description = "Set to 2 for the first credential change, then increase for each later change. Omit on first install."
+  type        = number
+  default     = null
+}
+```
+
+**`app/outputs.tf`**
+
+```hcl
+output "namespace" {
+  description = "Kubernetes namespace where Parseable is deployed."
+  value       = module.parseable.namespace
+}
+
+output "load_balancer_service" {
+  description = "Traefik Service exposing Prism and ingestor through one public LoadBalancer."
+  value       = module.parseable.traefik_service
+}
+
+output "prism_endpoint" {
+  description = "Public HTTP endpoint for the Prism UI on port 8000."
+  value       = module.parseable.public_http_endpoint
+}
+
+output "ingestor_endpoint" {
+  description = "Public HTTP endpoint for ingestion on port 8001."
+  value       = module.parseable.public_ingestor_endpoint
+}
+
+output "status" {
+  description = "Helm release status."
+  value       = module.parseable.status
+}
+```
+
+**`app/terraform.tfvars`**
+
+```hcl
+parseable_username = "admin"
+parseable_password = "REPLACE_WITH_A_STRONG_PASSWORD"
+
+# Generate once with: openssl rand -hex 8
+cluster_secret = "REPLACE_WITH_A_STABLE_CLUSTER_SECRET"
+
+# Find your public IP with: curl https://checkip.amazonaws.com
+traefik_allowed_cidrs = ["REPLACE_WITH_YOUR_PUBLIC_IP/32"]
+
+# When changing credentials after installation, set 2; increase for later changes.
+# parseable_env_revision = 2
+```
+
+
+Install Parseable:
+
+```bash
+terraform -chdir=app init
+terraform -chdir=app plan
+terraform -chdir=app apply
+```
+
+The app creates the Kubernetes namespace and Secrets, installs the Parseable Helm chart, and exposes Prism and ingestion through one load balancer. If you change Parseable credentials later, set `parseable_env_revision = 2` in `app/terraform.tfvars`, then increase it for each later change and apply again. Keep `cluster_secret` stable.
+
+## 3. Check the installation
+
+```bash
+terraform -chdir=app output status
+terraform -chdir=app output prism_endpoint
+terraform -chdir=app output ingestor_endpoint
+```
+
+Open the Prism endpoint in a browser and sign in with the username and password from `app/terraform.tfvars`. The ingestor endpoint uses the same load balancer on port 8001. A browser may warn about HTTP; these test endpoints do not have TLS. If the address is still pending after the load balancer appears, run `terraform -chdir=app apply -refresh-only`.
+
+To inspect the Kubernetes resources:
+
+```bash
+aws eks update-kubeconfig --region ap-south-1 --name parseable-eks
+kubectl get pods,pvc,svc -n parseable
+```
+
+Change the region and cluster name if you changed them in `infra/terraform.tfvars`. Terraform connects to EKS directly; this kubeconfig command is only for your own `kubectl` use.
+
+## Want to move Terraform state to S3?
+
+Create a separate private S3 bucket for Terraform state before switching to a remote backend. This is **not** the S3 bucket that `infra/` creates for Parseable data. Give your Terraform identity access to the state bucket and enable versioning for recovery.
+
+Add this block **inside the existing `terraform` block** in `infra/versions.tf`:
+
+```hcl
+backend "s3" {
+  bucket       = "YOUR_TERRAFORM_STATE_BUCKET"
+  key          = "parseable/aws/infra/terraform.tfstate"
+  region       = "ap-south-1"
+  use_lockfile = true
+}
+```
+
+Add this block inside the existing `terraform` block in `app/versions.tf`, using a **different** state path:
+
+```hcl
+backend "s3" {
+  bucket       = "YOUR_TERRAFORM_STATE_BUCKET"
+  key          = "parseable/aws/app/terraform.tfstate"
+  region       = "ap-south-1"
+  use_lockfile = true
+}
+```
+
+Replace only `data "terraform_remote_state" "infra"` in `app/versions.tf` with this block, so the app reads the infra outputs from their new location:
+
+```hcl
+data "terraform_remote_state" "infra" {
+  backend = "s3"
+  config = {
+    bucket = "YOUR_TERRAFORM_STATE_BUCKET"
+    key    = "parseable/aws/infra/terraform.tfstate"
+    region = "ap-south-1"
+  }
+}
+```
+
+Keep the `locals` and provider blocks in `app/versions.tf`. The infra backend and app `terraform_remote_state` settings must point to the **same infra state**. Run `terraform -chdir=infra init -migrate-state` and then `terraform -chdir=app init -migrate-state` to move the existing local state files. Do this before another `plan` or `apply`.
+
+## Destroy the deployment
+
+Destroy the app while the cluster still exists, then destroy the cloud infrastructure:
+
+```bash
+terraform -chdir=app destroy
+terraform -chdir=infra destroy
+```
+
+The S3 data bucket must be empty before Terraform can delete it. Check the destroy plan before confirming. Terraform does not delete your separate Terraform state bucket.
+
+For all module inputs and outputs, see the [Parseable Terraform Registry page](https://registry.terraform.io/modules/parseablehq/parseable/kubernetes). The code above uses module version `~> 0.1.0`, chart `3.2.8`, and Enterprise image `v3.2.8`.
