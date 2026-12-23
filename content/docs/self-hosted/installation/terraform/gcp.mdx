@@ -3,15 +3,15 @@ title: Google Cloud GKE with Terraform
 description: Create cloud infrastructure and install Parseable using published Terraform Registry modules.
 ---
 
-This guide shows you how to create a GKE cluster and Cloud Storage bucket, then install Enterprise Parseable on the cluster. The sample has one ingestor worker and one worker for querier and Prism.
+This guide shows you how to create a GKE cluster and Cloud Storage bucket, then install Enterprise Parseable on the cluster.
 
 This guide includes all the Terraform files and commands you need to complete the installation. Copy the files below into your own Terraform project. Both module calls use the published `parseablehq/parseable/kubernetes` Registry release. You can also [browse the source repository](https://github.com/parseablehq/terraform-kubernetes-parseable) to inspect the modules and examples.
 
 <Callout type="warning">
-  This is a small test installation. Parseable is exposed on public HTTP without TLS, and this guide does not configure a backup for Parseable data. Credentials and ingestion traffic are not encrypted on the public connection. Add HTTPS and a recovery policy before production use.
+  This is a small test installation. Parseable is exposed on public HTTP without TLS, so credentials and ingestion traffic travel unencrypted. Add HTTPS and a recovery policy before production use.
 </Callout>
 
-## What Terraform creates
+## Resources created by this module
 
 | Resource | Why it is created |
 | --- | --- |
@@ -44,7 +44,7 @@ curl https://checkip.amazonaws.com
 
 Terraform uses Application Default Credentials. Add `/32` to the public IP from the command above and set it as `master_authorized_cidrs`. This allows that IP to reach the GKE Kubernetes API, which Terraform and `kubectl` use. Set `traefik_allowed_cidrs` to the same IP to limit access to Parseable. To make Parseable reachable from any IP for testing, set `traefik_allowed_cidrs = ["0.0.0.0/0"]`. The example starts with access limited to your IP.
 
-Make a folder for this installation:
+Make folders for this installation:
 
 ```bash
 mkdir -p parseable-gcp/infra parseable-gcp/app
@@ -64,11 +64,13 @@ If this folder is in Git, create `.gitignore` so local credentials and state are
 
 Keep the generated `.terraform.lock.hcl` files in version control so provider versions stay consistent.
 
-## 1. Create the cloud infrastructure
+## Creating the cloud infrastructure
 
 Set your existing `project_id`, a globally unique `bucket_name`, and your public IP. Choose a region and zone with GKE and VM quota. The sample uses `asia-south1-a` and two `e2-standard-2` workers.
 
-**`infra/versions.tf`**
+### 1. Define the Terraform version and Google Cloud provider
+
+Create a file named `versions.tf` in the `infra/` folder and add the following content:
 
 ```hcl
 terraform {
@@ -88,7 +90,9 @@ provider "google" {
 }
 ```
 
-**`infra/main.tf`**
+### 2. Create the main infrastructure module
+
+Create a file named `main.tf` in the `infra/` folder and add the following content:
 
 ```hcl
 module "gcp_infrastructure" {
@@ -108,7 +112,9 @@ module "gcp_infrastructure" {
 }
 ```
 
-**`infra/variables.tf`**
+### 3. Define the input variables
+
+Create a file named `variables.tf` in the `infra/` folder and add the following content:
 
 ```hcl
 variable "project_id" {
@@ -180,7 +186,9 @@ variable "labels" {
 }
 ```
 
-**`infra/outputs.tf`**
+### 4. Define the output values
+
+Create a file named `outputs.tf` in the `infra/` folder and add the following content:
 
 ```hcl
 output "project_id" {
@@ -215,7 +223,9 @@ output "gcs_credentials_json" {
 }
 ```
 
-**`infra/terraform.tfvars`**
+### 5. Define the Terraform variables
+
+Create a file named `terraform.tfvars` in the `infra/` folder and add the following content:
 
 ```hcl
 project_id  = "REPLACE_WITH_GCP_PROJECT_ID"
@@ -254,13 +264,15 @@ terraform -chdir=infra apply
 
 Review the plan before approving it. Wait for the cluster and both worker pools to finish. The output values from this step are read by `app/` in the next step.
 
-## 2. Install Parseable
+## Install Parseable
+
+### 1. Set the required variables
 
 Set a strong `parseable_password`, a stable `cluster_secret` from `openssl rand -hex 8`, and your public IP in `traefik_allowed_cidrs`. Keep the same cluster secret on later applies.
 
-`app/versions.tf` reads `infra/terraform.tfstate` and configures the cloud, Helm, and Kubernetes providers. This is why Terraform can reach the new cluster without changing your local kubeconfig.
+### 2. Configure the app module
 
-**`app/versions.tf`**
+Create a file named `versions.tf` in the `app/` folder and add the following content. This file reads `infra/terraform.tfstate` and configures the cloud, Helm, and Kubernetes providers so Terraform can reach the new cluster without changing your local kubeconfig.
 
 ```hcl
 terraform {
@@ -331,7 +343,9 @@ provider "kubernetes" {
 }
 ```
 
-**`app/main.tf`**
+### 3. Define the Parseable app
+
+Create a file named `main.tf` in the `app/` folder and add the following content:
 
 ```hcl
 # Enterprise distributed test on two GKE workers.
@@ -430,7 +444,9 @@ module "parseable" {
 }
 ```
 
-**`app/variables.tf`**
+### 4. Define the input variables for the app module
+
+Create a file named `variables.tf` in the `app/` folder and add the following content:
 
 ```hcl
 variable "parseable_username" {
@@ -472,7 +488,9 @@ variable "parseable_env_revision" {
 }
 ```
 
-**`app/outputs.tf`**
+### 5. Define the output values for the app module
+
+Create a file named `outputs.tf` in the `app/` folder and add the following content:
 
 ```hcl
 output "namespace" {
@@ -501,7 +519,9 @@ output "status" {
 }
 ```
 
-**`app/terraform.tfvars`**
+### 6. Define the Terraform variables for the app module
+
+Create a file named `terraform.tfvars` in the `app/` folder and add the following content:
 
 ```hcl
 parseable_username = "admin"
@@ -517,7 +537,6 @@ traefik_allowed_cidrs = ["REPLACE_WITH_YOUR_PUBLIC_IP/32"]
 # parseable_env_revision = 2
 ```
 
-
 Install Parseable:
 
 ```bash
@@ -528,7 +547,7 @@ terraform -chdir=app apply
 
 The app creates the Kubernetes namespace and Secrets, installs the Parseable Helm chart, and exposes Prism and ingestion through one load balancer. If you change Parseable credentials later, set `parseable_env_revision = 2` in `app/terraform.tfvars`, then increase it for each later change and apply again. Keep `cluster_secret` stable.
 
-## 3. Check the installation
+## Check the installation
 
 ```bash
 terraform -chdir=app output status
