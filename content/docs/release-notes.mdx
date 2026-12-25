@@ -26,9 +26,7 @@ Parseable v3.2.10 adds Enterprise reporting and reusable row-level security, ric
 - <EnterpriseBadge /> **Faster distributed top-K queries:** Limited sorted Enterprise queries can apply top-K processing on remote query nodes before returning results.
 - **Richer distribution interactions:** Log, trace, and grouped distribution charts now provide detailed bucket tooltips and support applying time, category, status, or group filters from selected segments.
 - **Persistent dashboard variables:** Saving a dashboard now stores active variable selections as defaults, including string-array defaults for multi-value selections.
-- <EnterpriseBadge /> **Flexible report chart preservation:** Enterprise reports preserve selected dashboard tile definitions and layouts while refreshing query results only for supported chart types.
 - <EnterpriseBadge /> **Paginated error trace totals:** Enterprise error-trace responses now report the total number of matching distinct traces before pagination alongside the offset, limit, and records.
-- **Clearer policy rejection errors:** Queries blocked by mandatory row-level security now return HTTP 403 errors that identify the blocked value, column, and applicable restriction.
 - **Safer read-only SQL:** SQL query and alert paths now reject DDL, DML, COPY, qualified table references, and other non-read-only operations.
 - **Accurate trace error counts:** Trace-list error counts now include error spans from every span belonging to each selected trace, even when individual spans do not match the list filter.
 

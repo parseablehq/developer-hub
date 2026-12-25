@@ -156,7 +156,5 @@ This section lists environment variables that apply only to Parseable Enterprise
 | `P_INGESTOR_URL_INFO` | `No` | Public ingestor URL exposed by the `/about` endpoint and used by the OTel generator. Set this to the externally reachable URL of your ingestor(s). | `-` | `https://ingest.example.com` |
 | `P_SERVER_LOGS_FILE_PATH` | `No` | File path where Parseable server logs are written. If unset, server logs are not persisted to file. | `-` | `/var/log/parseable/server.log` |
 | `P_AUDIT_LOGS_FILE_PATH` | `No` | File path where Parseable audit logs (JSON) are written. If unset, audit logs are not persisted to file. | `-` | `/var/log/parseable/audit.log` |
-| `P_VORTEX_WRITE_THREADS` | `No` | Number of threads in the Vortex writer pool. Parseable Enterprise supports Vortex user datasets. | `<num_cpus>` | `8` |
-| `P_REPORT_RENDER_CONCURRENCY` | `No` | Number of concurrent Chromium report renders. Accepts values from `1` through `16`. | `2` | `4` |
 | `P_LOGS_MAX_FILE_SIZE` | `No` | Maximum size (in bytes) of a single rotated log file. | `10485760` (10 MB) | `52428800` |
 | `P_LOGS_MAX_TOTAL_SIZE` | `No` | Maximum total size (in bytes) of all retained log files. Must be greater than or equal to `P_LOGS_MAX_FILE_SIZE`. | `1073741824` (1 GB) | `5368709120` |

@@ -96,30 +96,6 @@ If you are deciding where to start, the simplest rule is this:
   </Card>
 </Cards>
 
-## Enterprise APIs
-
-The following APIs are available in Parseable Enterprise.
-
-### Reports
-
-Report APIs are available under `/api/v1/reports`. They support previewing, creating, listing, retrieving, updating, patching, and deleting reports, as well as report run history, manual runs, and delivery operations.
-
-By default, `GET /api/v1/reports` returns reports across the tenant. Set `scope=my` to return only reports owned by the current user. The `offset` parameter defaults to `0`. The `limit` parameter defaults to `100` and must be from `1` through `500`.
-
-### Row-level security
-
-Prism provides these public row-level security (RLS) routes:
-
-- `POST /rls`
-- `GET /rls`
-- `GET /rls/{id}`
-- `PUT /rls/{id}`
-- `DELETE /rls/{id}`
-
-When listing RLS policies, use `dataset` to filter by a comma-separated list of datasets. The `offset` parameter defaults to `0`. The `limit` parameter defaults to `100` and must be from `1` through `500`.
-
-Creating an RLS policy returns HTTP 201. Retrieving or updating a policy returns HTTP 200. Deleting an unlinked policy returns HTTP 204.
-
 ## Authentication
 
 These endpoints require authentication. This reference uses API keys so new integrations can start with the recommended machine-to-machine flow.
