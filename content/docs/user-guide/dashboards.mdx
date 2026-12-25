@@ -144,6 +144,16 @@ Dashboards in Parseable are a collection of tiles, each representing a visualiza
 
 Dashboard tiles can be dragged and repositioned anywhere on the dashboard. You can also adjust the tile size to fit your layout preferences, selecting from small, medium, large, or full screen widths (1/4, 2/4, 3/4, and full screen).
 
+## Dashboard Variables
+
+When you save a dashboard, the current runtime value of each dashboard variable is copied to its `defaultValue`. A variable's `defaultValue` can be a string or an array of strings.
+
+PromQL-query and SQL-query variable selectors accept array defaults when query data is unavailable.
+
+## Manual Reports
+
+Enterprise manual reports preserve the selected dashboard tile definitions and stored layout values. Supported report charts receive fresh `data` and normalized `series`. Unsupported or future chart types remain in the report without server-side query results.
+
 ## Visualization Types
 
 Parseable offers nine distinct visualization types, each optimized for different data patterns:

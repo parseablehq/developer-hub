@@ -23,6 +23,8 @@ When an incoming event has a field with a data type different from the existing 
 | `X-P-Tenant-ID` | Target tenant ID. | `tenant-123` | Valid tenant ID - only applicable for multi-tenant setups (for example Parseable Cloud) |
 | `Content-Type` | Content type of the request body | `application/json` | `application/json`,`application/x-protobuf` |
 
+When an ingestion request includes `X-P-Tenant-ID`, the Basic Auth credentials or cookie session used for authentication must belong to that tenant. A tenant mismatch is reported as an invalid tenant ID header error.
+
 ### Optional headers
 
 | Header | Description | Example |
@@ -140,6 +142,12 @@ will be flattened to
 ```
 
 before it gets stored. While querying, this field should be referred to as foo_bar. For example, select `foo_bar` from `<dataset-name>`. The flattened field will be available in the schema as well.
+
+### Custom-partition validation
+
+Custom-partition fields are validated after JSON flattening, including values produced or overwritten by nested keys. When flattened keys collide, the later flattened value overwrites the earlier value, and that final value is validated.
+
+Custom-partition string values cannot contain periods, `/`, `\`, or control characters. Values containing `/`, `\`, or control characters are rejected with `Ingestion failed as field {field} contains an unsafe character in the value`. Arrays are also invalid as custom-partition values.
 
 ## Batching and Compression
 

@@ -44,11 +44,11 @@ Every logs query is scoped by time. This keeps the query focused on the period y
 
 After choosing the dataset and time range, look at the Logs over time chart. It shows how many log records were found in the selected window.
 
-The chart is split by log category. Categories such as `UNSPECIFIED`, `INFO`, `WARN`, and `ERROR` appear in the legend. Click a category when you want to focus on that type of log. The chart and table update around that selection.
+The chart is split by log category. Categories such as `UNSPECIFIED`, `INFO`, `WARN`, and `ERROR` appear in the legend. Click a log category segment to narrow the time range to that segment's bucket and add a `p_log_category` filter.
 
 ![Logs chart split by category with INFO selected](../static/logs-category-filter.png)
 
-Turn on **Forecast** when you want Parseable to project the current log volume forward. This is useful when you are watching traffic during a rollout, load test, or spike.
+Turn on **Forecast** when you want Parseable to project the current log volume forward. Forecast buckets are labeled **Forecast** and cannot be selected to filter the time range. This is useful when you are watching traffic during a rollout, load test, or spike.
 
 ### Field groups
 
@@ -99,6 +99,8 @@ Good fields to group by include:
 
 Grouping is useful when the table is too large to read directly. It helps you see which services, hosts, categories, or status codes are contributing the most records.
 
+Click a grouped-log chart segment to narrow the time range to that segment's bucket. Parseable replaces filters for the grouped fields with the selected values and clears the grouping.
+
 ### Log table
 
 The table shows the actual log records. By default, you see ingestion time and log data. If the dataset has many fields, add the columns that are useful for the current task.
@@ -114,7 +116,11 @@ The table toolbar also gives you a few useful controls:
 - **Find in data**, to search within the current rows
 - **Pagination and page size**, to move through large result sets without changing the query
 
-If a record contains a long message or many fields, use the row actions to inspect more detail. Structured logs make this easier because each field can be read, filtered, or added as a column.
+If a record contains a long message or many fields, select its row in Explore. This opens a 70%-width **Event detail** drawer and stores the selected event in the URL. Opening the drawer pauses live updates and displays **Live updates paused while inspecting**. Select **Resume** to continue live updates.
+
+Use the searchable, grouped **Attributes** view to inspect the event's fields. The **Raw** tab shows copyable JSON for the event.
+
+For Enterprise log datasets, **Related trace** correlates the event with a trace by trace ID. It previews the trace waterfall and spans, supports inspecting individual spans, and provides **Open in Traces**.
 
 ### Log context
 

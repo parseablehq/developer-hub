@@ -2,6 +2,55 @@
 title: Release notes
 ---
 
+## v3.2.10
+
+December 25, 2026
+
+Parseable v3.2.10 adds Enterprise reporting and reusable row-level security, richer event and trace exploration, configurable dataset formats, and integration-specific ingestion guidance. It also improves query correctness, access enforcement, session handling, and distributed query consistency.
+
+### Features
+
+- <EnterpriseBadge /> **Enterprise reports workspace:** Enterprise users can create, schedule, deliver, revise, run, and export dashboard-based or AI-generated reports from a dedicated Reports workspace.
+- <EnterpriseBadge /> **Reusable row-level security:** Enterprise administrators can manage tenant-scoped dataset policies and attach their allow conditions to Reader privileges for enforcement across query paths.
+- <EnterpriseBadge /> **Vortex dataset storage:** Enterprise deployments can write and query datasets stored as Vortex files through the configurable dataset format system.
+- **Explore event details:** Selecting an Explore row now opens a searchable event-detail drawer with grouped attributes, raw JSON, and related trace inspection for Enterprise log datasets.
+- **Trace duration heatmap:** The Traces page now visualizes the complete filtered population in an interactive duration heatmap with trace, error-span, and span views.
+- **Integration configuration templates:** Datasource setup and onboarding can now display catalog-provided YAML, JSON, Bash, or TOML ingestion templates for supported integrations.
+- **MCP tool annotations:** The LLM tool registry now returns MCP behavior annotations that describe read-only, destructive, idempotent, and open-world effects without replacing RBAC authorization.
+- <EnterpriseBadge /> **Enterprise email connector:** Enterprise administrators can configure, test, enable, disable, update, or remove Gmail, Microsoft 365, Resend, and custom SMTP delivery settings.
+
+### Improvements
+
+- **Configurable dataset formats:** Deployments can select a registered user-dataset storage format with `--data-format` or `P_DATA_FORMAT`, while OSS defaults to Parquet.
+- <EnterpriseBadge /> **Available LLM model filtering:** Enterprise model listings now include only models currently discovered from each configured provider and omit empty provider configurations.
+- <EnterpriseBadge /> **Faster distributed top-K queries:** Limited sorted Enterprise queries can apply top-K processing on remote query nodes before returning results.
+- **Richer distribution interactions:** Log, trace, and grouped distribution charts now provide detailed bucket tooltips and support applying time, category, status, or group filters from selected segments.
+- **Persistent dashboard variables:** Saving a dashboard now stores active variable selections as defaults, including string-array defaults for multi-value selections.
+- <EnterpriseBadge /> **Flexible report chart preservation:** Enterprise reports preserve selected dashboard tile definitions and layouts while refreshing query results only for supported chart types.
+- <EnterpriseBadge /> **Paginated error trace totals:** Enterprise error-trace responses now report the total number of matching distinct traces before pagination alongside the offset, limit, and records.
+- **Clearer policy rejection errors:** Queries blocked by mandatory row-level security now return HTTP 403 errors that identify the blocked value, column, and applicable restriction.
+- **Safer read-only SQL:** SQL query and alert paths now reject DDL, DML, COPY, qualified table references, and other non-read-only operations.
+- **Accurate trace error counts:** Trace-list error counts now include error spans from every span belonging to each selected trace, even when individual spans do not match the list filter.
+
+### Fixes
+
+- **Precise sub-minute queries:** Query time ranges now preserve seconds and fractional seconds instead of truncating their bounds to whole minutes.
+- **Consistent staged-file queries:** Standalone, Flight, and distributed scans now avoid missing or duplicating records when staging files are uploaded, renamed, converted, or removed during queries.
+- **Concurrent session tracking:** Multiple cookie and Basic Auth sessions for one user are now tracked independently with expiry, permission refresh, and revocation applied to every login.
+- **Recreated dataset loading:** Query nodes can now evict stale deletion state and load a dataset recreated under a previously deleted name after its tombstone clears.
+- **Safe malformed query errors:** Queries with no resolved table now return `MalformedQuery` with `No table name found in query` instead of causing a panic.
+- **Safe invalid header handling:** Invalid UTF-8 stream or tenant headers are now treated as absent instead of causing authorization or cluster authentication panics.
+- **Stronger partition validation:** Custom-partition values are now validated after JSON flattening so final values containing unsafe characters are rejected.
+- **Tenant-aware ingestion sessions:** Cookie sessions now receive the same requested-tenant validation as Basic Auth credentials for ingestion requests.
+- <EnterpriseBadge /> **Correct PromQL evaluation mode:** PromQL evaluation now treats a zero step as an instant query and a nonzero step as a range query.
+- <EnterpriseBadge /> **Graceful Flight schema errors:** Enterprise Flight schema requests with an empty descriptor path now return gRPC `invalid_argument` instead of panicking.
+- <EnterpriseBadge /> **Reliable legacy license fallback:** Invalid deprecated file-based license material now produces a warning and falls back to the default license when no uploaded stored license takes precedence.
+- **Separated alert thresholds:** Alert-builder threshold settings are no longer embedded in saved SQL as `HAVING` clauses.
+
+### Dependencies
+
+- **Mimalloc allocator upgrade:** The server now uses mimalloc 3.7.3, and the previous optional jemalloc allocator support has been removed.
+
 ## v3.2.9
 
 December 10, 2026

@@ -13,6 +13,33 @@ Integrate Parseable with email to:
 - **Audit Trail** - Maintain email records for compliance
 - **Escalation** - Use email as a fallback notification method
 
+## Enterprise email connector
+
+The built-in email connector is available in Parseable Enterprise. Administrators can manage email delivery at `/settings/connectors/email`. This requires admin or superadmin access, including access inherited through group roles.
+
+Supported providers and their defaults are:
+
+| Provider | Default server and port | Security |
+|----------|-------------------------|----------|
+| Gmail | `smtp.gmail.com:587` | STARTTLS |
+| Microsoft 365 / Outlook | `smtp.office365.com:587` | STARTTLS |
+| Resend | `smtp.resend.com:465` | TLS |
+| Custom SMTP | Port `587` | STARTTLS |
+
+A valid `fromEmail` and test recipient are required. Gmail and Outlook require a username and password, while Resend requires an API key. For custom SMTP, provide both a username and password when authentication is used.
+
+Custom SMTP relays must be allowed by the Network access policy. Private relays also require private destinations to be enabled.
+
+### Management API
+
+Use the following operations to manage the SMTP connector:
+
+- `GET /api/v1/notifications/smtp`
+- `PUT /api/v1/notifications/smtp`
+- `DELETE /api/v1/notifications/smtp`
+- `POST /api/v1/notifications/smtp/enable`
+- `POST /api/v1/notifications/smtp/disable`
+
 ## Prerequisites
 
 - SMTP server access (or email service API)
