@@ -189,6 +189,8 @@ Role JSON with Reader Privilege: The Reader privilege is resource specific. A us
 Standalone row-level security (RLS) policy management is available in Parseable Enterprise.
 </Callout>
 
+For policy API examples, supported operators, and effective-access rules, see [Row-level security](/docs/enterprise/row-level-security).
+
 A standalone RLS policy requires a non-empty name, one existing dataset, and at least one allow condition. Parseable validates each allow condition against the dataset's schema.
 
 A Reader privilege links to a standalone policy through `rlsPolicyId`. The policy and privilege must apply to the same dataset. A role cannot combine an RLS policy with unrestricted access to that dataset.

@@ -1,0 +1,51 @@
+---
+title: RSS-aware query processing
+description: Configure memory-aware query admission, cancellation, retry, and spilling in Parseable Enterprise.
+---
+
+<OfferingPills enterprise className="mb-4" />
+
+RSS-aware processing uses current process memory on cgroup-based deployments, or used system memory when cgroup limits are unavailable. It combines admission control, a bounded DataFusion memory pool, disk spilling, and active-query cancellation.
+
+When enabled, Parseable:
+
+1. Limits concurrent query executions with `P_MAX_CONCURRENT_QUERIES`.
+2. Waits before starting a query while memory remains above the resume threshold.
+3. Monitors RSS every 100 ms during execution.
+4. Cancels one query when RSS crosses `P_MEMORY_THRESHOLD`, allowing its allocations to unwind before selecting another victim.
+5. Retries a non-streaming memory-constrained query once with exclusive admission, so no other query executes concurrently with the retry.
+
+The resume threshold is 90% of the configured memory threshold. This hysteresis prevents rapid admission and cancellation cycles near the limit.
+
+Enterprise also configures a query memory pool that keeps 10% headroom for unspillable merge buffers. Spillable operators are forced to spill before consuming that headroom, and spill files use Zstandard compression.
+
+## Enable memory-pressure handling
+
+```bash
+export P_RESOURCE_CHECK_ENABLED=true
+export P_MEMORY_THRESHOLD=85
+export P_MAX_CONCURRENT_QUERIES=5
+export P_QUERY_MEMORY_LIMIT=4294967296
+export P_QUERY_MAX_SPILL_SIZE=107374182400
+```
+
+`P_MEMORY_THRESHOLD=100` disables memory-pressure checks even when resource checking is enabled. Set it below `100` to activate RSS-aware admission and cancellation.
+
+## Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `P_RESOURCE_CHECK_ENABLED` | `false` | Enables resource checks, including RSS-aware query handling. |
+| `P_MEMORY_THRESHOLD` | `100` | Percentage of detected cgroup or host memory that triggers query cancellation. |
+| `P_MAX_CONCURRENT_QUERIES` | `5` | Query admission slots on each node. |
+| `P_QUERY_MEMORY_LIMIT` | 85% of detected memory | DataFusion query-pool size in bytes, shared by concurrent queries on the node. |
+| `P_QUERY_MAX_SPILL_SIZE` | `107374182400` | Maximum total query spill bytes on the node across concurrent queries. |
+| `P_SQL_TIMEOUT` | `300` | Total query timeout in seconds, including admission waits and exclusive retry. |
+
+## Failure behavior
+
+Memory-pressure failures return HTTP 503 Service Unavailable. A streamed response that has already started is not retried; it ends with a resource-exhausted error.
+
+Ensure the staging or temporary filesystem has enough free space for the configured spill limit. Monitor query latency, memory use, spill size, and HTTP 503 responses before raising concurrency or memory limits.
+
+See [Configuration](/docs/self-hosted/configuration) for general resource and query settings.

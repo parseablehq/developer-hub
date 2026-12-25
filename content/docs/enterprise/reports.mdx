@@ -1,0 +1,143 @@
+---
+title: Reports
+description: Create, schedule, deliver, and manage manual and intelligent reports in Parseable Enterprise.
+---
+
+<OfferingPills enterprise className="mb-4" />
+
+Reports turn dashboards and observability data into shareable, repeatable documents. Open the Reports workspace at `/reports` to create reports, run them on demand, review previous runs, and configure delivery.
+
+## Report types
+
+### Manual reports
+
+Manual reports use an existing dashboard as their source. You can include the entire dashboard or select specific sections and charts, provide fixed dashboard variable values, and choose the time range evaluated for each run.
+
+Parseable preserves the selected tile definitions and layout. Supported charts receive fresh query results and normalized series whenever the report runs. Unsupported chart types remain in the report without server-side query results.
+
+You can optionally add an AI-generated summary by selecting a configured LLM and model.
+
+### Intelligent reports
+
+Intelligent reports use a prompt, a configured LLM, and a model to generate a report containing narrative and charts. Each run refreshes the report content and chart data.
+
+An intelligent report can run once immediately or follow a schedule.
+
+## Create a report
+
+1. Open **Reports** at `/reports`.
+2. Select **Create report** and choose **Manual** or **Intelligent**.
+3. Configure the report source:
+   - For a manual report, select a dashboard and optionally limit the report to specific sections or charts.
+   - For an intelligent report, enter a prompt and select an LLM and model.
+4. Configure the time range, schedule, and delivery options.
+5. Save the report.
+
+Manual reports require a schedule. An active report configured to start now generates its first run immediately. An unscheduled intelligent report runs once immediately. Disabled reports do not run until they are activated.
+
+## Time ranges
+
+Manual reports support relative and absolute time ranges:
+
+- A relative range evaluates a rolling window, such as the previous 24 hours, at run time. The amount must be between 1 and 366.
+- An absolute range uses fixed RFC 3339 start and end timestamps. The start must be earlier than the end.
+
+## Scheduling
+
+Reports can run once, hourly, daily, weekly, monthly, or at a custom interval. A schedule includes a valid IANA timezone and can start immediately or at a future RFC 3339 timestamp.
+
+Custom intervals support minutes, hours, days, and weeks, up to 366 days. The report scheduler checks for due reports every 30 seconds.
+
+Running a report manually does not consume or move its next scheduled occurrence. Only one run can be active for a report at a time.
+
+## Delivery
+
+Reports support email and Slack delivery.
+
+### Email
+
+Email delivery requires an [SMTP connector](/docs/integrations/alerting/email). A report can have up to 50 valid email recipients and supports these formats:
+
+- `pdf`: attach a PDF document.
+- `inline`: include a rendered image in the email.
+- `both`: include the inline image and PDF attachment.
+
+### Slack
+
+Slack delivery requires an HTTPS incoming webhook hosted on `hooks.slack.com` or `hooks.slack-gov.com`. Parseable masks the stored webhook URL when returning report configuration.
+
+Configure `P_REPORT_VIEW_BASE_URL` so notifications link to the externally reachable Parseable UI. Parseable falls back to `P_ORIGIN_URI` when this variable is not set.
+
+## Run history
+
+Each report keeps a run history with its generated document and available artifacts. A run can have one of these statuses:
+
+- `generating`
+- `ready`
+- `delivered`
+- `deliveryFailed`
+- `failed`
+
+Use the report details page to inspect previous runs, retry by starting a new run, and export available PDF output.
+
+## Permissions and ownership
+
+Report APIs use the existing dashboard RBAC actions:
+
+| Operation | Required action |
+| --- | --- |
+| List reports | `ListDashboard` |
+| View a report or its runs | `GetDashboard` |
+| Create, update, run, or deliver a report | `CreateDashboard` |
+| Delete a report | `DeleteDashboard` |
+
+Reports are tenant-scoped. Parseable also validates access to the dashboards, streams, and queries referenced by a report. Only the report owner can update, delete, run, or deliver it.
+
+## API
+
+Report endpoints use the `/api/v1` prefix.
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/reports` | List reports. |
+| `POST` | `/reports` | Create a report. |
+| `POST` | `/reports/preview` | Preview a manual report. |
+| `GET` | `/reports/{reportId}` | Get the latest report document. |
+| `GET` | `/reports/{reportId}/definition` | Get the report definition. |
+| `PUT` | `/reports/{reportId}` | Replace the definition and report document. |
+| `PATCH` | `/reports/{reportId}` | Update status, schedule, or delivery settings. |
+| `DELETE` | `/reports/{reportId}` | Delete a report and its runs. |
+| `GET` | `/reports/{reportId}/runs` | List report runs. |
+| `POST` | `/reports/{reportId}/runs` | Run the report now. |
+| `GET` | `/reports/{reportId}/runs/{runId}` | Get a specific run. |
+| `POST` | `/reports/{reportId}/deliveries` | Generate and deliver the report. |
+
+The list endpoint supports `scope`, `type`, `status`, `search`, `offset`, and `limit` query parameters. `limit` defaults to 100 and cannot exceed 500.
+
+Disable a report without replacing its document:
+
+```bash
+curl -X PATCH \
+  -u "${P_USERNAME}:${P_PASSWORD}" \
+  -H "Content-Type: application/json" \
+  -d '{"status":"disabled"}' \
+  "https://<parseable-host>/api/v1/reports/<report-id>"
+```
+
+Run a report immediately:
+
+```bash
+curl -X POST \
+  -u "${P_USERNAME}:${P_PASSWORD}" \
+  "https://<parseable-host>/api/v1/reports/<report-id>/runs"
+```
+
+## Server-side rendering
+
+Parseable uses Chromium to render report images and PDFs. If a compatible Chromium executable is unavailable, Parseable downloads one into its data directory. Ensure the directory is writable and the server can download Chromium, or install a compatible browser in the deployment image.
+
+| Environment variable | Default | Description |
+| --- | --- | --- |
+| `P_REPORT_RENDER_CONCURRENCY` | `2` | Maximum concurrent report renders. Valid values are 1 through 16. |
+| `P_REPORT_VIEW_BASE_URL` | `P_ORIGIN_URI` | Public Parseable UI base URL used in report notification links. |
+

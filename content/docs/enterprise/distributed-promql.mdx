@@ -1,0 +1,66 @@
+---
+title: Distributed PromQL
+description: Configure and operate distributed PromQL execution in Parseable Enterprise.
+---
+
+<OfferingPills enterprise className="mb-4" />
+
+Distributed PromQL uses the standard [Prometheus-compatible HTTP API](/docs/user-guide/promql). Clients do not need a different endpoint or query syntax.
+
+In a distributed deployment, Prism sends each PromQL request to one available query node over Arrow Flight. That node runs the PromQL engine. For an eligible large sorted aggregation, it can coordinate a second execution layer across multiple query nodes:
+
+1. The coordinator identifies the object-store files required by the query.
+2. Files are assigned to admitted query nodes by size to balance scan work.
+3. Each node scans its files and shuffles rows by series hash to the node that owns that series.
+4. Owner nodes compute partial results, which the coordinator merges in deterministic partition order.
+
+This avoids sending raw samples through Prism and produces the same result as the local sorted-fold path.
+
+## When distributed execution is used
+
+The cross-node sorted fold is enabled by default, but it is not used for every PromQL query. It requires:
+
+- At least two available query nodes
+- An aggregation supported by the sorted-fold engine
+- A single eligible object-store scan
+- At least 1 GiB of input files by default
+- Successful admission on the coordinator and at least one peer
+
+Parseable keeps execution local when the query is below the size threshold, recent data is still in staging, only one query node is available, the plan is not eligible, or peers decline admission before the stage starts. If a stage fails after data movement starts, the query fails instead of repeating the full scan locally.
+
+PromQL queries with an effective RLS filter use the policy-aware local loading path and do not use the distributed sorted-fold optimization.
+
+## Cluster requirements
+
+- Run Parseable in distributed mode with Prism and query nodes.
+- Configure the same `P_CLUSTER_SECRET` on every node.
+- Make each query node's `P_FLIGHT_PORT` reachable from the other query nodes and Prism.
+- Give query nodes access to the same object store and tenant metadata.
+- Use compatible Parseable Enterprise versions across nodes.
+
+## Configuration
+
+The defaults are suitable for most deployments. Change these settings on query nodes only after measuring query latency, network use, and memory pressure.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `P_PROMQL_DIST_FOLD` | `true` | Enables coordination of eligible distributed sorted folds. |
+| `P_PROMQL_DIST_FOLD_SERVE` | Value of `P_PROMQL_DIST_FOLD` | Allows the node to serve stages coordinated by another query node. |
+| `P_PROMQL_DIST_FOLD_MIN_BYTES` | `1073741824` | Minimum total input-file size in bytes before distributed execution is considered. |
+| `P_PROMQL_DIST_FOLD_MAX_CONCURRENT_STAGES` | `5` | Maximum distributed-fold stages admitted on one node. |
+| `P_PROMQL_DIST_FOLD_LANES` | `4` | Arrow Flight streams used for each source-owner pair. |
+| `P_PROMQL_DIST_FOLD_COMPRESSION` | `lz4` | Arrow IPC compression for shuffled batches. Supported values are `lz4`, `zstd`, and `none`. |
+| `P_PROMQL_DIST_FOLD_START_TIMEOUT_SECS` | `10` | Time allowed to admit nodes and start a stage. |
+
+Prism also limits top-level distributed PromQL requests with `P_PROMQL_MAX_CONCURRENT_DISTRIBUTED_QUERIES` and `P_PROMQL_ADMISSION_TIMEOUT_SECS`. See [PromQL environment variables](/docs/user-guide/promql#environment-variables) for the full query-engine configuration.
+
+## Observability
+
+Set `trace=1` on an instant or range query to include the execution trace in the response. Distributed-fold metrics are exposed through Parseable's metrics endpoint:
+
+- `parseable_promql_shuffle_bytes_total`
+- `parseable_promql_shuffle_active_stages`
+- `parseable_promql_shuffle_admissions_total`
+- `parseable_promql_shuffle_stages_total`
+
+See [Distributed deployment](/docs/self-hosted/installation) for cluster deployment options.

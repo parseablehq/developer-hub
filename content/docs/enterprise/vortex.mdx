@@ -1,0 +1,48 @@
+---
+title: Vortex dataset storage
+description: Configure Vortex storage for user datasets in Parseable Enterprise.
+---
+
+<OfferingPills enterprise className="mb-4" />
+
+Parseable Enterprise registers `vortex` as a storage format for user datasets. Vortex scans support projection and predicate pushdown, file and column statistics, and runtime filters. Metric datasets are sorted in blocks before Vortex files are written so zone statistics can prune metric-name ranges more precisely.
+
+## Enable Vortex
+
+Choose the format when creating a deployment and use the same value on every node:
+
+```bash
+export P_DATA_FORMAT=vortex
+parseable s3-store
+```
+
+You can use `--data-format vortex` instead of the environment variable.
+
+<Callout type="warning">
+The data format is fixed when a deployment is created. Parseable stores the choice in object storage and refuses to start if a later `P_DATA_FORMAT` value does not match it. Existing deployments without a stored format are treated as Parquet deployments and cannot be switched in place.
+</Callout>
+
+All user datasets created in a Vortex deployment use Vortex. Internal Parseable datasets remain in Parquet so every Parseable build can read them.
+
+## Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `P_VORTEX_WRITE_THREADS` | CPU count | Worker threads shared by Vortex file writers. |
+| `P_VORTEX_ZONE_ROWS` | `8192` | Rows per statistics zone and smallest scan split. |
+| `P_VORTEX_METRIC_SORT_ROWS` | `P_PARQUET_ROW_GROUP_SIZE` | Rows sorted together for metric datasets. Must be at least `P_VORTEX_ZONE_ROWS`. |
+| `P_VORTEX_SCAN_PARTITIONS` | `64` | Maximum scan partitions used by one Vortex scan on each node. |
+| `P_VORTEX_SCAN_CONCURRENCY` | CPU count | Concurrent chunks read from each Vortex file. Lower this for wide schemas when decoded memory is high. |
+| `P_VORTEX_SCAN_V2` | `true` | Enables the scan engine that accepts runtime filters. Set to `false` only for troubleshooting. |
+| `P_VORTEX_COALESCE_MAX_BYTES` | Vortex reader default | Maximum span coalesced into one object-store range read. |
+
+Advanced writer experiments can use `P_VORTEX_COMPRESSOR`, `P_VORTEX_EXCLUDE_SCHEMES`, `P_VORTEX_DATA_BLOCK_BYTES`, and `P_VORTEX_COLUMN_BUFFER_BYTES`. Leave them unset unless benchmarking a representative workload.
+
+## Constraints
+
+- A deployment cannot mix Vortex and Parquet user datasets or change its selected format in place.
+- Every node in a distributed deployment must use the same `P_DATA_FORMAT` value.
+- `P_VORTEX_METRIC_SORT_ROWS` must be at least `P_VORTEX_ZONE_ROWS`.
+- Search-index creation currently supports Parquet datasets only.
+
+Queries, distributed scans, retention, statistics, and Smart Cache resolve the dataset's recorded format automatically. See [Configuration](/docs/self-hosted/configuration) for general server settings.
