@@ -22,10 +22,12 @@ This document lists all the environment variables and HTTP headers supported by 
 | `P_CHECK_UPDATE` | `No` | Specify whether server should check for new updates from Parseable download server. | `true` | `false` |
 | `P_SEND_ANONYMOUS_USAGE_DATA` | `No` | Specify whether the server should send anonymous usage data to Parseable analytics. | `true` | `false` |
 | `P_PARQUET_COMPRESSION_ALGO` | `No` | Specify the compression algorithm to use for Parquet files. Support values are `UNCOMPRESSED`, `SNAPPY`, `GZIP`, `LZO`, `BROTLI`, `LZ4`, `ZSTD`. | `LZ4` | `GZIP` |
+| `P_DATA_FORMAT` | `No` | Storage format for user datasets. You can also set this with `--data-format`. OSS registers and supports `parquet`. | `parquet` | `parquet` |
 | `P_OPENAI_API_KEY` | `No` | Specify your OpenAI API key to generate SQL automatically from plain text. | - | `sk-open-ai-api-key` |
 | `P_CORS` | `No` | Specify whether the server should enable/disable CORS. Supported values are `true` to disable, `false` to enable CORS | `true` | `false` |
 | `P_ALLOW_ORIGINS` | `No` | Comma-separated list of allowed CORS origins. Effective only when `P_CORS=true`. | `-` | `https://app.example.com` |
-| `P_MEMORY_THRESHOLD` | `No` | Memory utilization threshold percentage for resource monitoring. | `100` | `80` |
+| `P_MEMORY_THRESHOLD` | `No` | Memory utilization threshold percentage for resource monitoring. Values below `100` enable RSS-aware query admission and cancellation when `P_RESOURCE_CHECK_ENABLED=true`. | `100` | `85` |
+| `P_RESOURCE_CHECK_ENABLED` | `No` | Enable CPU, memory, and disk resource checks. Query processing uses the current cgroup RSS, or host memory when cgroup limits are unavailable. | `false` | `true` |
 | `P_ENABLE_MULTIPART` | `No` | Enable multipart uploads to object store (S3, GCS, Azure Blob Store). When disabled, files are uploaded as a single object regardless of size. | `true` | `false` |
 | `P_MULTIPART_MIN_SIZE` | `No` | Minimum file size (in bytes) for multipart uploads to object store. Files smaller than this are uploaded as a single object. Minimum allowed value is `26214400` (25 MB). Will be effective only if `P_ENABLE_MULTIPART` is `true`. | `26214400` | `52428800` |
 | `P_MAX_CONCURRENT_OBJECT_STORE_UPLOADS` | `No` | Process-wide limit for concurrent object-store uploads. Missing, invalid, or zero values use the default. | `100` | `50` |
@@ -35,7 +37,8 @@ This document lists all the environment variables and HTTP headers supported by 
 | `P_MAX_CONCURRENT_QUERIES` | `No` | Maximum number of concurrently executing queries. Additional queries wait for an execution slot. You can also set this with `--max-concurrent-queries`. | `5` | `10` |
 | `P_EXECUTION_BATCH_SIZE` | `No` | Query execution batch size. | `8192` | `16384` |
 | `P_DATAFUSION_TARGET_PARTITIONS` | `No` | Number of target query partitions. By default, Parseable uses the lower of four times the CPU count and one partition per 256 MiB of detected memory, with a minimum of one partition. | `<calculated>` | `8` |
-| `P_QUERY_MEMORY_LIMIT` | `No` | Set a fixed memory limit for queries in GiB. When unset, the query memory pool is 85% of the detected host or cgroup memory limit. | `85% of detected memory` | `4` |
+| `P_QUERY_MEMORY_LIMIT` | `No` | Set the node-wide query memory pool size in bytes. When unset, the pool is 85% of the detected host or cgroup memory limit. | `85% of detected memory` | `4294967296` |
+| `P_QUERY_MAX_SPILL_SIZE` | `No` | Maximum total query spill-file size in bytes across concurrent queries on one node. Enterprise query spills use Zstandard compression. | `107374182400` (100 GiB) | `53687091200` |
 | `P_SQL_TIMEOUT` | `No` | SQL query execution timeout in seconds. Queries exceeding this duration return a timeout error. | `300` | `120` |
 | `P_ACTIX_REQUEST_TIMEOUT` | `No` | Client request timeout in seconds. | `5` | `10` |
 | `P_ACTIX_KEEP_ALIVE` | `No` | Server keep-alive in seconds. | `5` | `10` |
@@ -44,7 +47,9 @@ This document lists all the environment variables and HTTP headers supported by 
 | `P_ACTIX_MAX_CONNECTIONS` | `No` | Per worker maximum number of concurrent connections. | `25000` | `50000` |
 | `P_MULTI_TENANCY` | `No` | Enable tenant-aware request handling and tenant-scoped storage layout. See [Multi-tenancy](/user-guide/multi-tenancy). | `false` | `true` |
 
-Memory-pressure and unavailable-admission failures return HTTP 503 Service Unavailable.
+The selected data format is recorded for the deployment and in each user dataset's metadata. It cannot be changed in place. Internal datasets always use Parquet. If the configured format is not registered, startup fails with `Invalid P_DATA_FORMAT`. See [Vortex dataset storage](/docs/enterprise/vortex) for Enterprise configuration, tuning, and constraints.
+
+Memory-pressure and unavailable-admission failures return HTTP 503 Service Unavailable. See [RSS-aware query processing](/docs/enterprise/rss-aware-query-processing) for admission, cancellation, retry, and spill behavior.
 
 ### Applicable to distributed mode
 

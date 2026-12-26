@@ -33,8 +33,22 @@ The time is right to create an enterprise-grade offering, built on the solid fou
 - Distributed query support
 - Built-in schema detection for log formats
 - AI Native summarization, alerts, and correlation
+- A Reports workspace at `/reports`, with report details at `/reports/:reportId`. Users can create dashboard-based manual reports or AI-generated intelligent reports, schedule or run reports on demand, view run history, configure delivery, and export PDFs.
+- Support for writing and querying user datasets stored as Vortex files
+- Reusable, tenant-scoped row-level security policies that administrators can manage and attach to Reader privileges
+- Gmail, Microsoft 365 / Outlook, Resend, and custom SMTP delivery connectors that administrators can manage at `/settings/connectors/email`
 - High touch onboarding, O11Y data modeling, and 24/7 support
 - Predictable pricing model
+
+Configuration and operational details:
+
+- [Distributed PromQL](/docs/enterprise/distributed-promql)
+- [Vortex dataset storage](/docs/enterprise/vortex)
+- [Row-level security](/docs/enterprise/row-level-security)
+- [RSS-aware query processing](/docs/enterprise/rss-aware-query-processing)
+- [Reports](/docs/enterprise/reports)
+
+Non-Enterprise installations show an Enterprise upgrade experience on report and row-level security pages instead of management functionality.
 
 ## How to get Parseable Enterprise
 

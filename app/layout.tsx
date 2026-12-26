@@ -1,6 +1,7 @@
 import "./global.css";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { Inter } from "next/font/google";
+import Script from "next/script";
 import type { ReactNode } from "react";
 import Analytics from "../components/GoogleAnalytics";
 import KoalaAnalytics from "../components/KoalaAnalytics";
@@ -22,11 +23,12 @@ export default function Layout({ children }: { children: ReactNode }) {
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
           rel="stylesheet"
         />
-        <script
+        <Script
+          id="ahrefs-analytics"
           src="https://analytics.ahrefs.com/analytics.js"
           data-key="GxqcjYkg06+p3vP+5KglwA"
-          async
-        ></script>
+          strategy="afterInteractive"
+        />
       </head>
       <body className="flex flex-col min-h-screen" suppressHydrationWarning>
         <RootProvider

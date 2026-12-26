@@ -43,29 +43,25 @@ Every trace query is scoped by time. This keeps the query focused on the period 
 
 ### Traces view
 
-The **Traces** tab is the main place to start. It shows trace duration over time as bubble markers and lists the matching traces below the chart.
+The **Traces** tab is the main place to start. The `Duration distribution` heatmap shows the complete filtered population independently of listing pagination, with time on the horizontal axis and duration bands from `< 1 ms` through `≥ 30 s` on the vertical axis. The matching traces appear below the heatmap.
 
-Each marker represents a trace. Its position shows when the trace happened and how long it took. Larger markers usually point to traces with more spans. Hover over a marker to see the service, span name, duration, and span count.
+Select a heatmap cell to apply its time window and `span_duration_ns` bounds. Drag horizontally across the heatmap to select a wider time range without applying a duration filter.
 
-![Trace duration bubble with service, span, duration, and span count](../static/traces-duration-tooltip.png)
+The trace list shows the start time, service, span name, duration, error count, and span count. Click a row when you want to open the full trace detail. For each selected trace ID, `error_count` includes errors from all spans with that trace ID, including spans excluded by the list filter. `total_span_count` counts only spans matching the list filter. The `spans` and `errorSpans` options are unchanged.
 
-The trace list below the chart shows the start time, service, span name, duration, error count, and span count. Click a row when you want to open the full trace detail.
-
-Use the controls above the chart to change what you are looking at:
+Use the controls above the heatmap to change what you are looking at:
 
 - **Traces**, for regular trace exploration
-- **Error spans**, when you want to focus on traces with errors
+- **Error spans**, when you want to focus on errors
 - **Spans**, when span count is the main signal
 - **Sort**, when you want to move between most recent, longest first, shortest first, most spans, and least spans
 - **Lookup by Trace ID**, when you already have a trace id from logs or another system
 
+Switching among **Traces**, **Error spans**, and **Spans** updates both the listing request and the heatmap query.
+
 ### Error spans
 
-When you need to debug failures, switch to **Error spans**. The chart and trace list update to show traces that include errors.
-
-![Error spans view showing red trace bubbles and error counts](../static/traces-error-spans.png)
-
-Use this view when you want to find traces where something failed and then open the trace detail to see which span reported the error.
+When you need to debug failures, switch to **Error spans**. The heatmap and trace list update together so you can find errors and then open a trace to inspect which span reported the error.
 
 ### Field groups and filters
 

@@ -1,0 +1,84 @@
+---
+title: Row-level security
+description: Create reusable row-level security policies and attach them to Reader roles in Parseable Enterprise.
+---
+
+<OfferingPills enterprise className="mb-4" />
+
+Row-level security (RLS) policies are reusable, tenant-scoped allow policies for one dataset. Administrators attach a policy to a Reader privilege with `rlsPolicyId`. Parseable then injects the effective policy as a mandatory filter into SQL, structured query APIs, Flight queries, and PromQL query and metadata paths.
+
+Policies support nested `and` and `or` groups and these operators:
+
+- Comparison: `=`, `!=`, `<`, `>`, `<=`, `>=`
+- Null checks: `is null`, `is not null`
+- String matching: `contains`, `ilike`, `begins with`, `ends with`, `does not contain`, `does not begin with`, `does not end with`
+
+RLS supports allow conditions only. Parseable validates referenced columns, values, and operators against the current dataset schema before saving a policy.
+
+## Create and attach a policy
+
+Create a policy that exposes only production rows from `app_logs`:
+
+```bash
+curl -u admin:admin \
+  -H 'Content-Type: application/json' \
+  -X POST http://localhost:8000/api/v1/rls \
+  -d '{
+    "name": "Production logs",
+    "dataset": "app_logs",
+    "allow": [
+      {
+        "operator": "and",
+        "conditionConfig": [
+          {
+            "column": "environment",
+            "operator": "=",
+            "value": "production"
+          }
+        ]
+      }
+    ]
+  }'
+```
+
+The response includes the generated policy `id`. Attach that ID to a Reader privilege for the same dataset:
+
+```bash
+curl -u admin:admin \
+  -H 'Content-Type: application/json' \
+  -X PUT http://localhost:8000/api/v1/role/production-log-reader \
+  -d '[
+    {
+      "privilege": "reader",
+      "resource": { "stream": "app_logs" },
+      "rlsPolicyId": "01REPLACE_WITH_POLICY_ID"
+    }
+  ]'
+```
+
+Assign the role to users or groups through the normal RBAC workflow. Existing sessions linked to an updated role or policy are refreshed.
+
+## Policy API
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/v1/rls` | Create a policy. |
+| `GET` | `/api/v1/rls` | List policies. Supports `dataset`, `offset`, and `limit`; `limit` defaults to `100` and cannot exceed `500`. |
+| `GET` | `/api/v1/rls/{id}` | Get policy details and linked roles. |
+| `PUT` | `/api/v1/rls/{id}` | Replace a policy. |
+| `DELETE` | `/api/v1/rls/{id}` | Delete an unlinked policy. |
+
+Policy management uses the existing role-management actions: `PutRole`, `ListRole`, `GetRole`, and `DeleteRole`.
+
+## Effective-access rules
+
+- A policy can be attached only to a Reader privilege for the same dataset.
+- Multiple restricted grants are combined as independent allows.
+- Any Super Admin, Admin, Editor, Writer, or unrestricted Reader grant for the dataset gives the user unrestricted access. Review all roles and group memberships when testing a policy.
+- A role cannot contain both restricted and unrestricted access to the same dataset.
+- A policy cannot be deleted while a role links to it.
+- Queries that explicitly request a value outside a finite allow list are rejected with HTTP 403 and `Query blocked by RLS policy`. Other queries receive only rows allowed by the injected filter.
+
+PromQL queries with an effective RLS filter use the policy-aware local loading path and do not use the distributed sorted-fold optimization.
+
+See [RBAC](/docs/user-guide/rbac) for the broader role, user, and group model.

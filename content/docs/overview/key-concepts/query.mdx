@@ -13,6 +13,18 @@ Parseable uses [Apache DataFusion](https://datafusion.apache.org/) as its query 
 
 ## Query Behavior
 
+### SQL restrictions
+
+Query execution uses the PostgreSQL SQL dialect. Queries can reference only bare dataset names; catalog-qualified and schema-qualified table references are not accepted.
+
+Query plans must be read-only. DDL, DML, `COPY`, and other non-read-only operations are rejected.
+
+### Time bounds and count optimization
+
+Query start and end bounds preserve exact seconds and fractional seconds instead of being truncated to whole minutes.
+
+The manifest count optimization is used only for nonempty, minute-aligned time ranges. Count queries with unaligned or sub-minute ranges use regular query execution.
+
 ### Implicit latest-first ordering
 
 Bounded, top-level, row-preserving event queries that use `LIMIT` without explicit ordering are sorted by `p_timestamp DESC NULLS LAST`.
@@ -23,7 +35,11 @@ This implicit sort is not applied to unbounded queries, explicitly ordered queri
 
 Standalone queries read both completed `.arrows` files and in-progress `.arrows.part` staging files directly. Query predicates, including exact time bounds, are applied to this data.
 
+Staging Arrow and Parquet files remain pinned for the lifetime of a scan, preventing missing or duplicate rows if files are converted, renamed, deleted, or canceled during the scan.
+
 For queries with a pushed-down limit, staging data is read before manifest-backed data. Older sources are read only if the staging data does not satisfy the limit.
+
+Flight requests with a committed snapshot include `.uploaded` files that are absent from the snapshot and exclude files already represented in the snapshot.
 
 ### Memory-pressure retries
 

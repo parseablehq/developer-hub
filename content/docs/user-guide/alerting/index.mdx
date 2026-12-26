@@ -31,6 +31,10 @@ Configure the alert rules for all alert types:
 - **Filter** (Optional): Add conditions to narrow down the data (e.g., `status = 500`, `environment = production`)
 - **Group By** (Optional): Group results by specific fields for more granular alerting (e.g., group by `service_name` or `region`)
 
+Threshold settings remain separate from the generated alert query. Queries saved by the alert builder do not include the threshold configuration as a SQL `HAVING` clause. Alert query planning and execution reject logical plans that are not read-only.
+
+Creating or modifying an alert requires Writer-or-higher access to every dataset referenced by the alert. Reader access is insufficient, including access granted through a row policy.
+
 <LocalVideo src="/docs-videos/set-rule-alerts.mp4" title="Create an alert rule" />
 
 ### Configure Targets

@@ -188,6 +188,14 @@ The tool catalog comes from your Parseable server, so the tools a client sees de
 
 Read tools only look at data and configuration. Action tools create, change, or delete alerts, alert targets, and dashboards, or evaluate an alert, which can send real notifications. The result still depends on the API key. If the key cannot access a dataset or action in Parseable, the MCP tool cannot access it either.
 
+### Tool behavior annotations
+
+`GET /api/prism/v1/llm/tools/list` includes an `annotations` object for every OSS and Enterprise tool. These annotations are hints that MCP clients can use to understand tool behavior. They can contain `readOnlyHint`, `destructiveHint`, `idempotentHint`, and `openWorldHint`.
+
+Read-only and expensive-read tools set `readOnlyHint` and `idempotentHint` to `true`. Tools named `delete_*` and most tools named `update_*` are marked as destructive and idempotent. `update_alert` is destructive, non-idempotent, and open-world. `evaluate_alert` is also marked open-world because it can send notifications.
+
+Annotations do not authorize tool calls or replace RBAC. Parseable still checks the API key's permissions when a tool is called.
+
 <Callout type="warning">
 Alert and alert-target action tools need an API key with write access, such as the Writer or Editor role, and access-review and cluster tools need Admin. With a read-only key, these tools still appear in the client but return `403` when called.
 </Callout>

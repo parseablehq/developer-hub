@@ -183,6 +183,32 @@ Role JSON with Reader Privilege: The Reader privilege is resource specific. A us
 ]
 ```
 
+### Row-level security policies
+
+<Callout type="info">
+Standalone row-level security (RLS) policy management is available in Parseable Enterprise.
+</Callout>
+
+For policy API examples, supported operators, and effective-access rules, see [Row-level security](/docs/enterprise/row-level-security).
+
+A standalone RLS policy requires a non-empty name, one existing dataset, and at least one allow condition. Parseable validates each allow condition against the dataset's schema.
+
+A Reader privilege links to a standalone policy through `rlsPolicyId`. The policy and privilege must apply to the same dataset. A role cannot combine an RLS policy with unrestricted access to that dataset.
+
+Linked allow conditions are mandatory filters across applicable query paths. For finite allow lists, queries using equality or `IN` values outside the allowed values are rejected. Blocked queries return HTTP 403 with a message beginning:
+
+```text
+Query blocked by RLS policy:
+```
+
+Policy details include linked roles. Before deleting a policy, remove it from every linked role; deletion is rejected while any role remains linked.
+
+Parseable OSS can enforce policies synchronized by Parseable Enterprise. However, role operations that manage linked policies are rejected with HTTP 403 and the following message:
+
+```text
+RLS policy management requires Parseable Enterprise.
+```
+
 ### Creating User
 To create a User, use the Create User API. Here you can optionally pass a request body that has appropriate role name (as explained in the role section) to assign a role to the user.
 
