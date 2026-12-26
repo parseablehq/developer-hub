@@ -34,16 +34,21 @@ Parseable v3.2.10 adds Enterprise reporting and reusable row-level security, ric
 
 - **Precise sub-minute queries:** Query time ranges now preserve seconds and fractional seconds instead of truncating their bounds to whole minutes.
 - **Consistent staged-file queries:** Standalone, Flight, and distributed scans now avoid missing or duplicating records when staging files are uploaded, renamed, converted, or removed during queries.
-- **Concurrent session tracking:** Multiple cookie and Basic Auth sessions for one user are now tracked independently with expiry, permission refresh, and revocation applied to every login.
 - **Recreated dataset loading:** Query nodes can now evict stale deletion state and load a dataset recreated under a previously deleted name after its tombstone clears.
-- **Safe malformed query errors:** Queries with no resolved table now return `MalformedQuery` with `No table name found in query` instead of causing a panic.
-- **Safe invalid header handling:** Invalid UTF-8 stream or tenant headers are now treated as absent instead of causing authorization or cluster authentication panics.
-- **Stronger partition validation:** Custom-partition values are now validated after JSON flattening so final values containing unsafe characters are rejected.
-- **Tenant-aware ingestion sessions:** Cookie sessions now receive the same requested-tenant validation as Basic Auth credentials for ingestion requests.
 - <EnterpriseBadge /> **Correct PromQL evaluation mode:** PromQL evaluation now treats a zero step as an instant query and a nonzero step as a range query.
 - <EnterpriseBadge /> **Graceful Flight schema errors:** Enterprise Flight schema requests with an empty descriptor path now return gRPC `invalid_argument` instead of panicking.
 - <EnterpriseBadge /> **Reliable legacy license fallback:** Invalid deprecated file-based license material now produces a warning and falls back to the default license when no uploaded stored license takes precedence.
 - **Separated alert thresholds:** Alert-builder threshold settings are no longer embedded in saved SQL as `HAVING` clauses.
+
+### Security fixes
+
+- **Restricted demo-data setup** — Demo-data setup now requires administrator authorization, preventing unauthenticated changes to deployment configuration. See [GHSA-55qq-53x4-cx8c](https://github.com/parseablehq/parseable/security/advisories/GHSA-55qq-53x4-cx8c) and [GHSA-6v4w-xrg2-455f](https://github.com/parseablehq/parseable/security/advisories/GHSA-6v4w-xrg2-455f).
+- **Concurrent session tracking** — Parseable now tracks each cookie and Basic Auth session independently so expiry, permission refresh, and revocation apply to every login. See [GHSA-wrjq-8hc7-3cf9](https://github.com/parseablehq/parseable/security/advisories/GHSA-wrjq-8hc7-3cf9).
+- **Safe malformed query errors** — Queries with no resolved table now return `MalformedQuery` with `No table name found in query`, preventing worker panics. See [GHSA-wrr9-8vc5-2jgm](https://github.com/parseablehq/parseable/security/advisories/GHSA-wrr9-8vc5-2jgm).
+- **Safe invalid header handling** — Parseable now treats stream or tenant headers with invalid UTF-8 as absent, preventing authorization and cluster authentication panics. See [GHSA-5v8p-hqjv-r82x](https://github.com/parseablehq/parseable/security/advisories/GHSA-5v8p-hqjv-r82x).
+- **Stronger partition validation** — Ingestion now validates custom partition values after JSON flattening, preventing writes outside the intended staging directory. See [GHSA-pjc8-vxp9-5mfw](https://github.com/parseablehq/parseable/security/advisories/GHSA-pjc8-vxp9-5mfw).
+- **Tenant-aware ingestion sessions** — Cookie-authenticated ingestion requests now use the same requested-tenant validation as Basic Auth, preventing cross-tenant writes. See [GHSA-vj2r-mm3r-h74m](https://github.com/parseablehq/parseable/security/advisories/GHSA-vj2r-mm3r-h74m).
+- **Stronger alert-target validation** — Outbound alert delivery now blocks access to restricted destinations through NAT64 addresses. See [GHSA-jcg4-fxwp-22rv](https://github.com/parseablehq/parseable/security/advisories/GHSA-jcg4-fxwp-22rv).
 
 ### Dependencies
 
