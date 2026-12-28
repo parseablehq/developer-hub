@@ -34,19 +34,33 @@ Generate SQL queries from plain English descriptions. The AI assistant can also 
 
 See also: [Parseable AI Assistant](/llm/text-to-sql) for advanced LLM configuration options.
 
-### Oncall platform summary
+### Platform summary
 
-The Enterprise home page can display an AI-generated platform summary with platform health, overview text, ranked operational highlights, investigation prompts, platform statistics, generation time, next run time, model, and token and cost usage.
+<OfferingPills enterprise className="mb-4" />
 
-Each new summary contains exactly three `cannedOptions`. Each option has a `heading` and `prompt` that you can use to begin an investigation. Previously stored summaries without these options remain readable.
+The Enterprise home page can display a tenant-scoped, AI-generated overview of platform health. It emphasizes the most recent hour while retaining relevant context from the previous 24 hours.
+
+The summary includes:
+
+- an overall green, yellow, or red health assessment;
+- ranked operational highlights marked as new, ongoing, or resolved;
+- counts for services, datasets, active ingestion datasets, and triggered alerts;
+- generation time, next scheduled run, selected model, and token and cost usage;
+- three suggested questions that can start a deeper Keystone investigation.
+
+Configure a default LLM provider before enabling the summary. Authorized users can generate a summary on demand or run it on a schedule. An optional Slack destination can receive completed summaries.
+
+The summary is read-only and uses only telemetry and platform information the current tenant can access. Review the evidence behind each highlight before acting on a suggested remediation. If a scheduled refresh fails, Parseable retains the previous successful summary rather than replacing it with a partial result.
 
 ## Configuration
 
-To enable AI features, configure your LLM provider:
+To enable AI features, configure an LLM provider:
 
-1. Go to **Settings** > **AI Assistant**
-2. Choose your preferred LLM provider (OpenAI GPT or Anthropic Claude)
-3. Add your API key
-4. Save your preferences
+1. Go to **Settings** > **LLM providers**.
+2. Choose OpenAI, Anthropic, Ollama, vLLM, or a custom OpenAI-compatible provider.
+3. Configure credentials, endpoints, and a default model.
+4. Save the provider configuration.
+
+See [LLM provider administration](/docs/enterprise/llm-provider-administration) for provider requirements, permissions, security guidance, and supported AI features.
 
 ![LLM Configuration](./static/add-llm.png)

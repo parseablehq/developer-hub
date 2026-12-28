@@ -62,3 +62,28 @@ Additionally, Parseable enterprise includes a [built-in PromQL engine](https://w
 * **Standard conventions:** All endpoints live under the `/prometheus/api/v1` base path and follow the Prometheus HTTP API conventions.
 * **Compatibility:** Existing Grafana dashboards and Prometheus-compatible tooling work without changes pointing to the datasource at your Parseable instance. Refer to the [Parseable Grafana plugin](https://www.parseable.com/docs/integrations/visualization/grafana) for details on how to configure Grafana to use Parseable as a Prometheus-compatible datasource.
 
+## AI-assisted PromQL
+
+<OfferingPills enterprise className="mb-4" />
+
+The PromQL assistant helps you create or understand expressions without having to remember every metric name, label, or function.
+
+To generate a query:
+
+1. Select a metrics dataset and open its PromQL editor.
+2. Open the AI assistant and describe the signal you want to investigate.
+3. Review the generated expression, explanation, and suggested time range.
+4. Run the expression and verify that the returned series answer your question.
+
+The assistant inspects the selected dataset's schema and available metric metadata before generating an expression. It validates generated PromQL syntax but does not execute the query automatically.
+
+Example prompts include:
+
+- `Show the per-service request rate over the last hour.`
+- `Calculate the 95th percentile request duration by route.`
+- `Compare error rates across production regions.`
+
+You can also provide an existing expression and ask the assistant to explain it. Explanation mode preserves the supplied PromQL and calls out syntax or semantic problems without silently replacing the query.
+
+A configured default LLM provider is required. See [LLM provider administration](/docs/enterprise/llm-provider-administration).
+

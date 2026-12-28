@@ -64,3 +64,21 @@ After creating alerts, you can manage them from the Alerts page:
 - **Mute notifications**: Stop notifications during maintenance
 - **Edit alert**: Modify configuration
 - **Delete Alert**: Permanently remove
+
+## AI-assisted investigation
+
+<OfferingPills enterprise className="mb-4" />
+
+Start an AI-assisted investigation directly from a triggered alert by opening the alert and selecting **Investigate**. Parseable carries the alert context into Keystone so you can examine the affected dataset and time window without rebuilding the incident context manually.
+
+![Investigate a triggered alert](../ai-native/static/investigate-alert-page.png)
+
+You can also investigate a suspicious dashboard tile from its menu. This is useful when a chart reveals a problem before an alert fires.
+
+![Investigate from a dashboard tile](../ai-native/static/investigate-from-dashboard.png)
+
+In the investigation, use follow-up questions to narrow the affected services, compare the incident window with an earlier baseline, inspect related telemetry, and identify likely causes. Keystone only queries datasets available to the signed-in user.
+
+The investigation does not modify the alert. Validate generated conclusions against the underlying query results and telemetry before applying a remediation.
+
+A configured default LLM provider is required. See [LLM provider administration](/docs/enterprise/llm-provider-administration).

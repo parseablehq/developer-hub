@@ -1,0 +1,94 @@
+---
+title: LLM provider administration
+description: Configure supported hosted, self-hosted, and OpenAI-compatible LLM providers for Parseable Enterprise AI features.
+---
+
+<OfferingPills enterprise className="mb-4" />
+
+Parseable Enterprise connects to customer-selected LLM providers. Provider configurations are tenant-scoped and supply the models used by Keystone, query assistance, summaries, dashboard generation, reports, and other AI workflows.
+
+## Supported provider types
+
+| Provider | Typical deployment | Integration |
+| --- | --- | --- |
+| OpenAI | Hosted | Native OpenAI integration. |
+| Anthropic | Hosted | Native Anthropic integration. |
+| Ollama | Self-hosted or local | Native Ollama integration. |
+| vLLM | Self-hosted | OpenAI-compatible vLLM integration. |
+| Custom OpenAI-compatible | Hosted or self-hosted | Configurable model endpoint or explicit model list, with Responses or Chat Completions generation. |
+
+Parseable maintains tested model allowlists for the official OpenAI and Anthropic integrations and filters them against models available to the configured account. Ollama, vLLM, and Custom configurations can discover models from an endpoint or use an explicit model list where supported.
+
+## Add a provider in Prism
+
+1. Open **Settings** > **LLM providers**, or go to `/settings/llm-key`.
+2. Select **Add LLM provider**.
+3. Choose a provider type and enter a unique title.
+4. Configure the base URL and credentials.
+5. Fetch or enter the available models and select a default model.
+6. Save the configuration.
+
+Parseable validates the configuration by making a small request to the provider before saving it. The first provider added to a tenant becomes the tenant's default. Administrators can later select another default provider and change the default model for each configuration.
+
+API keys are masked in API and UI responses after storage.
+
+## Provider configuration
+
+### OpenAI and Anthropic
+
+An API key of at least eight characters is required. Prism supplies the official base URLs and protocol endpoints. Custom headers and disabled TLS verification are not supported for these provider types.
+
+### Ollama
+
+Set the URL of the reachable Ollama server. An API key is optional. Parseable discovers available models and uses Ollama's chat interface for responses. You can supply custom headers when a proxy or gateway requires them.
+
+### vLLM
+
+Set the vLLM base URL. An API key is optional. Parseable discovers available models, supports response generation, and accepts custom headers.
+
+### Custom OpenAI-compatible providers
+
+Use **Custom (OpenAI compatible)** for gateways or providers implementing a compatible API. Configure:
+
+- the provider base URL;
+- either a models endpoint or an explicit model list;
+- the generation endpoint;
+- Responses or Chat Completions as the generation interface;
+- an optional API key and custom headers;
+- the default model.
+
+Endpoint values are relative to the base URL. Parseable removes a leading `/` before storing them.
+
+Ollama, vLLM, and Custom configurations can disable TLS certificate verification. Use this only for controlled development or private environments; prefer a valid certificate in production.
+
+## AI features enabled by an LLM provider
+
+| Feature | Description |
+| --- | --- |
+| [Keystone](/docs/user-guide/ai-native/keystone) | Natural-language investigations using tenant-aware query and management tools. |
+| [Text to SQL](/docs/user-guide/ai-native/text-to-sql) | Generate, explain, and repair SQL queries. |
+| [PromQL assistance](/docs/user-guide/metrics#ai-assisted-promql) | Generate and explain PromQL in Metrics workflows. |
+| [Dataset summarization](/docs/user-guide/ai-native/summary) | Summarize telemetry for a selected dataset and time range. |
+| [Platform summary](/docs/user-guide/ai-native#platform-summary) | Generate a scheduled home-page health overview and investigation prompts. |
+| [Dashboard generation](/docs/user-guide/dashboards#ai-dashboard-generation) | Generate chart tiles and complete dashboards from prompts. |
+| [Reports](/docs/enterprise/reports) | Generate intelligent reports and optional summaries for manual reports. |
+| [Error explanation](/docs/user-guide/errors#understand-what-broke) | Explain grouped application errors using their trace and exception context. |
+| [Alert investigation](/docs/user-guide/alerting#ai-assisted-investigation) | Start an AI-assisted investigation from alert context. |
+
+Forecast and anomaly models are managed separately and do not use these provider configurations. See [forecast model management](/docs/enterprise/forecast-model-management).
+
+## Permissions
+
+Only administrators who manage AI integrations should be able to create, view, change, or delete provider configurations. Other users can use the AI features made available to them through their assigned roles.
+
+Provider access is evaluated within the current tenant. Background AI features use that tenant's default provider.
+
+## Security and networking
+
+- Allow the Parseable Prism nodes to reach the configured provider URLs.
+- Use HTTPS and valid certificates for production endpoints.
+- Give API keys only the provider permissions and spending limits Parseable requires.
+- Restrict `AddLLM`, `GetLLM`, and `DeleteLLM` to administrators who manage secrets.
+- Review which telemetry may be sent to a hosted provider before enabling AI workflows.
+- Rotate a provider credential by replacing the configuration and updating the tenant default if necessary.
+

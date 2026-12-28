@@ -26,6 +26,26 @@ Charts can be added to dashboards from multiple sources:
 - **Keystone**: AI-generated insights can be added as dashboard tiles
 - **Chart Builder**: Build visualizations using the built-in chart builder
 
+## AI dashboard generation
+
+<OfferingPills enterprise className="mb-4" />
+
+Keystone can generate a standalone chart tile or a complete dashboard from a natural-language objective. It can also explain an existing tile and revise a generated draft after you provide feedback.
+
+To generate a dashboard:
+
+1. Open Keystone and describe the operational question the dashboard should answer.
+2. Name the relevant datasets, time range, and any required charts or breakdowns.
+3. Review the generated dashboard preview and the query behind each tile.
+4. Ask Keystone to revise titles, visualizations, filters, or analysis when needed.
+5. Confirm the result before saving it as a dashboard.
+
+Parseable uses SQL for suitable log and trace analysis and PromQL for metrics by default. Generated queries and tile configurations are validated before the preview is shown. The assistant can create time-series, line, area, bar, pie, donut, gauge, query-value, table, scatter, bubble, Sankey, and heatmap visualizations when the requested data supports them.
+
+Generation respects the signed-in user's dataset permissions. Always verify the selected datasets, time range, query logic, and chart units before using a generated dashboard for operational decisions.
+
+Configure a default provider using [LLM provider administration](/docs/enterprise/llm-provider-administration) before using this workflow.
+
 ## Chart Builder Types
 
 There are two ways to build charts:

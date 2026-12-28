@@ -1,0 +1,55 @@
+---
+title: Multi-tenancy
+description: Operate isolated tenant workspaces in a shared Parseable Enterprise deployment.
+---
+
+<OfferingPills enterprise className="mb-4" />
+
+Multi-tenancy lets one Parseable Enterprise deployment serve multiple teams, customers, or workspaces while keeping their data and access configuration isolated.
+
+## Enable multi-tenancy
+
+Set `P_MULTI_TENANCY=true` on every Parseable node and restart the deployment:
+
+```bash
+export P_MULTI_TENANCY=true
+```
+
+Parseable loads tenant metadata during startup and scopes runtime operations by tenant. Do not send tenant headers to a deployment running in single-tenant mode.
+
+## Isolation boundary
+
+The cluster infrastructure is shared, but these resources are tenant-scoped:
+
+- datasets, schemas, staging data, and object-storage prefixes;
+- users, API keys, roles, user groups, and row-level security policies;
+- dashboards, reports, alerts, filters, and notification targets;
+- LLM providers, Keystone artifacts, conversations, and other saved resources;
+- tenant metadata, ingestion quotas, and suspended service state.
+
+RBAC is evaluated after the tenant is resolved. Permissions granted in one tenant do not grant access to another tenant.
+
+## Tenant administration
+
+Tenant creation provisions initial administration, ingestion, and query identities. Store the generated credentials securely and treat them as secrets.
+
+Tenant administrators can update tenant metadata, plans, ingestion quotas, retention, and Smart Cache settings. Deleting a tenant removes its metadata and tenant resources, so confirm the tenant and storage recovery plan before deletion.
+
+## Service suspension
+
+Use tenant suspension to block one tenant without interrupting the rest of the cluster:
+
+| Service | Effect |
+| --- | --- |
+| `ingest` | Blocks new ingestion for the tenant. |
+| `query` | Blocks queries for the tenant. |
+| `workspace` | Suspends the tenant workspace. |
+
+Tenant lifecycle changes are synchronized to the relevant nodes in distributed deployments.
+
+## Related guides
+
+- See the detailed [multi-tenancy user guide](/docs/user-guide/multi-tenancy) for tenant resolution, storage layout, authentication behavior, and troubleshooting.
+- Use [user groups](/docs/enterprise/user-groups) to assign roles to teams inside a tenant.
+- Use [row-level security](/docs/enterprise/row-level-security) when users in the same tenant need different row visibility.
+

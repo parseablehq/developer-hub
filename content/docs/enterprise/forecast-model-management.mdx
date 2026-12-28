@@ -1,0 +1,60 @@
+---
+title: Forecast model management
+description: Select and manage local Chronos-Bolt models for Enterprise forecasting and anomaly workflows.
+---
+
+<OfferingPills enterprise className="mb-4" />
+
+Parseable Enterprise uses local Chronos-Bolt models for time-series forecasts, forecasting alerts, and anomaly workflows. Model inference runs inside Parseable and does not require an LLM provider.
+
+## Available models
+
+| Model | Availability | Notes |
+| --- | --- | --- |
+| `chronos-bolt-tiny` | Embedded | Smallest local model; cannot be deleted. |
+| `chronos-bolt-small` | Embedded | Default model when no user preference is set; cannot be deleted. |
+| `chronos-bolt-base` | Downloadable | Larger model, approximately 821 MB, stored outside the binary. |
+
+The selected model is a per-user preference and is used by forecast, counts, and anomaly workflows. Forecast alerts retain the model selection in their metadata.
+
+## Manage models in Prism
+
+Open **Settings** > **My preferences** > **Time series models**.
+
+You can:
+
+- view model size and availability;
+- download Chronos-Bolt Base and monitor progress;
+- select the default model for your user;
+- retry a failed download;
+- delete the downloaded Base model.
+
+You cannot delete an embedded model, an active download, or the model currently selected as your default. Select Tiny or Small before deleting Base.
+
+## Download storage
+
+| Environment variable | Default | Description |
+| --- | --- | --- |
+| `P_FORECAST_MODEL_DIR` | Unset | Parent directory for downloaded forecast models. |
+| `P_CHRONOS_BASE_MODEL_URL` | Hugging Face model URL | Override source URL for Chronos-Bolt Base. |
+
+When `P_FORECAST_MODEL_DIR` is unset, Parseable stores the model under:
+
+```text
+${P_STAGING_DIR:-./staging}/.forecast-models/chronos-bolt-base/
+```
+
+The directory must be writable and should be persistent across restarts. The node needs outbound access to the configured download URL unless the URL points to an internal artifact service.
+
+Parseable downloads to a temporary file, validates the expected size and SHA-256 checksum, then installs the model. A checksum marker is used to verify the model on later starts.
+
+If a workflow requests Base before it is available, Parseable begins the download and reports that the forecast model is unavailable until the download completes.
+
+## Runtime behavior
+
+Parseable loads a model into memory when a forecast needs it. Models idle for five minutes can be removed from memory; embedded weights or downloaded files remain available and are loaded again on demand.
+
+For distributed or replicated Prism deployments, provide persistent model storage and network access on every node that can execute forecasting requests.
+
+See [forecasting alerts](/docs/user-guide/alerting/forecasting) and [anomaly detection](/docs/user-guide/alerting/anomaly) for workflow configuration.
+
