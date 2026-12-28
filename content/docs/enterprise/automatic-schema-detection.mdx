@@ -1,0 +1,48 @@
+---
+title: Automatic schema detection
+description: Infer a static dataset schema from sample JSON in Parseable Enterprise.
+---
+
+<OfferingPills enterprise className="mb-4" />
+
+Automatic schema detection infers field names and data types from sample JSON before you create a static-schema dataset. It reduces manual schema entry while still letting you review and edit every detected field.
+
+## Detect a schema in Prism
+
+1. Open **Datasets** and select **Create dataset**.
+2. Select **Static** as the schema type.
+3. Keep **Auto Detect Fields** enabled.
+4. Upload a JSON file or paste a JSON object or array.
+5. Select **Detect**.
+6. Review the detected fields, change types where necessary, and create the dataset.
+
+The sample must be valid, non-empty JSON. Use a representative sample containing the fields and value types expected in production.
+
+## How detection works
+
+Parseable performs these steps without ingesting the sample:
+
+1. Validates the JSON object or array.
+2. Flattens supported nested objects using `_` between path segments.
+3. Infers an Arrow schema across all sample records.
+4. Normalizes inferred values into the field types supported by the dataset form.
+5. Returns the schema to Prism for review.
+
+The form supports scalar boolean, integer, float, string, date, and datetime fields, plus lists of booleans, integers, floats, and strings. Detection can infer booleans, integers, floats, strings, timestamps, and supported list types; you can adjust the result before saving.
+
+Deeply nested input beyond the server's configured event flattening limit is rejected. If one field appears with incompatible types in different records, use a cleaner sample or select the intended type manually.
+
+## Static and dynamic schemas
+
+Use automatic detection when you want a static schema that rejects or redirects incompatible values according to Parseable's schema rules. A dynamic-schema dataset evolves as new fields arrive and does not need a schema detection step.
+
+OpenTelemetry ingestion endpoints already understand the OTLP log, metric, and trace structures. Select the correct telemetry type and log source when creating an OTLP dataset instead of inferring its protocol schema from arbitrary JSON.
+
+## Recommendations
+
+- Include multiple records so optional fields and type variations are represented.
+- Use production-shaped values, especially for timestamps, arrays, and numeric fields.
+- Remove secrets and personal data before uploading a sample.
+- Review flattened field names before creating the dataset.
+- Test ingestion with a small payload after the dataset is created.
+

@@ -1,0 +1,79 @@
+---
+title: Audit and server logs
+description: Persist, rotate, and secure Parseable Enterprise audit and server logs.
+---
+
+<OfferingPills enterprise className="mb-4" />
+
+Parseable Enterprise can persist two operational log streams to local files:
+
+- **Audit logs** record HTTP API activity, including the actor, tenant, request, response, and server context.
+- **Server logs** record Parseable process output for operational troubleshooting.
+
+Both are optional. When their path variables are unset, Parseable does not create the corresponding files.
+
+## Configuration
+
+| Environment variable | Default | Description |
+| --- | --- | --- |
+| `P_AUDIT_LOGS_FILE_PATH` | Unset | File or directory path for newline-delimited JSON audit logs. |
+| `P_SERVER_LOGS_FILE_PATH` | Unset | File or directory path for Parseable server logs. |
+| `P_LOGS_MAX_FILE_SIZE` | `10485760` | Maximum size in bytes of one rotated file. The default is 10 MiB. |
+| `P_LOGS_MAX_TOTAL_SIZE` | `1073741824` | Maximum combined size in bytes of retained files. The default is 1 GiB. |
+
+`P_LOGS_MAX_FILE_SIZE` must be greater than zero and cannot exceed `P_LOGS_MAX_TOTAL_SIZE`.
+
+Example:
+
+```bash
+export P_AUDIT_LOGS_FILE_PATH=/var/log/parseable/audit.json
+export P_SERVER_LOGS_FILE_PATH=/var/log/parseable/server.log
+export P_LOGS_MAX_FILE_SIZE=52428800
+export P_LOGS_MAX_TOTAL_SIZE=5368709120
+```
+
+The target directory must be writable by the Parseable process. In containers and Kubernetes, mount a persistent writable volume when logs must survive pod replacement.
+
+## File naming and rotation
+
+You can provide either a directory or a file path. Parseable derives the directory, stem, and extension, then writes files using this pattern:
+
+```text
+<stem>.<hostname>.<process-session-ulid>.<sequence>.<extension>
+```
+
+When the active file reaches `P_LOGS_MAX_FILE_SIZE`, Parseable advances the sequence. It removes older files as necessary to keep the directory within `P_LOGS_MAX_TOTAL_SIZE`.
+
+Each Parseable node writes its own files. Collect the configured paths from every node in a distributed deployment.
+
+## Audit log contents
+
+Each audit entry is one JSON object and includes:
+
+- audit format version and generation time;
+- customer, workspace, organization, and deployment identifiers when available;
+- Parseable version, mode, storage type, and server address;
+- actor username, user ID, authentication method, roles, user groups, session, tenant, remote host, and user agent;
+- request method, path, protocol, stream, start and end times, headers, and content length;
+- response status, error details, and response time.
+
+Parseable excludes sensitive `authorization` and `cookie` header values from the recorded header map.
+
+Audit logging is request-oriented. It records who called an API and how the request completed; it does not copy request or response bodies into the audit entry.
+
+## Server log contents
+
+Server logs contain the process output produced by Parseable. File entries are enriched with available customer, deployment, workspace, and organization identifiers so logs from multiple installations can be distinguished in a central log system.
+
+If the asynchronous file writer cannot accept an entry, Parseable falls back to standard error for that entry and rate-limits its own writer error messages.
+
+## Security and operations
+
+- Restrict filesystem permissions because audit logs contain user, tenant, resource, and request metadata.
+- Forward files to a protected central log platform before local rotation removes them.
+- Monitor free disk space even when a total-size limit is configured.
+- Use a separate directory per Parseable workload or node when sharing a volume.
+- Treat changes to audit-log configuration as security-sensitive deployment changes.
+
+See [self-hosted configuration](/docs/self-hosted/configuration) for the complete Enterprise environment-variable reference.
+

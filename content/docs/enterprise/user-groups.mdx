@@ -1,0 +1,48 @@
+---
+title: User groups
+description: Assign tenant-scoped roles to groups of users in Parseable Enterprise.
+---
+
+<OfferingPills enterprise className="mb-4" />
+
+User groups simplify access management by assigning roles to a collection of native or OAuth users. Members inherit the group's roles in addition to roles assigned directly to their accounts.
+
+Groups are tenant-scoped. A group, its members, and its roles must belong to the same tenant.
+
+## Manage groups in Prism
+
+Open **Settings** > **Team** > **Groups**, or go directly to `/settings/team/groups`.
+
+From this page you can:
+
+- create a group with initial users and roles;
+- search and inspect existing groups;
+- add or remove members;
+- add or remove roles;
+- delete an empty group.
+
+The signed-in user must have permission to manage groups. Prism hides group management when the account lacks group access.
+
+## Effective access
+
+When Parseable authorizes a request, it combines applicable direct role assignments with roles inherited from group membership. Removing a user or role from a group removes that inherited access but does not remove roles assigned directly to the user.
+
+Group roles can include normal user-defined roles and the server-managed `__global_ingestor__` and `__global_querier__` roles. Other internal roles cannot be assigned to groups. A protected super administrator cannot be added as a group member.
+
+For dataset-specific access, create a role with the required privileges and assign that role to the group. A Reader privilege can also reference a reusable [row-level security policy](/docs/enterprise/row-level-security).
+
+## Native and OAuth users
+
+Groups can contain both types of users:
+
+- **Native users** are identified by their Parseable user ID.
+- **OAuth users** are identified by the stable subject provided by the identity provider.
+
+OIDC group-to-role mapping is separate from Parseable user groups. See [OpenID Connect](/docs/user-guide/openid) when roles should be synchronized directly from identity-provider claims.
+
+Remove every member before deleting a group. Parseable rejects deletion while the group still contains users.
+
+Changes are persisted in tenant metadata and synchronized across Enterprise cluster nodes.
+
+See [RBAC](/docs/user-guide/rbac) for role and privilege definitions.
+

@@ -45,7 +45,7 @@ This document lists all the environment variables and HTTP headers supported by 
 | `P_ACTIX_NUM_WORKERS` | `No` | Number of workers for actix-web. Defaults to the number of CPU cores. | `<num_cpus>` | `8` |
 | `P_ACTIX_BACKLOG` | `No` | Maximum number of pending connections. | `2048` | `4096` |
 | `P_ACTIX_MAX_CONNECTIONS` | `No` | Per worker maximum number of concurrent connections. | `25000` | `50000` |
-| `P_MULTI_TENANCY` | `No` | Enable tenant-aware request handling and tenant-scoped storage layout. See [Multi-tenancy](/user-guide/multi-tenancy). | `false` | `true` |
+| `P_MULTI_TENANCY` | `No` | Enable tenant-aware request handling and tenant-scoped storage layout. See [Multi-tenancy](/docs/enterprise/multi-tenancy). | `false` | `true` |
 
 The selected data format is recorded for the deployment and in each user dataset's metadata. It cannot be changed in place. Internal datasets always use Parquet. If the configured format is not registered, startup fails with `Invalid P_DATA_FORMAT`. See [Vortex dataset storage](/docs/enterprise/vortex) for Enterprise configuration, tuning, and constraints.
 
@@ -156,7 +156,9 @@ This section lists environment variables that apply only to Parseable Enterprise
 | `P_LICENSE_SIGNATURE_FILE_PATH` | `No` | Local path to the raw (binary) paid-license signature file. Set this or `P_LICENSE_SIGNATURE_BASE64` when applying a paid license. | `-` | `/etc/parseable/license.sig` |
 | `P_LICENSE_SIGNATURE_BASE64` | `No` | Base64-encoded paid-license signature. Takes priority over `P_LICENSE_SIGNATURE_FILE_PATH` when both are set. | `-` | `MEUCIQDx...==` |
 | `P_INGESTOR_URL_INFO` | `No` | Public ingestor URL exposed by the `/about` endpoint and used by the OTel generator. Set this to the externally reachable URL of your ingestor(s). | `-` | `https://ingest.example.com` |
-| `P_SERVER_LOGS_FILE_PATH` | `No` | File path where Parseable server logs are written. If unset, server logs are not persisted to file. | `-` | `/var/log/parseable/server.log` |
-| `P_AUDIT_LOGS_FILE_PATH` | `No` | File path where Parseable audit logs (JSON) are written. If unset, audit logs are not persisted to file. | `-` | `/var/log/parseable/audit.log` |
+| `P_SERVER_LOGS_FILE_PATH` | `No` | File path where Parseable server logs are written. If unset, server logs are not persisted to file. See [Audit and server logs](/docs/enterprise/audit-and-server-logs). | `-` | `/var/log/parseable/server.log` |
+| `P_AUDIT_LOGS_FILE_PATH` | `No` | File path where Parseable audit logs (JSON) are written. If unset, audit logs are not persisted to file. See [Audit and server logs](/docs/enterprise/audit-and-server-logs). | `-` | `/var/log/parseable/audit.log` |
 | `P_LOGS_MAX_FILE_SIZE` | `No` | Maximum size (in bytes) of a single rotated log file. | `10485760` (10 MB) | `52428800` |
 | `P_LOGS_MAX_TOTAL_SIZE` | `No` | Maximum total size (in bytes) of all retained log files. Must be greater than or equal to `P_LOGS_MAX_FILE_SIZE`. | `1073741824` (1 GB) | `5368709120` |
+| `P_FORECAST_MODEL_DIR` | `No` | Parent directory for downloaded forecast models. See [Forecast model management](/docs/enterprise/forecast-model-management). | `${P_STAGING_DIR:-./staging}/.forecast-models` | `/var/lib/parseable/forecast-models` |
+| `P_CHRONOS_BASE_MODEL_URL` | `No` | Download URL for the Chronos-Bolt Base model. | Official Hugging Face model URL | `https://models.example.com/chronos-bolt-base/model.safetensors` |

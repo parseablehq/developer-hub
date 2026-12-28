@@ -6,6 +6,8 @@ title: Multi tenancy
 
 Multi tenancy lets one Parseable deployment serve multiple teams, customers, or internal workspaces while keeping their data, users, roles, and queries scoped to the right tenant. This matters when you want a shared observability platform without asking every team to run and operate its own Parseable cluster.
 
+See [Enterprise multi-tenancy](/docs/enterprise/multi-tenancy) for the tenant administration API, lifecycle operations, and related Enterprise features.
+
 It is also useful when a cluster has more capacity than one team needs right now. Instead of running separate low-utilization clusters for every workspace, teams can share the same Parseable deployment and still keep tenant data and access separate.
 
 In Parseable, a tenant is the boundary used to decide where telemetry is written, which datasets a user can see, which roles apply, and which tenant metadata should be loaded. The same Parseable process can receive data for many tenants, but every request has to resolve to one tenant before it reaches storage or query execution.
