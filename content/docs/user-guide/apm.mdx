@@ -6,7 +6,7 @@ title: APM
 
 APM in Parseable gives you a service-level view of your traced applications. It is where you start when you know something is happening in the application, but you still need to understand which service is involved and which trace explains the behavior.
 
-The page is built on trace data. You choose a trace dataset and then look at the services in it in one of two ways: as a `Map` that shows how services call each other, or as a `Services` list that you can sort and compare. From either view you can open a service and move between `Insights`, `Traces`, and `Errors`. The idea is simple: start from the service, understand the shape of traffic and failures, then open the trace that gives you the exact request path.
+The page is built on trace data. You choose a trace dataset and then look at the services in it in one of two ways: as a `Map` that shows how services call each other, or as a `Services` list that you can sort and compare. From either view you can open a service and move between `Insights`, `Traces`, and `Errors`. The service map and RED analysis—Rate, Errors, and Duration—help you identify the affected service before opening the trace that gives you the exact request path.
 
 ## APM with Parseable
 
@@ -90,7 +90,7 @@ The panel has two tabs.
 - `Downstream services`, the services this service calls
 - `Operations`, the span names this service handles, with a search box to find a specific operation
 
-**RED** shows the service's rate, errors, and duration over time:
+**RED analysis (Rate, Errors, Duration)** shows the service's three core health signals over time:
 
 - `Requests and Errors`, as totals or switched to `Requests/s and Errors/s`
 - `Errors`, as totals or switched to `Errors/s`
