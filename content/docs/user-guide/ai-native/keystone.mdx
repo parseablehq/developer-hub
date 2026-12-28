@@ -66,6 +66,16 @@ Once you validate the selection
 - Raw data results from the query
 - Optional visualizations (charts/graphs) for clearer understanding
 
+## Start from incident context
+
+You do not always need to begin with a blank Keystone question. Prism can start an investigation with the context you are already viewing:
+
+- From an [error group or failing trace](/docs/user-guide/errors#escalate-to-keystone-when-the-surface-info-is-not-enough), select **Analyze**. Keystone receives the exception, stack trace, span tree, service, and operation context.
+- From a [triggered alert](/docs/user-guide/alerting#ai-assisted-investigation), select **Investigate**. Keystone receives the alert's dataset and incident time window.
+- From a suspicious dashboard chart, open the tile menu and select **Investigate** to continue from that visualization's context.
+
+These entry points reduce the need to restate the incident. Review the carried context before asking follow-up questions, especially when the dashboard or alert covers a broad time range.
+
 ## Ownership and access
 
 Within each tenant, Keystones, their tags, and associated conversations are scoped to the user who owns them. Users cannot retrieve, update, list, or delete another user's Keystones. Q&A agents and continued conversations are also restricted to their owning user and tenant.

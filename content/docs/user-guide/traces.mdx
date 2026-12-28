@@ -20,6 +20,7 @@ Use this page when you want to answer questions like:
 - Which span took the most time inside a trace
 - Which service, host, container, or HTTP field is involved
 - Which trace id from logs or another tool should be opened directly
+- Which log records were emitted by the complete trace or one selected span
 
 ## Typical workflow
 
@@ -103,6 +104,8 @@ Open a trace from the Traces view when you want to understand the request path.
 
 The detail view shows the trace start time, total duration, and span count at the top. Below that, the waterfall shows how spans relate to each other and where time was spent.
 
+Use **Related logs** to open the log records associated with the request. Parseable carries the trace context into the Logs explorer so you can move from the request path to the application messages emitted while that request was running.
+
 Use the waterfall to answer questions like:
 
 - Which span started the trace
@@ -125,6 +128,18 @@ The **Fields** tab is useful for service metadata, span ids, trace ids, timing f
 
 The **Events** tab is useful when the span includes event records. This can help explain what happened inside the span, not only how long the span took.
 
+### Correlate traces with logs
+
+Parseable correlates traces and logs using OpenTelemetry trace and span identifiers:
+
+- **Trace to logs** finds log records sharing the trace's `trace.id`, giving you messages from across the complete request.
+- **Span to logs** finds records sharing the selected span's `span.id`, narrowing the result to one operation.
+- **Log to trace** is available from a log record's **Related trace** action and opens a trace preview or the complete waterfall.
+
+Use trace-level correlation when you need the end-to-end request story. Use span-level correlation after the waterfall has identified the service or operation that needs closer inspection.
+
+Correlation requires logs and traces to carry matching trace and span identifiers. See the [instrumentation guide](/docs/cookbook/instrumentation) for the required OpenTelemetry context propagation.
+
 ### Saved views, sharing, and summaries
 
 When you have a useful view, save it. Saved views help you come back to the same dataset, filters, fields, and time range without setting everything again.
@@ -142,5 +157,6 @@ Most trace investigations follow the same loop:
 3. Use filters, error spans, sorting, or Trace ID lookup to narrow the data.
 4. Open a trace from the list.
 5. Use the waterfall to understand where time was spent.
-6. Click spans to inspect fields and events.
-7. Save, share, summarize, or move into SQL when needed.
+6. Open related logs for the complete trace or a selected span.
+7. Click spans to inspect fields and events.
+8. Save, share, summarize, or move into SQL when needed.
