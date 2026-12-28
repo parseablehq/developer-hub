@@ -95,14 +95,20 @@ export function EnterpriseBadge({ className = '' }: BadgeProps) {
 interface OfferingPillsProps {
   cloud?: boolean;
   enterprise?: boolean;
+  beta?: boolean;
   className?: string;
 }
 
-export function OfferingPills({ cloud = false, enterprise = false, className = '' }: OfferingPillsProps) {
+export function OfferingPills({ cloud = false, enterprise = false, beta = false, className = '' }: OfferingPillsProps) {
   return (
     <div className={`inline-flex gap-1.5 ${className}`}>
       {cloud && <ProBadge />}
       {enterprise && <EnterpriseBadge />}
+      {beta && (
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+          Beta
+        </span>
+      )}
     </div>
   );
 }
