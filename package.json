@@ -7,7 +7,6 @@
     "build": "next build --webpack",
     "dev": "next dev --turbo",
     "start": "next start",
-    "postinstall": "fumadocs-mdx",
     "check-links": "node scripts/check-links.mjs"
   },
   "dependencies": {
