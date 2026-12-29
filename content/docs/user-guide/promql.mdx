@@ -278,7 +278,7 @@ These functions operate on counter and gauge metrics over a time range (matrix s
 - `delta(v range-vector)` — difference between the first and last value (use with gauges).
 - `idelta(v range-vector)` — like `delta`, but uses only the last two data points.
 
-```
+```text
 rate(http_requests_total[5m])
 increase(http_requests_total[1h])
 ```
@@ -298,7 +298,7 @@ Aggregate samples within a time range for each series independently.
 - `quantile_over_time(scalar, v range-vector)` — φ-quantile (0 ≤ φ ≤ 1) of values over the time range
 - `present_over_time(v range-vector)` — value `1` for any series that has at least one sample
 
-```
+```text
 avg_over_time(cpu_usage_percent[10m])
 quantile_over_time(0.95, http_request_duration_seconds[1h])
 ```
@@ -313,7 +313,7 @@ quantile_over_time(0.95, http_request_duration_seconds[1h])
 - `deriv(v range-vector)` — per-second derivative via simple linear regression.
 - `predict_linear(v range-vector, t scalar)` — predicts the value `t` seconds from now.
 
-```
+```text
 # Will we run out of disk in 24 hours?
 predict_linear(node_filesystem_free_bytes[6h], 24 * 3600) < 0
 ```
@@ -374,7 +374,7 @@ All math functions operate element-wise on each sample value.
 - `label_replace(v, dst_label, replacement, src_label, regex)` — replace or create a label using regex match and substitution.
 - `label_join(v, dst_label, separator, src_label_1, src_label_2, ...)` — join multiple label values into a new label.
 
-```
+```text
 label_replace(up, "port", "$1", "instance", ".*:(.*)")
 label_join(up, "job_instance", "/", "job", "instance")
 ```
@@ -388,7 +388,7 @@ label_join(up, "job_instance", "/", "job", "instance")
 
 Flagged histogram points emit stale markers for bucket, count, and sum series. Flagged summary points emit stale markers for available quantile, count, and sum series. Compact histogram queries omit rows marked stale.
 
-```
+```text
 histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket[5m])) by (le, job))
 ```
 
@@ -401,7 +401,7 @@ histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket[5m])) by 
 
 - `holt_winters(v range-vector, sf scalar, tf scalar)` — double exponential smoothing. `sf` is the smoothing factor and `tf` is the trend factor; both must be in `(0, 1)`.
 
-```
+```text
 holt_winters(rate(http_requests_total[5m])[30m:1m], 0.5, 0.7)
 ```
 
@@ -409,7 +409,7 @@ holt_winters(rate(http_requests_total[5m])[30m:1m], 0.5, 0.7)
 
 Aggregation operators take a vector and aggregate across series. All support `by` and `without` clause modifiers for grouping.
 
-```
+```text
 <aggr_op>([parameter,] <vector>) [by|without (<label_list>)]
 ```
 
@@ -428,7 +428,7 @@ Aggregation operators take a vector and aggregate across series. All support `by
 | `count_values("label", v)`        | Count series with each distinct value                     |
 | `group`                           | Returns 1 for each distinct label set                     |
 
-```
+```text
 sum(rate(http_requests_total[5m])) by (job)
 topk(5, rate(http_requests_total[5m]))
 quantile(0.9, http_request_duration_seconds) by (service)
@@ -463,7 +463,7 @@ Return the left-hand value if the comparison is true; otherwise the series is dr
 | `>=`     | Greater or equal  |
 | `<=`     | Less or equal     |
 
-```
+```text
 # Filter: only series where error rate exceeds 5%
 rate(errors[5m]) / rate(requests[5m]) > 0.05
 
@@ -483,7 +483,7 @@ rate(errors[5m]) > bool 0.05
 
 When applying binary operators between two vectors, Parseable supports standard Prometheus vector matching.
 
-```
+```text
 # Match on all labels (default)
 rate(errors[5m]) / rate(requests[5m])
 
@@ -504,11 +504,11 @@ rate(capacity[5m]) / on(job) group_right rate(http_requests_total[5m])
 
 Evaluate an instant query over a range of time with a given resolution.
 
-```
+```text
 <instant_query>[<range>:<resolution>]
 ```
 
-```
+```text
 # Max of 5-minute rate, evaluated every minute over the last hour
 max_over_time(rate(http_requests_total[5m])[1h:1m])
 ```

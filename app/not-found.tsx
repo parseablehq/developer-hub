@@ -34,7 +34,7 @@ const URL_MAPPINGS: Array<{ pattern: RegExp; replacement: string }> = [
   { pattern: /^\/installation\/ecs/, replacement: '/self-hosted/installation/standalone/aws-ecs' },
   { pattern: /^\/installation\/systemd/, replacement: '/self-hosted/installation/standalone/linux' },
   { pattern: /^\/installation\/standalone\/setup-parseable-on-aws-eks/, replacement: '/self-hosted/installation/standalone/aws-eks' },
-  { pattern: /^\/installation\/standalone\/setup-parseable-on-kubernetes/, replacement: '/self-hosted/installation/standalone/kubernetes' },
+  { pattern: /^\/installation\/standalone\/setup-parseable-on-kubernetes/, replacement: '/self-hosted/installation/kubernetes/helm' },
   { pattern: /^\/installation\/standalone\/setup-parseable-on-docker/, replacement: '/self-hosted/installation/standalone/docker' },
   { pattern: /^\/installation\/standalone\/setup-systemd/, replacement: '/self-hosted/installation/standalone/linux' },
   { pattern: /^\/installation\/standalone/, replacement: '/self-hosted/installation/standalone' },
@@ -106,11 +106,7 @@ const URL_MAPPINGS: Array<{ pattern: RegExp; replacement: string }> = [
   { pattern: /^\/category\//, replacement: '/' },
   
   // storage paths
-  { pattern: /^\/storage\/aws-s3/, replacement: '/self-hosted/storage-targets/aws-s3' },
-  { pattern: /^\/storage\/awss3/, replacement: '/self-hosted/storage-targets/aws-s3' },
-  { pattern: /^\/storage\/azure/, replacement: '/self-hosted/storage-targets/azure-blob-storage' },
-  { pattern: /^\/storage\//, replacement: '/self-hosted/storage-targets/' },
-  { pattern: /^\/storage$/, replacement: '/self-hosted/storage-targets' },
+  { pattern: /^\/storage(?:\/.*)?$/, replacement: '/self-hosted/installation/container-storage' },
   
   // streaming paths
   { pattern: /^\/streaming\/setup-redpanda/, replacement: '/ingest-data/streaming/redpanda' },
@@ -178,7 +174,7 @@ function applyMappings(path: string): string {
       if (pattern.test(current)) {
         const newPath = current.replace(pattern, replacement);
         if (newPath !== current) {
-          current = newPath.replace(/\/+/g, '/').replace(/\/$/, '');
+          current = newPath.replace(/\/+/g, '/').replace(/\/$/, '') || '/';
           changed = true;
           break; // Start over with new path
         }
@@ -190,42 +186,14 @@ function applyMappings(path: string): string {
 }
 
 function getSuggestedUrl(pathname: string): string | null {
-  // Check if we're in development (no /docs prefix in routes)
-  const isDev = typeof window !== 'undefined' && window.location.port !== '';
-
-  // Normalize: remove /docs prefix if present for matching
-  let normalizedPath = pathname;
-  const hasDocsPrefix = pathname.startsWith('/docs/') || pathname === '/docs';
-
-  if (hasDocsPrefix) {
-    normalizedPath = pathname.replace(/^\/docs/, '') || '/';
-  }
-
-  // Apply all mappings
+  const normalizedPath = pathname.replace(/^\/docs(?=\/|$)/, '') || '/';
   const suggested = applyMappings(normalizedPath);
-
-  // Only return a suggestion if mappings actually changed the path
-  if (suggested !== normalizedPath) {
-    if (isDev) {
-      return suggested;
-    }
-    return hasDocsPrefix ? '/docs' + suggested : suggested;
-  }
-
-  // No mapping found - return null
-  return null;
+  return suggested === normalizedPath ? null : suggested;
 }
 
 export default function NotFound() {
   const pathname = usePathname();
   const suggestedUrl = getSuggestedUrl(pathname);
-
-  // Check if we're in development
-  const isDev = typeof window !== 'undefined' && window.location.port !== '';
-  const homeUrl = isDev ? '/get-started' : '/docs/get-started';
-
-  // Only show suggested URL button if it's different from current path
-  const showSuggested = suggestedUrl && suggestedUrl !== pathname && suggestedUrl !== homeUrl;
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center">
@@ -235,7 +203,7 @@ export default function NotFound() {
       </p>
 
       <div className="flex flex-col sm:flex-row gap-4">
-        {showSuggested && (
+        {suggestedUrl && suggestedUrl !== '/' && (
           <Link
             href={suggestedUrl}
             className="px-6 py-3 bg-fd-primary text-fd-primary-foreground rounded-md hover:opacity-90 transition-opacity font-medium"
@@ -244,10 +212,10 @@ export default function NotFound() {
           </Link>
         )}
         <Link
-          href={homeUrl}
+          href="/"
           className="px-6 py-3 border border-fd-border rounded-md hover:bg-fd-secondary transition-colors font-medium"
         >
-          Go to Documentation Home
+          Go to Overview
         </Link>
       </div>
     </div>

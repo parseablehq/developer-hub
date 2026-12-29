@@ -6,18 +6,26 @@ import { IconRefresh, IconDatabase } from '@tabler/icons-react';
 
 Automate Kubernetes telemetry collection, manage retention, and optimize query performance.
 
-<Cards>
+<Cards className="feature-cards">
 
-<Card href="/ingest-data/auto-instrumentation" icon={<IconRefresh className="text-purple-600" />} title='PAI'>
+<Card href="/ingest-data/auto-instrumentation" icon={<IconRefresh aria-hidden="true" />} title='PAI'>
 Parseable Auto Instrumentation, or PAI, is a Kubernetes operator that automatically collects logs, metrics, traces, and events from a cluster and exports them to Parseable, with zero manual configuration required.
 </Card>
 
-<Card href="/user-guide/retention" icon={<IconDatabase className="text-purple-600" />} title='Retention Policies'>
+<Card href="/user-guide/retention" icon={<IconDatabase aria-hidden="true" />} title='Retention Policies'>
 Manage your data lifecycle with customizable retention policies to optimize storage costs and compliance.
 </Card>
 
-<Card href="/user-guide/smart-cache" icon={<IconRefresh className="text-purple-600" />} title='Smart Cache'>
+<Card href="/user-guide/smart-cache" icon={<IconRefresh aria-hidden="true" />} title='Smart Cache'>
 Optimize query performance with intelligent caching mechanisms for frequently accessed data.
+</Card>
+
+<Card href="/enterprise/rss-aware-query-processing" icon={<IconRefresh aria-hidden="true" />} title="RSS-aware query processing">
+Control query execution and spilling under memory pressure.
+</Card>
+
+<Card href="/enterprise/vortex" icon={<IconDatabase aria-hidden="true" />} title="Vortex dataset storage">
+Configure Vortex storage for user datasets.
 </Card>
 
 </Cards>

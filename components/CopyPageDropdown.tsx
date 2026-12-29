@@ -45,7 +45,7 @@ export function CopyPageDropdown({ slug, filePath }: CopyPageDropdownProps) {
   const currentUrl = `${origin}${pagePath}`;
 
   // Use the new .mdx endpoint for LLM-friendly markdown
-  const markdownUrl = `${currentUrl}.mdx`;
+  const markdownUrl = slug.length > 0 ? `${pagePath}.mdx` : `${pagePath}/index.mdx`;
 
   const githubEditUrl = `https://github.com/parseablehq/developer-hub/blob/main/content/docs/${filePath}`;
 
@@ -54,6 +54,7 @@ export function CopyPageDropdown({ slug, filePath }: CopyPageDropdownProps) {
     if (!content) {
       try {
         const res = await fetch(markdownUrl);
+        if (!res.ok) return '';
         content = await res.text();
         cache.set(markdownUrl, content);
       } catch {
@@ -65,13 +66,10 @@ export function CopyPageDropdown({ slug, filePath }: CopyPageDropdownProps) {
 
   const handleCopyMarkdown = async () => {
     const content = await getPageContent();
+    if (!content) return;
     await navigator.clipboard.writeText(content);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-  };
-
-  const handleOpenInGitHub = () => {
-    window.open(githubEditUrl, '_blank');
   };
 
   const handleOpenInChatGPT = () => {
@@ -106,14 +104,15 @@ export function CopyPageDropdown({ slug, filePath }: CopyPageDropdownProps) {
       </div>
 
       <div className="group relative">
-        <button
-          type="button"
-          onClick={handleOpenInGitHub}
+        <a
+          href={githubEditUrl}
+          target="_blank"
+          rel="noreferrer noopener"
           aria-label="View page source on GitHub"
           className="inline-flex size-7 items-center justify-center rounded-md border border-fd-border bg-fd-secondary/50 text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-accent-foreground transition-colors"
         >
           <GitHubIcon />
-        </button>
+        </a>
         <span role="tooltip" className={tooltipClassName}>
           View page source on GitHub
         </span>

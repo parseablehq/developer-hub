@@ -6,14 +6,22 @@ import { IconSparkles, IconBrain } from '@tabler/icons-react';
 
 Investigate telemetry with AI and monitor the behavior of your own AI agents.
 
-<Cards>
+<Cards className="feature-cards">
 
-<Card href="/user-guide/ai-native" icon={<IconSparkles className="text-purple-600" />} title='AI Native'>
+<Card href="/user-guide/ai-native" icon={<IconSparkles aria-hidden="true" />} title='AI Native'>
 AI-powered observability with Keystone Q&A, dataset summarization, and natural language to SQL conversion.
 </Card>
 
-<Card href="/user-guide/agent-observability" icon={<IconBrain className="text-purple-600" />} title='Agent Observability'>
+<Card href="/user-guide/agent-observability" icon={<IconBrain aria-hidden="true" />} title='Agent Observability'>
 Debug AI agent runs with traces, prompts, tool calls, costs, and runtime behavior in one view.
+</Card>
+
+<Card href="/enterprise/forecast-model-management" icon={<IconBrain aria-hidden="true" />} title="Forecast model management">
+Manage models for forecasting and anomaly detection.
+</Card>
+
+<Card href="/enterprise/llm-provider-administration" icon={<IconSparkles aria-hidden="true" />} title="LLM provider administration">
+Set up hosted and self-hosted LLMs for Parseable AI features.
 </Card>
 
 </Cards>

@@ -4,17 +4,18 @@ redirect_from:
   - /features
   - /features/index
 ---
-Explore the main capabilities available in Parseable, from AI-native investigation and APM to dashboards, alerting, PromQL, access control, APIs, and automated Kubernetes instrumentation. Use this page as a feature map for moving from telemetry collection to investigation, operations, and production management.
+
+import { IconDashboard, IconSparkles, IconLock, IconDatabase } from '@tabler/icons-react';
+
+Explore Parseable’s features and open the linked guides for setup and examples.
+
+<Cards className="feature-cards feature-choices">
+  <Card href="/features/traditional-features" icon={<IconDashboard aria-hidden="true" />} title="Traditional features">Query telemetry, investigate services, and build dashboards and alerts.</Card>
+  <Card href="/features/ai-enabled-features" icon={<IconSparkles aria-hidden="true" />} title="AI enabled features">Investigate telemetry with AI and monitor your own agents.</Card>
+  <Card href="/features/security-based-features" icon={<IconLock aria-hidden="true" />} title="Security based features">Manage access, tenant isolation, and audit logs.</Card>
+  <Card href="/features/infrastructure-features" icon={<IconDatabase aria-hidden="true" />} title="Infrastructure Features">Automate collection and tune storage, retention, and query performance.</Card>
+</Cards>
 
 ## What's new
 
-Select **What's new** in the sidebar to open a right-side drawer. The drawer shows the current release and newer releases, with up to five highlights for each release. Each displayed release links to its section in the [release notes](https://www.parseable.com/docs/release-notes).
-
-When your running version matches the latest fetched release, a green banner displays **You're on the latest version**, followed by the current version. If your running version is older, a yellow banner identifies the current version and recommends moving to the latest version. No version-status banner appears while release notes are loading or if they fail to load.
-
-<Cards>
-  <Card href="/features/traditional-features" title="Traditional features">Query, visualize, and monitor telemetry with Parseable’s observability tools.</Card>
-  <Card href="/features/ai-enabled-features" title="AI enabled features">Investigate telemetry with AI and monitor the behavior of your own AI agents.</Card>
-  <Card href="/features/security-based-features" title="Security based features">Manage authentication, permissions, and tenant isolation.</Card>
-  <Card href="/features/infrastructure-features" title="Infrastructure Features">Automate Kubernetes telemetry collection, manage retention, and optimize query performance.</Card>
-</Cards>
+Open **What's new** in the Parseable sidebar for up to five highlights from your release and each newer one. Green shows you’re current. Yellow means an update is available. [Release notes](/release-notes)

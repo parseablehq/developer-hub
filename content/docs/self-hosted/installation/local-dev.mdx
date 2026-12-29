@@ -1,0 +1,74 @@
+---
+title: Local Dev
+description: Run Parseable Enterprise locally with an executable binary or a Docker image.
+---
+
+import { QuickStartTabs } from "@/components/QuickStartTabs";
+import { TabsContent } from "fumadocs-ui/components/tabs";
+
+Run a single Enterprise server on local disk for development and testing.
+
+<QuickStartTabs>
+<TabsContent value="binary" className="rounded-none bg-transparent px-0 pt-7 pb-0">
+
+<h2 id="curl">Executable binary</h2>
+
+### Linux and macOS
+
+The shell installer supports Linux x86_64, Linux ARM64, and macOS ARM64. Linux requires glibc.
+
+```bash
+curl -fsSL https://logg.ing/install | sh
+
+export P_USERNAME=admin
+export P_PASSWORD=replace-with-local-password
+export P_STAGING_DIR=./staging
+export P_FS_DIR=./data
+export P_ADDR=127.0.0.1:8000
+
+~/.parseable/bin/parseable-enterprise local-store
+```
+
+### Windows PowerShell
+
+```powershell
+powershell -NoProfile -Command "irm https://logg.ing/install-windows | Out-String | iex"
+
+$env:P_USERNAME = "admin"
+$env:P_PASSWORD = "replace-with-local-password"
+$env:P_STAGING_DIR = ".\staging"
+$env:P_FS_DIR = ".\data"
+$env:P_ADDR = "127.0.0.1:8000"
+
+& "$HOME\.parseable\bin\parseable-enterprise.exe" local-store
+```
+
+</TabsContent>
+<TabsContent value="docker" className="rounded-none bg-transparent px-0 pt-7 pb-0">
+
+<h2 id="docker">Docker image</h2>
+
+Install and start [Docker](https://docs.docker.com/get-docker/). The bind mount keeps data and staging on your machine after the container stops.
+
+```bash
+mkdir -p data/parseable-enterprise/staging data/parseable-enterprise/store
+
+docker run --rm --name parseable-enterprise \
+  -v "$PWD/data/parseable-enterprise:/data" \
+  -e P_FS_DIR=/data/store \
+  -e P_STAGING_DIR=/data/staging \
+  -e P_USERNAME=admin \
+  -e P_PASSWORD=replace-with-local-password \
+  -p 127.0.0.1:8000:8000 \
+  quay.io/parseablehq/parseable-enterprise:v3.2.10 \
+  parseable-enterprise local-store
+```
+
+On rootful Linux, if the container cannot write to the bind mount, set ownership of the staging and store directories to UID and GID `10001`.
+
+</TabsContent>
+</QuickStartTabs>
+
+## Open the console
+
+Open [localhost:8000](http://127.0.0.1:8000) and sign in with the credentials you set. [Activate Enterprise](/self-hosted/installation/plan#activate-enterprise) before ingesting or querying telemetry.

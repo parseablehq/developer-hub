@@ -1,88 +1,79 @@
 ---
-title: Railway
+title: Railway-managed standalone
 redirect_from:
   - /installation/standalone/railway
-  - /server/installation/standalone/setup-parseable-on-railway
 ---
 
-This page explains the steps to deploy Parseable in standalone mode on [Railway](https://railway.com) using the official one-click template. The template provisions Parseable in `s3-store` mode backed by a Railway Bucket (S3-compatible object storage) and a Railway persistent volume for the staging directory, with credentials wired automatically and a public HTTPS endpoint.
+import { InstallStep, InstallSteps } from "@/components/InstallationControls";
 
-<a href="https://railway.com/deploy/parseable-1" target="_blank" rel="noopener noreferrer">
-  <img src="https://railway.com/button.svg" alt="Deploy on Railway" width="160" style={{ display: "inline-block", margin: '0px' }} />
-</a>
+Run one Parseable Enterprise server on Railway with a persistent staging volume and Railway Buckets. For a runtime you operate yourself, see [Railway Bucket deployment paths](/self-hosted/installation/providers/railway).
 
-## Prerequisites
+<InstallSteps first="prepare-railway">
 
-- A [Railway account](https://railway.com).
-- A username for the Parseable admin user. The password is auto-generated if left blank.
+<InstallStep id="prepare-railway" number={1} title="Prepare the Railway service">
 
-<Callout type="info">
-Railway Buckets are required for object storage. Buckets are available on Railway's paid plans.
-</Callout>
+Add a service from Docker image `quay.io/parseablehq/parseable-enterprise:v3.2.10` and set its start command to `parseable-enterprise s3-store`.
 
-## Deploy the template
+</InstallStep>
 
-1. Open the template page: [https://railway.com/deploy/parseable-1](https://railway.com/deploy/parseable-1).
-2. Sign in to Railway.
-3. Set `P_USERNAME` (defaults to `admin`) and optionally `P_PASSWORD`. Leave the password blank to have Railway generate a secure value.
-4. Click **Deploy**.
+<InstallStep id="deployment-planning" number={2} title="Configure disk and sizing">
 
-Railway provisions the Bucket, attaches a persistent volume at `/data/staging`, injects the Bucket credentials into the Parseable service as variable references, builds the container from `quay.io/parseablehq/parseable:edge`, and starts the server with the `parseable s3-store` command.
+Attach a [Railway volume](https://docs.railway.com/volumes/reference) at `/data/staging`. Allocate enough capacity to buffer pending writes and ensure UID 10001 has write access.
 
-## Storage layout
+<InstallSizing mode="standalone" />
 
-Parseable on Railway uses two storage layers, both managed by the platform:
+</InstallStep>
 
-- **Primary storage: Railway Bucket** (S3-compatible). All ingested events are committed here as parquet, manifests, and snapshots. The Bucket is the source of truth and persists across redeploys and image upgrades.
-- **Staging: Railway Volume** mounted at `/data/staging` (controlled by `P_STAGING_DIR`). Parseable buffers in-flight events here before flushing them to the Bucket. The volume is attached to the Parseable service so the buffer survives container restarts.
+<InstallStep id="1-create-storage-and-an-enterprise-service" number={3} title="Configure Railway Buckets">
 
-Default volume size is 1 GB. Increase it from the volume's settings page in the Railway dashboard if ingest volume is high.
+In a Railway project, create a Railway Bucket. Use the bucket's credentials tab or [variable references](https://docs.railway.com/storage-buckets) to configure read and write access for Parseable.
 
-## Environment variables
+Add the variables below. Use Railway's own endpoint and region values. Railway Buckets use virtual-hosted addressing, so set `P_S3_PATH_STYLE=false`.
 
-The template sets and injects all variables below automatically. The Bucket-related variables use Railway variable references, so they update if the Bucket is replaced.
-
-```bash
+```dotenv
 P_ADDR=0.0.0.0:8080
-P_STAGING_DIR=/data/staging
-P_USERNAME=<username>
-P_PASSWORD=<password>
-P_S3_URL=<bucket-endpoint>
-P_S3_ACCESS_KEY=<bucket-access-key>
-P_S3_SECRET_KEY=<bucket-secret-key>
-P_S3_BUCKET=<bucket-name>
-P_S3_REGION=<bucket-region>
 PORT=8080
+P_STAGING_DIR=/data/staging
+P_USERNAME=replace-with-admin-username
+P_PASSWORD=replace-with-strong-password
+P_S3_URL=replace-with-bucket-endpoint
+P_S3_ACCESS_KEY=replace-with-bucket-access-key
+P_S3_SECRET_KEY=replace-with-bucket-secret-key
+P_S3_BUCKET=replace-with-bucket-name
+P_S3_REGION=replace-with-bucket-region
+P_S3_PATH_STYLE=false
 ```
 
-You can add additional environment variables from the Railway dashboard as needed. You can find the details of all the environment variables in the [Environment Variables](/self-hosted/configuration) section.
+</InstallStep>
 
-<Callout type="warn">
-`P_ADDR` must be a host:port value (for example `0.0.0.0:8080`), not a full URL. Railway routes external traffic to port `8080`. Changing the port without also updating `PORT` and the healthcheck path will break the deployment.
-</Callout>
+<InstallStep id="2-configure-load-balancing-and-tls" number={4} title="Configure load balancing and TLS">
 
-## Access Parseable
+<span id="2-set-up-https-and-verify" />
 
-Once Parseable is up and running, Railway assigns a public HTTPS URL such as `https://parseable-production-xxxx.up.railway.app`. The readiness probe at `/api/v1/readiness` flips green within 30–60 seconds.
+1. Set the deployment health check to `/api/v1/liveness` and deploy. Inspect the service logs for bucket connection and staging permissions.
+2. Generate a Railway domain for port 8080 or [configure a custom domain](https://docs.railway.com/networking/public-networking). Railway terminates TLS and routes console, ingest, and query traffic to the same service. Use that HTTPS endpoint for all clients. Railway [volumes have replica restrictions](https://docs.railway.com/volumes/reference#limitations), so keep this deployment to one server.
 
-Log in with the values set in `P_USERNAME` and `P_PASSWORD`. The password is available in the Parseable service's variables tab in the Railway dashboard.
+</InstallStep>
 
-To add a custom domain, open the Parseable service's **Settings → Networking** page and add the domain. Railway provisions a TLS certificate automatically.
+<InstallStep id="verify-installation" number={5} title="Activate and verify Parseable">
 
-## Troubleshoot
+[Activate Enterprise](/self-hosted/installation/plan#activate-enterprise), then use the Railway URL for both endpoints in the [ingestion and query check](/self-hosted/installation/plan#verify-ingestion-and-query).
 
-### Healthcheck failing on `/api/v1/readiness`
+</InstallStep>
 
-The readiness probe waits for Parseable to validate Bucket credentials and connect to object storage. If the probe stays red:
+<InstallStep id="production-checklist" number={6} title="Production checklist">
 
-- Confirm the Railway Bucket service is running and is referenced by the Parseable service's `P_S3_*` variables.
-- Check the Parseable service logs for S3 authentication or networking errors.
-- Confirm `P_ADDR` ends with `:8080` and that `PORT` is set to `8080`.
+- **Disk and sizing.** Confirm that the volume is mounted at `/data/staging` and the container user can write there. Increase the service and volume limits for your workload.
+- **TLS and load balancing.** Verify that Railway serves the configured hostname over HTTPS and routes liveness, console, ingest, and query traffic to port 8080.
+- **Parseable.** Confirm that Enterprise is activated and the test event is queryable.
 
-### `Bad Gateway` or `Application failed to respond`
+</InstallStep>
 
-Railway's reverse proxy is trying to reach a port Parseable is not listening on. Verify `P_ADDR` and `PORT` are both set to `8080`.
+</InstallSteps>
 
-### Container shell access
+<span id="external-deployments" />
+<span id="kubernetes" />
+<span id="docker" />
+<span id="podman" />
 
-The `quay.io/parseablehq/parseable:edge` image is distroless and ships only the Parseable binary at `/usr/bin/parseable`. There is no shell inside the container, so `railway ssh` will not give an interactive prompt. For debugging, rely on the service logs in the Railway dashboard and the Parseable HTTP API.
+For external deployments, use the [Railway provider page](/self-hosted/installation/providers/railway).

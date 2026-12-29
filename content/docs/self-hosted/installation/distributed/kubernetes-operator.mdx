@@ -1,0 +1,348 @@
+---
+title: Kubernetes with the Operator
+description: Deploy distributed Parseable Enterprise with the ParseableCluster controller.
+---
+
+Use the [Enterprise Parseable Operator](https://github.com/parseablehq/parseable-operator) if you want Kubernetes to reconcile Enterprise node groups from a `ParseableCluster` resource. This guide targets operator revision `071690619f1afd7297313c1400312fa66423c340`. At that revision the controller sets `s3-store` for every role. Use an S3-compatible endpoint for this path. For native GCS and Azure Blob modes, choose [Helm](/self-hosted/installation/distributed/kubernetes#2-choose-an-object-store).
+
+## Installation options
+
+<InstallCards>
+  <InstallCard logo="linux" title="From a management host" href="#from-a-management-host" description="Build and run the controller with a configured kubeconfig." />
+  <InstallCard logo="kubernetes" title="In-cluster controller" href="#in-cluster-controller" description="Deploy the manager as a Kubernetes workload." />
+</InstallCards>
+
+## Deploy by cloud provider
+
+<CloudInstallCards method="kubernetes" variant="operator" />
+
+## 1. Prepare the cluster and object store
+
+1. Confirm the context with `kubectl config current-context`. Use a Kubernetes cluster that accepts StatefulSet PVC retention policies and provides a CSI StorageClass. Check with `kubectl explain statefulset.spec.persistentVolumeClaimRetentionPolicy` and `kubectl get storageclass`.
+2. Create a namespace for one Parseable deployment: `kubectl create namespace parseable`. The operator's Services select Pods by role, so use a separate namespace for each `ParseableCluster`.
+3. Provision an empty [Amazon S3 bucket](/self-hosted/installation/container-storage#amazon-s3-or-s3-compatible-storage) or use a supported S3-compatible endpoint such as [MinIO](/self-hosted/installation/distributed/kubernetes#option-a-minio) for evaluation or [DigitalOcean Spaces](/self-hosted/installation/container-storage#digitalocean-spaces). Grant the Parseable credentials bucket access.
+4. Save the following as `parseable.env` with your actual values. Run `chmod 600 parseable.env`, then `kubectl -n parseable create secret generic parseable-env-secret --from-env-file=parseable.env`. Store the credentials in your secret manager.
+
+   ```dotenv
+   username=replace-with-admin-username
+   password=replace-with-strong-password
+   cluster.secret=replace-with-shared-random-secret
+   addr=0.0.0.0:8000
+   s3.url=https://s3.us-east-1.amazonaws.com
+   s3.region=us-east-1
+   s3.bucket=replace-with-empty-bucket
+   s3.access.key=replace-with-access-key
+   s3.secret.key=replace-with-secret-key
+   ```
+
+### S3-compatible storage
+
+<InstallCards>
+  <InstallCard logo="aws" title="Amazon S3" href="#amazon-s3" description="Use the S3 bucket and credentials in the Secret above." />
+  <InstallCard logo="railway" title="Railway Buckets" href="#railway-buckets" description="Use a Railway Bucket from a cluster you operate." />
+</InstallCards>
+
+### Amazon S3
+
+Use the region and endpoint of your [S3 bucket](/self-hosted/installation/container-storage#amazon-s3-or-s3-compatible-storage) in the Secret from step 1. If you are using [IRSA on EKS](/self-hosted/installation/standalone/aws-eks), set the service account on each role and omit the static S3 keys.
+
+### Railway Buckets
+
+Copy the base HTTPS endpoint, region, bucket name, and read/write credentials from the [Railway Bucket](/self-hosted/installation/providers/railway#external-deployments) into the Secret from step 1. Add the following entry to `k8sConfig[].env` for Prism, query, and ingest before applying the resource.
+
+```yaml
+- {name: P_S3_PATH_STYLE, value: "false"}
+```
+
+## 2. Install the controller
+
+Clone the operator and install its CRDs. Use the Go version in its `go.mod` to build the controller.
+
+```bash
+git clone https://github.com/parseablehq/parseable-operator.git
+cd parseable-operator
+git checkout 071690619f1afd7297313c1400312fa66423c340
+kubectl apply -f config/crd/bases
+kubectl get crd parseableclusters.parseable.com
+```
+
+### From a management host
+
+Build with `make build`, then run `./bin/manager` using the kubeconfig you checked in step 1. Keep the manager running during reconciliation. Use a Kubernetes identity approved to watch the operator CRDs and create the workloads.
+
+### In-cluster controller
+
+1. Build the operator image from the repository's Dockerfile, then push it to an approved registry. Use that tag in the Deployment below and provide an image pull secret if the registry requires one.
+
+   ```bash
+   OPERATOR_IMAGE=registry.example.com/parseable/operator:0716906
+   docker build -t "$OPERATOR_IMAGE" .
+   docker push "$OPERATOR_IMAGE"
+   ```
+
+2. In an operator namespace, create a ServiceAccount named `parseable-operator` and bind your approved RBAC policy to it. The checked-in manager watches its three custom resources across namespaces. Grant read/watch access to the registered CRs (check exact names with `kubectl api-resources --api-group=parseable.com`), Secrets, and the managed StatefulSets, Deployments, Services, and PVCs. Grant the controller write access to Parseable CR status and finalizers, the managed workload and Service resources, and Events in the deployment namespace. Have a cluster administrator review the [upstream controller scope and install instructions](https://github.com/parseablehq/parseable-operator/tree/071690619f1afd7297313c1400312fa66423c340#installing-the-operator) before granting permissions on a shared cluster.
+   For a dedicated cluster using one deployment namespace, a cluster administrator can use the example below. The ClusterRole permits the manager's cluster-wide reads. The Role limits changes to the Parseable namespace. Replace either namespace consistently if you use different names.
+
+   ```bash
+   kubectl create namespace parseable-operator
+   kubectl -n parseable-operator create serviceaccount parseable-operator
+
+   kubectl create clusterrole parseable-operator-reader \
+     --verb=get,list,watch \
+     --resource=parseableclusters.parseable.com,parseableclusterautoscalers.parseable.com,parseableclusterchaos.parseable.com,secrets,services,statefulsets.apps,deployments.apps,persistentvolumeclaims
+   kubectl create clusterrolebinding parseable-operator-reader \
+     --clusterrole=parseable-operator-reader \
+     --serviceaccount=parseable-operator:parseable-operator
+
+   kubectl -n parseable create role parseable-operator-writer \
+     --verb=create,update,patch,delete --resource=statefulsets.apps,deployments.apps,services
+   kubectl -n parseable create role parseable-operator-reconciler \
+     --verb=create,update,patch \
+     --resource=events,parseableclusters.parseable.com,parseableclusters.parseable.com/status,parseableclusters.parseable.com/finalizers
+   kubectl -n parseable create rolebinding parseable-operator-writer \
+     --role=parseable-operator-writer --serviceaccount=parseable-operator:parseable-operator
+   kubectl -n parseable create rolebinding parseable-operator-reconciler \
+     --role=parseable-operator-reconciler --serviceaccount=parseable-operator:parseable-operator
+   ```
+
+3. Save the Deployment below as `operator.yaml` after replacing the image. Apply it with `kubectl apply -f operator.yaml` and check `kubectl -n parseable-operator rollout status deployment/parseable-operator`. Run one controller replica with this configuration. Use `kubectl -n parseable-operator logs deploy/parseable-operator` to diagnose controller startup or missing RBAC permissions.
+
+   ```yaml
+   apiVersion: apps/v1
+   kind: Deployment
+   metadata:
+     name: parseable-operator
+     namespace: parseable-operator
+   spec:
+     replicas: 1
+     selector:
+       matchLabels: {app: parseable-operator}
+     template:
+       metadata:
+         labels: {app: parseable-operator}
+       spec:
+         serviceAccountName: parseable-operator
+         containers:
+           - name: controller
+             image: registry.example.com/parseable/operator:0716906
+   ```
+
+## 3. Set disk and CPU sizing
+
+Select a durable StorageClass for each node's claim. Provision one staging PVC per ingestor, as well as separate disks for querier hot-tier and Prism PromQL cache if enabled. Each role still uses the shared object store as primary storage. Replace the sample CPU, memory, and disk requests using the production sizing below.
+
+<InstallSizing mode="distributed" />
+
+The example uses an init container to give the Enterprise image's UID 10001 write access. If the cluster disallows a root init container, use storage that provisions the correct permissions and remove that init container. For production, check the StorageClass reclaim policy and confirm staged data has been committed before deleting the custom resource. The operator's StatefulSets can delete their PVCs when deleted.
+
+## 4. Create the Parseable cluster
+
+Save this example as `parseable-cluster.yaml` outside the operator checkout. Replace each StorageClass placeholder. The operator maps storage keys from the named Secret. The example references the cluster secret explicitly from the same Secret and adds a headless Service to give replicas stable addresses.
+
+```yaml
+apiVersion: parseable.com/v1
+kind: ParseableCluster
+metadata:
+  name: parseable
+  namespace: parseable
+spec:
+  deploymentOrder: [prism, query, ingestor]
+  nodes:
+    - name: prism
+      kind: statefulset
+      type: prism
+      replicas: 1
+      k8sConfig: parseable-prism
+      parseableConfig: enterprise
+    - name: query
+      kind: statefulset
+      type: query
+      replicas: 1
+      k8sConfig: parseable-query
+      parseableConfig: enterprise
+    - name: ingestor
+      kind: statefulset
+      type: ingestor
+      replicas: 1
+      k8sConfig: parseable-ingestor
+      parseableConfig: enterprise
+  parseableConfig:
+    - name: enterprise
+      secretName: parseable-env-secret
+      cliArgs: []
+  k8sConfig:
+    - name: parseable-prism
+      labels: {}
+      image: quay.io/parseablehq/parseable-enterprise:v3.2.10
+      imagePullPolicy: IfNotPresent
+      resources:
+        requests: {cpu: "1", memory: 1Gi}
+        limits: {cpu: "2", memory: 2Gi}
+      env:
+        - {name: P_MODE, value: "prism"}
+        - {name: P_STAGING_DIR, value: /data/staging}
+        - {name: P_PRISM_ENDPOINT, value: "parseable-prism:8000"}
+        - {name: P_PROMQL_RESULTS_CACHE_DIR, value: /data/promql-cache}
+        - name: P_CLUSTER_SECRET
+          valueFrom:
+            secretKeyRef: {name: parseable-env-secret, key: cluster.secret}
+      readinessProbe:
+        httpGet: {path: /api/v1/liveness, port: 8000}
+        periodSeconds: 10
+      service:
+        - metadata: {name: parseable-prism-headless}
+          spec:
+            clusterIP: None
+            publishNotReadyAddresses: true
+            ports:
+              - {name: http, port: 8000, targetPort: 8000}
+        - metadata: {name: parseable-prism}
+          spec:
+            ports:
+              - {name: http, port: 8000, targetPort: 8000}
+      volumeMount:
+        - {name: staging, mountPath: /data/staging}
+        - {name: promql-cache, mountPath: /data/promql-cache}
+      volumeClaimTemplate:
+        - metadata: {name: staging}
+          spec:
+            accessModes: [ReadWriteOnce]
+            storageClassName: replace-with-storage-class
+            resources:
+              requests: {storage: 5Gi}
+        - metadata: {name: promql-cache}
+          spec:
+            accessModes: [ReadWriteOnce]
+            storageClassName: replace-with-storage-class
+            resources:
+              requests: {storage: 5Gi}
+      initContainers:
+        - name: set-disk-owner
+          image: busybox:1.37
+          command: ["chown", "10001:10001", "/data/staging", "/data/promql-cache"]
+          securityContext: {runAsUser: 0}
+          volumeMounts:
+            - {name: staging, mountPath: /data/staging}
+            - {name: promql-cache, mountPath: /data/promql-cache}
+    - name: parseable-query
+      labels: {}
+      image: quay.io/parseablehq/parseable-enterprise:v3.2.10
+      imagePullPolicy: IfNotPresent
+      resources:
+        requests: {cpu: "1", memory: 1Gi}
+        limits: {cpu: "2", memory: 2Gi}
+      env:
+        - {name: P_MODE, value: "query"}
+        - {name: P_STAGING_DIR, value: /data/staging}
+        - name: HOSTNAME
+          valueFrom:
+            fieldRef: {fieldPath: metadata.name}
+        - {name: P_HOT_TIER_DIR, value: /data/hot-tier}
+        - name: P_CLUSTER_SECRET
+          valueFrom:
+            secretKeyRef: {name: parseable-env-secret, key: cluster.secret}
+      readinessProbe:
+        httpGet: {path: /api/v1/liveness, port: 8000}
+        periodSeconds: 10
+      service:
+        - metadata: {name: parseable-query-headless}
+          spec:
+            clusterIP: None
+            publishNotReadyAddresses: true
+            ports:
+              - {name: http, port: 8000, targetPort: 8000}
+        - metadata: {name: parseable-query}
+          spec:
+            ports:
+              - {name: http, port: 8000, targetPort: 8000}
+      volumeMount:
+        - {name: staging, mountPath: /data/staging}
+        - {name: hot-tier, mountPath: /data/hot-tier}
+      volumeClaimTemplate:
+        - metadata: {name: staging}
+          spec:
+            accessModes: [ReadWriteOnce]
+            storageClassName: replace-with-storage-class
+            resources:
+              requests: {storage: 5Gi}
+        - metadata: {name: hot-tier}
+          spec:
+            accessModes: [ReadWriteOnce]
+            storageClassName: replace-with-storage-class
+            resources:
+              requests: {storage: 15Gi}
+      initContainers:
+        - name: set-disk-owner
+          image: busybox:1.37
+          command: ["chown", "10001:10001", "/data/staging", "/data/hot-tier"]
+          securityContext: {runAsUser: 0}
+          volumeMounts:
+            - {name: staging, mountPath: /data/staging}
+            - {name: hot-tier, mountPath: /data/hot-tier}
+    - name: parseable-ingestor
+      labels: {}
+      image: quay.io/parseablehq/parseable-enterprise:v3.2.10
+      imagePullPolicy: IfNotPresent
+      resources:
+        requests: {cpu: "1", memory: 1Gi}
+        limits: {cpu: "2", memory: 2Gi}
+      env:
+        - {name: P_MODE, value: "ingest"}
+        - {name: P_STAGING_DIR, value: /data/staging}
+        - name: HOSTNAME
+          valueFrom:
+            fieldRef: {fieldPath: metadata.name}
+        - name: P_CLUSTER_SECRET
+          valueFrom:
+            secretKeyRef: {name: parseable-env-secret, key: cluster.secret}
+      readinessProbe:
+        httpGet: {path: /api/v1/liveness, port: 8000}
+        periodSeconds: 10
+      service:
+        - metadata: {name: parseable-ingestor-headless}
+          spec:
+            clusterIP: None
+            publishNotReadyAddresses: true
+            ports:
+              - {name: http, port: 8000, targetPort: 8000}
+        - metadata: {name: parseable-ingestor}
+          spec:
+            ports:
+              - {name: http, port: 8000, targetPort: 8000}
+      volumeMount:
+        - {name: staging, mountPath: /data/staging}
+      volumeClaimTemplate:
+        - metadata: {name: staging}
+          spec:
+            accessModes: [ReadWriteOnce]
+            storageClassName: replace-with-storage-class
+            resources:
+              requests: {storage: 5Gi}
+      initContainers:
+        - name: set-disk-owner
+          image: busybox:1.37
+          command: ["chown", "10001:10001", "/data/staging"]
+          securityContext: {runAsUser: 0}
+          volumeMounts:
+            - {name: staging, mountPath: /data/staging}
+```
+
+Check the resource against the installed schema, then apply it.
+
+```bash
+kubectl apply --dry-run=server -f parseable-cluster.yaml
+kubectl apply -f parseable-cluster.yaml
+kubectl -n parseable get parseableclusters,statefulsets,pods,pvc,svc
+```
+
+Wait for each StatefulSet to be ready and each PVC to show `Bound`. For production, adjust ingestor replicas using the custom resource and verify that the CSI driver can provision one staging PVC per replica.
+
+## 5. Configure load balancing and TLS
+
+<InstallIngress method="operator" />
+
+## 6. Activate and verify
+
+[Activate Enterprise](/self-hosted/installation/plan#activate-enterprise) in Prism and run the [ingestion and query check](/self-hosted/installation/plan#verify-ingestion-and-query). If traffic stays private during validation, run `kubectl -n parseable port-forward svc/parseable-prism 8000:8000` and open `http://127.0.0.1:8000`.
+
+If reconciliation fails, inspect `kubectl -n parseable describe parseablecluster parseable` and the controller logs. For Pending PVCs, check the StorageClass and provisioner. For startup errors, check storage permissions, the shared secret, and the Pod's advertised address.

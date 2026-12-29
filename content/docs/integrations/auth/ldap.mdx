@@ -91,25 +91,25 @@ P_LDAP_GROUP_FILTER=(member={dn})
 
 ### OpenLDAP
 
-```
+```text
 (uid={username})
 ```
 
 ### Active Directory
 
-```
+```text
 (sAMAccountName={username})
 ```
 
 ### By Email
 
-```
+```text
 (mail={username})
 ```
 
 ### Multiple Attributes
 
-```
+```text
 (|(uid={username})(mail={username}))
 ```
 

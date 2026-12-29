@@ -1,125 +1,88 @@
 ---
-title: Linux
+title: Linux and virtual machines
 redirect_from:
   - /installation/distributed/linux
 ---
 
-This page explains the steps required to setup systemd service for Parseable distributed cluster in S3 storage mode.
+Run the Enterprise binary as systemd services on separate Linux hosts. Assign one host to Prism, one to queries, and one or more to ingestion. Use stable, private DNS for each host.
 
-## Prerequisites
+<InstallCards>
+  <InstallCard logo="cluster" title="Distributed Linux" href="#1-prepare-storage-and-install-the-binary" description="Run separate roles with systemd and shared object storage." />
+  <InstallCard logo="linux" title="Standalone Linux" href="/self-hosted/installation/standalone/linux" description="Run a single systemd service with local disk or object storage." />
+</InstallCards>
 
-- Parseable binary is available at `/usr/local/bin/`. Download the relevant binary from the release page.
-- S3 or compatible object store URL, access key, secret key, and bucket name to be used as storage.
-- Identify at least two servers to run Parseable ingestor and query services.
+## Deployment planning
 
-## Set up Parseable query server
+<InstallSizing mode="distributed" />
 
-Log on to the query node and create a configuration file for the query. Please ensure to replace the placeholders with the relevant values.
+## 1. Prepare storage and install the binary
 
-```bash
-cat <<EOT >> /etc/default/parseable
-P_USERNAME=admin
-P_PASSWORD=admin
-P_STAGING_DIR="/var/lib/parseable/staging"
+1. Create an empty [S3 or S3-compatible bucket](/self-hosted/installation/container-storage#amazon-s3-or-s3-compatible-storage). Use the same bucket and cluster secret on every host.
+2. Install the [Enterprise binary and service user](/self-hosted/installation/standalone/linux#1-download-the-binary) on every host. Follow steps 1 and 2 of the standalone guide, then return here.
+3. Mount reliable storage at the staging directory for each ingestor and give `parseable-user` write access. Use a dedicated volume per node. If you enable a query hot tier, mount a separate volume at `/var/lib/parseable/hot-tier` and give the service user write access.
+
+## 2. Configure the roles
+
+Save the settings below as `/etc/default/parseable-enterprise` on each host. Restrict file permissions to root and replace all placeholders.
+
+```dotenv
 P_ADDR=0.0.0.0:8000
-P_S3_URL="https://s3.<region>.amazonaws.com"
-P_S3_BUCKET=<s3-bucket>
-P_S3_ACCESS_KEY=<access-key>
-P_S3_SECRET_KEY=<secret-key>
-P_S3_REGION=<region>
-P_MODE=query
-EOT
+P_USERNAME=replace-with-admin-username
+P_PASSWORD=replace-with-strong-password
+P_CLUSTER_SECRET=replace-with-shared-random-secret
+P_STAGING_DIR=/var/lib/parseable/staging
+P_S3_URL=https://s3.us-east-1.amazonaws.com
+P_S3_REGION=us-east-1
+P_S3_BUCKET=replace-with-bucket
+P_S3_ACCESS_KEY=replace-with-access-key
+P_S3_SECRET_KEY=replace-with-secret-key
 ```
 
-You can add additional environment variables to the `/etc/default/parseable` file as needed. You can find the details of all the environment variables in the [Environment Variables](/self-hosted/configuration) section.
+Add the variables for the host's role. Use the respective private DNS name and port, without a URL scheme.
 
-Download `parseable.s3.service` in `/etc/systemd/system/`:
+| Host | Mode | Endpoint |
+| --- | --- | --- |
+| Prism | `P_MODE=prism` | `P_PRISM_ENDPOINT=prism.internal.example.com:8000` |
+| Querier | `P_MODE=query` | `P_QUERIER_ENDPOINT=query.internal.example.com:8000` |
+| Ingestor | `P_MODE=ingest` | `P_INGESTOR_ENDPOINT=ingest-1.internal.example.com:8000` |
+
+Set `P_HOT_TIER_DIR=/var/lib/parseable/hot-tier` on the querier if you prepared that volume.
+
+## 3. Start the services
+
+Save the following as `/etc/systemd/system/parseable-enterprise.service` on each host.
+
+```ini
+[Unit]
+Description=Parseable Enterprise
+After=network-online.target
+Wants=network-online.target
+RequiresMountsFor=/var/lib/parseable/staging
+
+[Service]
+User=parseable-user
+Group=parseable-user
+EnvironmentFile=/etc/default/parseable-enterprise
+ExecStart=/usr/local/bin/parseable-enterprise s3-store
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Start Prism first. Once its liveness endpoint responds, start the query and ingest services.
 
 ```bash
-cd /etc/systemd/system/
-curl -O https://raw.githubusercontent.com/parseablehq/parseable/main/systemd/parseable.s3.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now parseable-enterprise
+sudo journalctl -u parseable-enterprise -n 100
+curl --fail-with-body http://127.0.0.1:8000/api/v1/liveness
 ```
 
-### Start/Stop the query service
+## 4. Configure HTTPS and verify
 
-Once the service file is created, reload the systemd daemon and start the service.
+When configuring a proxy, replace the example loopback addresses with the private role addresses. Use the listener port you set on each server.
 
-```bash
-systemctl enable parseable.s3.service
-service parseable.s3 start
-```
+<InstallProxy mode="distributed" />
 
-You can check the status of the service using the following command:
-
-```bash
-service parseable.s3 status
-```
-
-You can now access Parseable at the address http://localhost:8000 (default configuration). If you added P_ADDR in config file, please access the correct URL accordingly.
-
-To check logs, use journalctl, like:
-
-```bash
-journalctl -eu parseable.s3.service
-```
-
-In case you want to disable / uninstall Parseable, run the below command:
-
-```bash
-systemctl disable parseable.s3.service
-```
-
-### Set up Parseable ingestor server
-
-Log on to each ingestor node and create a configuration file for the ingestor. Please make sure to replace the placeholders with the appropriate values.
-
-```bash
-cat <<EOT >> /etc/default/parseable
-P_USERNAME=admin
-P_PASSWORD=admin
-P_STAGING_DIR="/var/lib/parseable/staging"
-P_ADDR=0.0.0.0:8000
-P_S3_URL="https://s3.<region>.amazonaws.com"
-P_S3_BUCKET=<s3-bucket>
-P_S3_ACCESS_KEY=<access-key>
-P_S3_SECRET_KEY=<secret-key>
-P_S3_REGION=<region>
-P_MODE=ingest
-P_INGESTOR_ENDPOINT="<public IP of this server>:<port>"
-EOT
-```
-
-Download `parseable.s3.service` in `/etc/systemd/system/`:
-
-```bash
-cd /etc/systemd/system/
-curl -O https://raw.githubusercontent.com/parseablehq/parseable/main/systemd/parseable.s3.service
-```
-
-#### Start/Stop the ingest service
-Once the service file is created, reload the systemd daemon and start the service.
-
-```bash
-systemctl enable parseable.s3.service
-service parseable.s3 start
-```
-
-You can check the status of the service using the following command.
-
-```bash
-service parseable.s3 status
-```
-
-You can now access Parseable at the address http://localhost:8000 (default configuration). If you added P_ADDR to the config file, please access the correct URL accordingly.
-
-To check logs, use journalctl, like:
-
-```bash
-journalctl -eu parseable.s3.service
-```
-
-In case you want to disable / uninstall Parseable, run the below command:
-
-```bash
-systemctl disable parseable.s3.service
-```
+Then [activate Enterprise](/self-hosted/installation/plan#activate-enterprise) and run the [ingestion and query check](/self-hosted/installation/plan#verify-ingestion-and-query).

@@ -47,8 +47,11 @@ export function organizeDocs(nodes: Node[]): Node[] {
   }
 
   const sections = build(navigation, 'docs-navigation');
-  const otherPages = remaining(nodes);
-  return otherPages.length
-    ? [...sections, { $id: 'docs-navigation/reference', type: 'folder', name: 'Tools and reference', children: otherPages }]
+  const configuration = pages.get('/self-hosted/configuration');
+  if (configuration) moved.add(configuration.url);
+  const reference = remaining(nodes);
+  if (configuration) reference.unshift(configuration);
+  return reference.length
+    ? [...sections, { $id: 'docs-navigation/reference', type: 'folder', name: 'Reference', children: reference }]
     : sections;
 }

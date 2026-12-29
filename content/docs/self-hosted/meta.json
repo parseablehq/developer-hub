@@ -5,8 +5,6 @@
   "defaultOpen": true,
   "pages": [
     "installation",
-    "configuration",
-    "observability-as-code",
-    "storage-targets"
+    "configuration"
   ]
 }

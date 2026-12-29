@@ -13,6 +13,19 @@ import EditableCode from './components/EditableCode';
 import { LocalVideo } from './components/LocalVideo';
 import { IntegrationLogo } from './components/IntegrationLogo';
 import { PageTab, PageTabs } from './components/PageTabs';
+import { CloudInstallCards, CloudMethodCards, ContainerStorageCards, InstallCard, InstallCards } from './components/InstallCards';
+import { InstallIngress, InstallObjectStore, InstallProxy, InstallSizing } from './components/InstallationDetails';
+import { ProviderCompute, ProviderDisk } from './components/ProviderInfrastructure';
+import {
+  InstallProviderContainers,
+  InstallProviderHelm,
+  InstallProviderOperator,
+  PodmanComposeExample,
+  ProviderChecklist,
+  ProviderObjectStore,
+  ProviderVerify,
+} from './components/ProviderInstallRunbook';
+import { ProviderNetworking } from './components/ProviderNetworking';
 
 // Create the APIPage component using the new Fumadocs 16.x API
 const APIPage = createAPIPage(openapi);
@@ -31,6 +44,25 @@ export function getMDXComponents(components: MDXComponents = {}): MDXComponents 
     Tab,
     PageTabs,
     PageTab,
+    CloudInstallCards,
+    CloudMethodCards,
+    ContainerStorageCards,
+    InstallCard,
+    InstallCards,
+    InstallIngress,
+    InstallObjectStore,
+    InstallProxy,
+    InstallSizing,
+    InstallProviderContainers,
+    InstallProviderHelm,
+    InstallProviderOperator,
+    PodmanComposeExample,
+    ProviderChecklist,
+    ProviderCompute,
+    ProviderDisk,
+    ProviderNetworking,
+    ProviderObjectStore,
+    ProviderVerify,
     ProBadge,
     EnterpriseBadge,
     OfferingPills,

@@ -1,0 +1,35 @@
+---
+title: Windows PowerShell
+description: Install a standalone Parseable Enterprise server on Windows.
+---
+
+## Deployment planning
+
+<InstallSizing mode="standalone" />
+
+## Install Parseable
+
+1. Download and run the Enterprise installer from PowerShell.
+
+   ```powershell
+   powershell -NoProfile -Command "irm https://logg.ing/install-windows | Out-String | iex"
+   ```
+
+2. Open PowerShell in a dedicated directory on a persistent disk. Create separate data and staging directories and set the administrator credentials.
+
+   ```powershell
+   New-Item -ItemType Directory -Force -Path .\staging, .\data
+   $env:P_USERNAME = "your-admin-username"
+   $env:P_PASSWORD = [System.Net.NetworkCredential]::new("", (Read-Host "Admin password" -AsSecureString)).Password
+   $env:P_STAGING_DIR = ".\staging"
+   $env:P_FS_DIR = ".\data"
+   $env:P_ADDR = "127.0.0.1:8000"
+   & "$HOME\.parseable\bin\parseable-enterprise.exe" local-store
+   ```
+
+3. Open the console at `http://127.0.0.1:8000` and [activate Enterprise](/self-hosted/installation/plan#activate-enterprise).
+4. Run the [ingestion check](/self-hosted/installation/plan#verify-ingestion-and-query) in a second terminal. For a local test, use `http://127.0.0.1:8000` for both endpoint URLs and call `curl.exe` from PowerShell.
+
+## Configure load balancing and TLS
+
+For remote access, put an HTTPS reverse proxy in front of the standalone server. Point one DNS name at the proxy and bind a trusted certificate to its port 443 listener. Forward the console, ingestion, and query paths to port 8000 on the private Parseable backend. Verify `https://parseable.example.com/api/v1/liveness` before opening client access. If the proxy runs on another host, bind Parseable to a private address and allow access to port 8000 from the proxy.

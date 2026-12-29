@@ -397,15 +397,15 @@ We have unlocked a new dimension of observability with the introduction of the *
 * **Enhanced Navigation:** We added intuitive breadcrumbs to the Traces Span detail sheet, allowing for seamless navigation through complex span hierarchies.
 * **OpenTelemetry Standardization:** Trace field names for events and links have been updated to align strictly with OpenTelemetry standards, ensuring consistent data ingestion and better interoperability.
 
-![](./release-notes/static/trace-1.png)
-![](./release-notes/static/trace-2.png)
+![Trace view showing related spans](./release-notes/static/trace-1.png)
+![Span details in the trace view](./release-notes/static/trace-2.png)
 
 ### 2. Metrics View
 The Metrics experience has been overhauled to provide deeper insights and a more fluid user experience.
 * **Data Consistency:** Attribute field names have been standardized across all metric types, simplifying queries and ensuring consistency across your data.
 
-![](./release-notes/static/metrics-1.png)
-![](./release-notes/static/metrics-2.png)
+![Metrics Explorer overview](./release-notes/static/metrics-1.png)
+![Metric query results in Metrics Explorer](./release-notes/static/metrics-2.png)
 
 ### 3. Keystone Integration with Alerts
 We are bringing AI-native capabilities closer to your incident response workflow. Keystone is now tightly integrated with the alerting system.
@@ -603,7 +603,7 @@ We're excited to introduce AI-powered summarization, a powerful new feature desi
 
 - Click on `Summarize my data` to automatically generate a concise overview of your data.
 
-![](./release-notes/static/summarize-homepage.png)
+![Dataset summary generated in Parseable](./release-notes/static/summarize-homepage.png)
 
 - The AI identifies key patterns, anomalies, and potential faults in your dataset.
 
@@ -663,7 +663,7 @@ We’ve added **User Groups** to Parseable’s RBAC system to make access manage
 
 - Ingestor: Can only be assigned at the dataset level (for managing ingest operations).
 
-![](./release-notes/static/rbac.png)
+![Role-based access controls in Parseable](./release-notes/static/rbac.png)
 
 
 **Benefits:**
@@ -686,7 +686,7 @@ Say your SRE team needs full write access to all logs, while support staff shoul
 
 Dashboards are here! Now you can visualize your data in Parseable, your way.
 
-![](./release-notes/static/dashboards.png)
+![Dashboards workspace in Parseable](./release-notes/static/dashboards.png)
 
 **How It Works:**
 
@@ -698,7 +698,7 @@ Dashboards are here! Now you can visualize your data in Parseable, your way.
 
 - **Chart Builder Flow:** Choose your chart type: Timeseries, Line, Bar, or Area.
 
-![](./release-notes/static/chart-builder.png)
+![Visual chart builder in Parseable](./release-notes/static/chart-builder.png)
 
   - Select the dataset you want to visualize.
 
@@ -734,8 +734,8 @@ Dashboards are here! Now you can visualize your data in Parseable, your way.
 ### 4. All-New Onboarding Wizard 
 
 Getting started with Parseable just got a whole lot easier. With this release, we’ve overhauled the first-time user experience:
-![](./release-notes/static/onboarding.png)
-![](./release-notes/static/onboarding-complete.png)
+![Parseable onboarding wizard](./release-notes/static/onboarding.png)
+![Completed Parseable onboarding](./release-notes/static/onboarding-complete.png)
 
 **How It Works:**
 
@@ -778,15 +778,15 @@ We’re excited to roll out Parseable **v2.3.5**, a release packed with features
 **What’s new?**
 You can now filter and group logs directly from the log explorer using a flexible, built-in filter panel. Not only can you **filter logs by any field** (e.g., `service=payments`, `env=prod`), you can also **group them by any field** to spot patterns and outliers fast.
 
-![](./release-notes/static/filter.png)
+![Filter panel in the log explorer](./release-notes/static/filter.png)
 
 **How it works:**
 
 * **Build a filter:** Type in the filter panel just like a search box—e.g., `status=error AND region=us-west-2`.
 * **Add a group by:** Instantly group results by `error_code` or `user_id` to see which issues are most frequent or which users are affected.
-![](./release-notes/static/group-by.png)
+![Grouping logs by a field](./release-notes/static/group-by.png)
 * **Save filter views:** Liked what you built? Click “Save to Library” and name the view (e.g., `Payments Errors Last Week`). Next time, just apply it from the Library to debug similar issues—no more rebuilding filters from scratch.
-![](./release-notes/static/library.png)
+![Saved log views in the library](./release-notes/static/library.png)
 
 **Example:**
 Troubleshooting an incident in the `payments` service?
@@ -822,7 +822,7 @@ You can now see detailed stats for any field in your telemetry, right in the UI.
 * **Frequency/occurrence** of each value (e.g., how many times did `status=error` appear?)
 * **Order and drill down**: Click any value to instantly filter logs to just that slice.
 
-![](./release-notes/static/stats.png)
+![Field statistics with values and frequencies](./release-notes/static/stats.png)
 
 **Example:**
 Investigating API failures?
@@ -902,7 +902,7 @@ Even seasoned users benefit when dealing with complex joins, window functions, o
 
 In high-pressure situations, like an ongoing incident, the AI assistant acts as a query co-pilot. It reduces cognitive load, speeds up iteration, and lowers the risk of human error when time is critical. And because you can configure your preferred LLM in the settings, teams can balance performance, compliance, and cost based on their stack.
 
-![](./release-notes/static/generate-with-ai.png)
+![Generating a SQL query from a prompt](./release-notes/static/generate-with-ai.png)
 
 ### Chat History
 
@@ -910,7 +910,7 @@ Every prompt and response is automatically saved. Click the "History" tab in the
 
 This is especially useful during incident retrospectives or recurring analytics, you'll never lose a good query again.
 
-![](./release-notes/static/chat-history.png)
+![Chat history in the SQL assistant](./release-notes/static/chat-history.png)
 
 ### The Library (Saved SQL, Now Smarter)
 
@@ -923,7 +923,7 @@ With Parseable 2.3.0, saved SQL queries live in the new Library. You can now:
 
 The library is your personal or team-wide knowledge base for telemetry insights.
 
-![](./release-notes/static/query-library.png)
+![Saved queries in the SQL library](./release-notes/static/query-library.png)
 
 ### Failed Query? Let AI Fix It
 
@@ -931,7 +931,7 @@ Let's say you're investigating a sudden spike in latency reported by your alerti
 
 "Fix with AI"
 
-![](./release-notes/static/fix.png)
+![Fix with AI in the SQL editor](./release-notes/static/fix.png)
 
 The assistant returns a corrected version using the correct percentile function and known schema fields, saving minutes or even hours of digging through docs and schema dumps.
 
@@ -941,7 +941,7 @@ This turns errors into learning moments and lets you recover faster in the middl
 
 Ever wish you could see into the future of your observability pipeline? Along with AI assisted SQL queries, now you can forecast the future ingestion load, with Parseable's new forecasting for log ingestion.
 
-![](./release-notes/static/forecast.png)
+![Forecast of future log ingestion](./release-notes/static/forecast.png)
 
 What this means for you:
 

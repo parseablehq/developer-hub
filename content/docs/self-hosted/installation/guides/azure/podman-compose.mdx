@@ -1,0 +1,12 @@
+---
+title: Podman Compose on Azure
+description: Set up an Azure Linux VM, configure object storage and disk, and validate Parseable Enterprise.
+---
+
+import { MethodInstallation } from "@/components/MethodInstallation";
+
+Install Parseable Enterprise on an Azure Linux VM with Podman. This guide uses Azure Blob Storage by default and configures persistent staging and HTTPS for separate Prism, query, and ingestion roles.
+
+## Installation steps
+
+<MethodInstallation provider="azure" method="podman" mode="distributed" />

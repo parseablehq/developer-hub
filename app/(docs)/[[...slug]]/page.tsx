@@ -4,12 +4,13 @@ import {
   DocsBody,
   DocsTitle,
 } from "fumadocs-ui/page";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { createRelativeLink } from "fumadocs-ui/mdx";
 import { getMDXComponents } from "@/mdx-components";
 import { CopyPageDropdown } from "@/components/CopyPageDropdown";
 import { Feedback } from "@/components/feedback/client";
 import { onPageFeedbackAction } from "@/components/feedback/actions";
+import { InstallationBreadcrumb } from "@/components/InstallationBreadcrumb";
 import { InstallationSupport } from "@/components/InstallationSupport";
 import { KeyConceptContents } from "@/components/KeyConceptContents";
 import { MdxLink } from "@/components/MdxLink";
@@ -18,7 +19,6 @@ import { getPageDescription } from "@/lib/page-metadata";
 const installationGuides = new Set([
   "get-started",
   "editions/cloud",
-  "self-hosted/observability-as-code",
   "storage/awss3",
   "pb-cli/install",
   "mcp",
@@ -40,30 +40,34 @@ export default async function Page(props: {
 
   const MDXContent = page.data.body;
   const [section, topic] = page.slugs;
+  const isInstallation = section === "self-hosted" && topic === "installation";
+  const slugs = page.slugs.join("/");
+  const toc = slugs === "self-hosted/installation/container-storage"
+    ? page.data.toc.filter(({ depth }) => depth === 2)
+    : page.data.toc;
   const showKeyConceptContents =
     section === "key-concepts" && !!topic && page.data.toc.length > 0;
-  const showInstallationSupport =
-    (section === "self-hosted" &&
-      (topic === "installation" || topic === "storage-targets")) ||
-    installationGuides.has(page.slugs.join("/"));
+  const showInstallationSupport = isInstallation || installationGuides.has(slugs);
 
   const body = (
     <DocsBody>
-      {showInstallationSupport && <InstallationSupport position="top" />}
       <MDXContent
         components={getMDXComponents({
           // this allows you to link to other pages with relative file paths
           a: createRelativeLink(source, page, MdxLink),
         })}
       />
-      {showInstallationSupport && <InstallationSupport position="bottom" />}
+      {showInstallationSupport && <InstallationSupport />}
     </DocsBody>
   );
 
   return (
     <DocsPage
-      toc={page.data.toc}
+      toc={toc}
       full={page.data.full}
+      breadcrumb={isInstallation ? {
+        component: <InstallationBreadcrumb slugs={page.slugs} title={page.data.title} />,
+      } : { includePage: page.slugs.length > 1 }}
       tableOfContent={{
         style: "clerk",
         enabled: showKeyConceptContents ? true : undefined,
@@ -74,11 +78,11 @@ export default async function Page(props: {
         enabled: showKeyConceptContents ? false : undefined,
       }}
     >
-      <div className="mb-4 flex w-full items-center justify-between gap-4">
-        <DocsTitle className="min-w-0">{page.data.title}</DocsTitle>
+      <div className="mb-4 flex w-full flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <DocsTitle className="min-w-0 wrap-break-word">{page.data.title}</DocsTitle>
         <CopyPageDropdown
-          slug={params.slug ?? []}
-          filePath={`${params.slug?.join("/") || "index"}.mdx`}
+          slug={page.slugs}
+          filePath={page.path}
         />
       </div>
       <hr />

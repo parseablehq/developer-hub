@@ -1,0 +1,35 @@
+---
+title: Deploy on Railway
+description: Run a Railway-managed service or connect an external runtime to Railway Buckets.
+---
+
+Choose the Railway-managed server for an all-in-one deployment. Use the external guides to run Kubernetes, Docker, or Podman on your own infrastructure with Railway Buckets.
+
+<InstallCards>
+  <InstallCard logo="railway" title="Railway-managed standalone" href="/self-hosted/installation/standalone/railway" description="Run one server on Railway with a data volume and Railway Bucket." />
+</InstallCards>
+
+## External deployments
+
+Use the base HTTPS endpoint, bucket, region, and S3 credentials from the Railway Bucket's Credentials tab. Configure virtual-hosted addressing. Provision compute, staging disk, and HTTPS ingress on your own infrastructure. Follow the [Railway Buckets documentation](https://docs.railway.com/storage-buckets) for exact endpoint and credential settings.
+
+### Kubernetes
+
+<InstallCards>
+  <InstallCard logo="helm" title="Kubernetes with Helm" href="/self-hosted/installation/guides/railway/kubernetes-helm" description="Use your own Kubernetes cluster with Railway Buckets for distributed Enterprise roles." />
+  <InstallCard logo="kubernetes" title="Kubernetes with the Operator" href="/self-hosted/installation/guides/railway/kubernetes-operator" description="Use your own Kubernetes cluster with Railway Buckets for distributed Enterprise roles." />
+</InstallCards>
+
+### Docker
+
+<InstallCards>
+  <InstallCard logo="docker" title="Docker Compose" href="/self-hosted/installation/guides/railway/docker-compose" description="Use your own Linux host with Railway Buckets for distributed Enterprise roles." />
+  <InstallCard logo="docker" title="Standalone Docker" href="/self-hosted/installation/guides/railway/docker-standalone" description="Use your own Linux host with Railway Buckets for one Enterprise server." />
+</InstallCards>
+
+### Podman
+
+<InstallCards>
+  <InstallCard logo="podman" title="Podman Compose" href="/self-hosted/installation/guides/railway/podman-compose" description="Use your own Linux host with Railway Buckets for distributed Enterprise roles." />
+  <InstallCard logo="podman" title="Standalone Podman" href="/self-hosted/installation/guides/railway/podman-standalone" description="Use your own Linux host with Railway Buckets for one Enterprise server." />
+</InstallCards>

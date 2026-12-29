@@ -38,7 +38,7 @@
     "url": "/get-started"
   },
   {
-    "name": "Enterprise Solutions",
+    "name": "Enterprise",
     "children": [
       {
         "name": "Overview",
@@ -46,116 +46,7 @@
       },
       {
         "name": "Installation",
-        "children": [
-          {
-            "name": "Docker Compose",
-            "url": "/self-hosted/installation/distributed/docker-compose"
-          },
-          {
-            "name": "Kubernetes",
-            "url": "/self-hosted/installation/distributed/kubernetes"
-          },
-          {
-            "name": "Linux",
-            "url": "/self-hosted/installation/distributed/linux"
-          },
-          {
-            "name": "Railway",
-            "url": "/self-hosted/installation/distributed/railway"
-          },
-          {
-            "name": "Install with Terraform",
-            "children": [
-              {
-                "name": "AWS EKS with Terraform",
-                "url": "/self-hosted/installation/terraform/aws"
-              },
-              {
-                "name": "Azure AKS with Terraform",
-                "url": "/self-hosted/installation/terraform/azure"
-              },
-              {
-                "name": "Google Cloud GKE with Terraform",
-                "url": "/self-hosted/installation/terraform/gcp"
-              }
-            ],
-            "url": "/self-hosted/installation/terraform"
-          },
-          {
-            "name": "Configuration",
-            "url": "/self-hosted/configuration"
-          },
-          {
-            "name": "Manage Resources with Helm",
-            "url": "/self-hosted/observability-as-code"
-          },
-          {
-            "name": "Storage Targets",
-            "children": [
-              {
-                "name": "AWS S3",
-                "url": "/self-hosted/storage-targets/aws-s3"
-              },
-              {
-                "name": "Azure Blob Storage",
-                "url": "/self-hosted/storage-targets/azure-blob-storage"
-              },
-              {
-                "name": "Google Cloud Storage",
-                "url": "/self-hosted/storage-targets/gcp-storage"
-              },
-              {
-                "name": "DigitalOcean Spaces",
-                "url": "/self-hosted/storage-targets/digitalocean-spaces"
-              }
-            ]
-          }
-        ],
         "url": "/self-hosted/installation"
-      },
-      {
-        "name": "Distributed PromQL",
-        "url": "/enterprise/distributed-promql"
-      },
-      {
-        "name": "Reports",
-        "url": "/enterprise/reports"
-      },
-      {
-        "name": "Row-level security",
-        "url": "/enterprise/row-level-security"
-      },
-      {
-        "name": "RSS-aware query processing",
-        "url": "/enterprise/rss-aware-query-processing"
-      },
-      {
-        "name": "Vortex dataset storage",
-        "url": "/enterprise/vortex"
-      },
-      {
-        "name": "Audit and server logs",
-        "url": "/enterprise/audit-and-server-logs"
-      },
-      {
-        "name": "Automatic schema detection",
-        "url": "/enterprise/automatic-schema-detection"
-      },
-      {
-        "name": "Forecast model management",
-        "url": "/enterprise/forecast-model-management"
-      },
-      {
-        "name": "LLM provider administration",
-        "url": "/enterprise/llm-provider-administration"
-      },
-      {
-        "name": "Multi-tenancy",
-        "url": "/enterprise/multi-tenancy"
-      },
-      {
-        "name": "User groups",
-        "url": "/enterprise/user-groups"
       }
     ]
   },
@@ -206,7 +97,13 @@
       },
       {
         "name": "PromQL",
-        "url": "/user-guide/promql"
+        "url": "/user-guide/promql",
+        "children": [
+          {
+            "name": "Distributed PromQL",
+            "url": "/enterprise/distributed-promql"
+          }
+        ]
       },
       {
         "name": "APM",
@@ -229,7 +126,13 @@
           },
           {
             "name": "Forecasting",
-            "url": "/user-guide/alerting/forecasting"
+            "url": "/user-guide/alerting/forecasting",
+            "children": [
+              {
+                "name": "Forecast model management",
+                "url": "/enterprise/forecast-model-management"
+              }
+            ]
           }
         ],
         "url": "/user-guide/alerting"
@@ -237,6 +140,10 @@
       {
         "name": "Dashboards",
         "url": "/user-guide/dashboards"
+      },
+      {
+        "name": "Reports",
+        "url": "/enterprise/reports"
       },
       {
         "name": "AI Native",
@@ -252,6 +159,10 @@
           {
             "name": "Text to SQL",
             "url": "/user-guide/ai-native/text-to-sql"
+          },
+          {
+            "name": "LLM provider administration",
+            "url": "/enterprise/llm-provider-administration"
           }
         ],
         "url": "/user-guide/ai-native"
@@ -261,12 +172,50 @@
         "url": "/user-guide/sql-editor"
       },
       {
+        "name": "RSS-aware query processing",
+        "url": "/enterprise/rss-aware-query-processing"
+      },
+      {
         "name": "Log IQ",
         "url": "/user-guide/log-iq"
       },
       {
         "name": "Slackbot",
         "url": "/slack-bot"
+      },
+      {
+        "name": "Datasets",
+        "children": [
+          {
+            "name": "Automatic schema detection",
+            "url": "/enterprise/automatic-schema-detection"
+          },
+          {
+            "name": "Vortex dataset storage",
+            "url": "/enterprise/vortex"
+          }
+        ]
+      },
+      {
+        "name": "Security",
+        "children": [
+          {
+            "name": "Row-level security",
+            "url": "/enterprise/row-level-security"
+          },
+          {
+            "name": "User groups",
+            "url": "/enterprise/user-groups"
+          },
+          {
+            "name": "Multi-tenancy",
+            "url": "/enterprise/multi-tenancy"
+          },
+          {
+            "name": "Audit and server logs",
+            "url": "/enterprise/audit-and-server-logs"
+          }
+        ]
       },
       {
         "name": "SQL Reference",

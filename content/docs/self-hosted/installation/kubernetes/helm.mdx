@@ -1,13 +1,21 @@
 ---
-title: Manage Resources with Helm
-description: Configure an Enterprise license, datasets, API keys, dashboards, alert targets, and alerts with Helm.
+title: Install with Helm
+description: Deploy distributed Parseable Enterprise on Kubernetes with Helm.
 ---
+
+import { MethodInstallation } from "@/components/MethodInstallation";
+
+Deploy distributed Parseable Enterprise on Kubernetes with Helm.
+
+## Installation steps
+
+<MethodInstallation method="helm">
 
 Use the Parseable Helm chart to manage datasets, API keys, dashboards, alert targets, and alerts from `values.yaml`.
 
-## Prerequisites
+### Prerequisites
 
-- A Parseable [OSS or Enterprise Kubernetes installation](/self-hosted/installation/distributed/kubernetes).
+- A running Parseable deployment managed with Helm. For Enterprise, follow the [installation steps](#installation-steps). You can also manage resources in an existing open source deployment.
 - `helm` and `kubectl` access to the cluster, and the `values.yaml` used for that installation.
 - Administrator credentials in the Secret referenced by `parseable.store.secretName`. The provisioning Jobs use these credentials.
 
@@ -18,7 +26,7 @@ The examples use release and namespace `parseable`; replace these with yours.
 - `enabled: true` applies the `items` list. Resources missing from that list are removed, including ones created in the UI.
 - Omit a section or set `enabled: false` to leave that resource type unchanged. Check [later upgrades](#what-happens-on-later-upgrades) before removing items.
 
-## Enterprise license (optional)
+### Enterprise license (optional)
 
 You can upload an Enterprise license in the Parseable UI. For Helm setup, use image `v3.2.7` or later and store the license JSON in a Secret:
 
@@ -45,7 +53,7 @@ parseable:
 - If the Secret key is missing or the license is rejected, fix the error and rerun Helm.
 - Without a license file, omit the `license` block.
 
-## 1. Create a dataset
+### 1. Create a dataset
 
 Add `datasets` under the existing `parseable:` key in `values.yaml`:
 
@@ -85,7 +93,7 @@ parseable:
 Keep dataset names unchanged. Replacing a name creates a new dataset and deletes the old dataset and its data.
 </Callout>
 
-## 2. Create API keys
+### 2. Create API keys
 
 Add `apiKeys` under the same `parseable:` key:
 
@@ -115,7 +123,7 @@ To supply a key, use a Secret as shown below.
 
 </Callout>
 
-### Provide your own key value
+#### Provide your own key value
 
 If you need to supply the value yourself, put a UUID v4 in a local `api-keys.env` file. You can add more API keys to the same file, one per line:
 
@@ -148,7 +156,7 @@ Then add a `secretKeyRef` to the API key entry:
 
 `secretKeyRef.name` identifies the Kubernetes Secret; `secretKeyRef.key` identifies the field inside it. The value must be a hyphenated UUID v4.
 
-## 3. Import a dashboard
+### 3. Import a dashboard
 
 Create a dashboard in the UI and export its JSON. Replace the sample names and JSON below with your own. For inline JSON:
 
@@ -206,7 +214,7 @@ Dashboards absent from `items` are deleted from Parseable, including UI-created 
 
 </Callout>
 
-## 4. Create an alert target
+### 4. Create an alert target
 
 Choose a target type: `webhook`, `slack`, or `alertManager`. This example uses a webhook. Put its endpoint in a local `alert-targets.env` file:
 
@@ -263,7 +271,7 @@ helm upgrade --install parseable parseable/parseable \
 
 This also applies the dataset, API key, and dashboard settings already in `values.yaml`. Save any newly generated API keys from the Helm output.
 
-## 5. Create an alert
+### 5. Create an alert
 
 Create an alert in the UI, select the target, and export its JSON. The short JSON below is an example; replace it with the full export. For inline JSON:
 
@@ -310,7 +318,7 @@ For a ConfigMap source:
 - Put one JSON entry under `data`. Its key can have any name; no label is needed.
 - `targets` must contain target ULIDs.
 
-## 6. Apply the configuration
+### 6. Apply the configuration
 
 The full `parseable:` block now looks like this. Keep your deployment and storage settings. Replace the short JSON examples with complete exports before applying:
 
@@ -379,7 +387,7 @@ helm upgrade --install parseable parseable \
 
 This upgrade imports the alert and reconciles the resources already configured.
 
-## What happens on later upgrades?
+### What happens on later upgrades?
 
 An omitted or disabled section leaves its resources unchanged. With `enabled: true`, `items` is the complete desired list. Review removals before upgrading:
 
@@ -394,3 +402,5 @@ An omitted or disabled section leaves its resources unchanged. With `enabled: tr
 Keep target IDs unchanged when editing targets. If an upgrade fails, fix the error and run the same Helm command again.
 
 Changing an external ConfigMap alone does not rerun the provisioning Job. Run `helm upgrade` to apply the updated JSON in Parseable.
+
+</MethodInstallation>

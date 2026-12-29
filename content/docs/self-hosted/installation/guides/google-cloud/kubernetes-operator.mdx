@@ -1,0 +1,14 @@
+---
+title: Kubernetes with the Operator on Google Cloud
+description: Set up GKE, configure object storage and disk, and validate Parseable Enterprise.
+---
+
+import { MethodInstallation } from "@/components/MethodInstallation";
+
+Install Parseable Enterprise on GKE with the Enterprise Operator. This guide uses an external S3-compatible bucket by default and configures persistent staging and HTTPS for separate Prism, query, and ingestion roles.
+
+This Operator path requires S3-compatible storage. If you want to use Cloud Storage, select the [Google Cloud Helm guide](/self-hosted/installation/guides/google-cloud/kubernetes-helm).
+
+## Installation steps
+
+<MethodInstallation provider="gcp" method="operator" mode="distributed" />

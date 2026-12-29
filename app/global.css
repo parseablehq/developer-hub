@@ -54,11 +54,12 @@
 
 /* Give zoomable images and diagrams the same width and spacing. */
 .prose :where([data-rmiz], .architecture-diagram) {
-  max-width: 48rem;
+  inline-size: 100%;
+  max-inline-size: 48rem;
   margin-inline: auto;
 }
 
-.prose :where(p:has(> [data-rmiz]:only-child)) {
+.prose :where(p:has(> [data-rmiz]:only-child), .architecture-diagram) {
   margin-block: 1.5rem;
 }
 
@@ -66,6 +67,10 @@
   border: 1px solid var(--color-fd-border);
   border-radius: var(--radius-lg);
   overflow: hidden;
+}
+
+.prose :where([data-rmiz-content]) {
+  display: block;
 }
 
 .prose :where([data-rmiz-content]) > img {
@@ -307,6 +312,78 @@ iframe[src*="youtube-nocookie.com"] {
 /* No shadow on card icon boxes in integration logo grids */
 :has(> [data-card] .integration-logo) > [data-card] > .shadow-md {
   box-shadow: none;
+}
+
+.feature-cards {
+  gap: 0.875rem;
+  margin-block: 1.25rem 1.5rem;
+}
+
+.feature-cards > [data-card] {
+  position: relative;
+  min-inline-size: 0;
+  background: linear-gradient(150deg,
+    color-mix(in srgb, var(--color-fd-primary) 5%, var(--color-fd-card)),
+    var(--color-fd-card) 70%);
+  border-color: color-mix(in srgb, var(--color-fd-border) 90%, var(--color-fd-primary));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.feature-cards > [data-card]:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--color-fd-primary) 48%, var(--color-fd-border));
+  box-shadow: 0 4px 12px rgb(0 0 0 / 8%);
+}
+
+.feature-cards > [data-card]:focus-visible {
+  outline: 2px solid var(--color-fd-primary);
+  outline-offset: 2px;
+}
+
+.feature-cards > [data-card] > div.not-prose:first-child {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  margin-block-end: 0.625rem;
+  border-color: color-mix(in srgb, var(--color-fd-primary) 25%, var(--color-fd-border));
+  background: color-mix(in srgb, var(--color-fd-primary) 10%, var(--color-fd-card));
+  color: var(--color-fd-primary);
+  box-shadow: none;
+}
+
+.feature-cards > [data-card] > h3 {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.feature-cards > a[data-card]::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 1.4rem;
+  inset-inline-end: 1.25rem;
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  border-block-start: 1.5px solid;
+  border-inline-end: 1.5px solid;
+  color: var(--color-fd-muted-foreground);
+  transform: rotate(45deg);
+}
+
+.feature-cards > a[data-card]:dir(rtl)::after {
+  transform: rotate(-45deg);
+}
+
+.feature-cards > a[data-card]:is(:hover, :focus-visible)::after {
+  color: var(--color-fd-primary);
+}
+
+.feature-choices > [data-card] {
+  padding: 1.25rem;
+}
+
+.feature-choices > [data-card] > h3 {
+  font-size: 1rem;
 }
 
 .overview-advantage-cards {

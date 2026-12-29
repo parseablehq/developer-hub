@@ -4,102 +4,78 @@ redirect_from:
   - /installation/standalone/aws-ecs
 ---
 
-This guide will help you setup Parseable on AWS ECS with Fargate. Amazon ECS is a highly scalable and fast container management service that makes it easy to run, stop, and manage containers on a cluster. Amazon ECS can use EC2 or Fargate to manage the underlying infrastructure.
+import { InstallStep, InstallSteps } from "@/components/InstallationControls";
 
-AWS Fargate is a serverless technology that you can use with ECS to run containers without having to manage servers or clusters of Amazon EC2 instances. Read more about Fargate in the [AWS documentation](https://aws.amazon.com/fargate/).
+Run Parseable Enterprise as one AWS Fargate task with Amazon S3 as primary storage and a persistent EFS staging volume.
 
-## Prerequisites
+For other AWS runtimes, see [deployment methods on AWS](/self-hosted/installation/providers/aws).
 
-- AWS account with access to ECS and Fargate.
-- VPC and Security Group are configured to allow inbound traffic on port 80/443.
-- Define the Task IAM role and set policies according to [Task IAM Roles](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html).
+<InstallSteps first="1-prepare-aws-storage-and-roles">
 
-Refer the [ECS Prerequisites section of AWS documentation](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/prerequisites.html) for specific details on VPC and Security Group configuration.
+<InstallStep id="1-prepare-aws-storage-and-roles" number={1} title="Prepare ECS and the task execution role">
 
-### Create a ECS cluster
-On the AWS management console, navigate to ECS and click on Clusters. Click on Create Cluster. Enter a name for the cluster and click on Create.
+Create an ECS cluster in a VPC with private task subnets. Ensure the tasks can reach the Enterprise image registry, AWS services, and the S3 endpoint.
 
-AWS Docs - [Create a Cluster](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/getting-started-fargate.html#get-started-windows-fargate-cluster)
+Create a task execution role for container startup, logging, and access to the administrator credentials in AWS Secrets Manager.
 
-### Create Task Definition
+</InstallStep>
 
-To create Parseable task definition, choose Task Definitions in the navigation pane. Then Choose **Create new Task Definition** and then **Create new revision with JSON**.
+<InstallStep id="deployment-planning" number={2} title="Configure EFS disk and sizing">
 
-Copy the following JSON to a local text editor and replace the values for `P_S3_BUCKET`, `P_S3_ACCESS_KEY`, `P_S3_SECRET_KEY`, `P_S3_REGION`, `P_USERNAME` and `P_PASSWORD` with your own values. Also replace the image value with the relevant Parseable Docker image version.
+Create an [EFS filesystem and access point](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/efs-volumes.html) for staging. Set its POSIX identity and directory ownership for UID and GID 10001. Allow TCP 2049 from the task security group to the EFS mount targets.
 
-Then paste the updated JSON in the Task Definition text box and click on Save.
+<InstallSizing mode="standalone" />
 
-```json
-{
-    "family": "parseable-server", 
-    "networkMode": "awsvpc", 
-    "containerDefinitions": [
-        {
-            "name": "parseable", 
-            "image": "quay.io/parseablehq/parseable:latest", 
-            "portMappings": [
-                {
-                    "containerPort": 80, 
-                    "hostPort": 80, 
-                    "protocol": "tcp"
-                }
-            ], 
-            "environment": [
-                {
-                    "name": "P_ADDR",
-                    "value": "0.0.0.0:80"
-                },
-                {
-                    "name": "P_S3_URL",
-                    "value": "https://s3.<region>.amazonaws.com"
-                },
-                {
-                    "name": "P_S3_BUCKET",
-                    "value": "<replace-with-bucket-name>"
-                },
-                {
-                    "name": "P_S3_REGION",
-                    "value": "<replace-with-region>"
-                },
-                {
-                    "name": "P_USERNAME",
-                    "value": "<replace-with-difficult-to-guess-string>"
-                },
-                {
-                    "name": "P_PASSWORD",
-                    "value": "<replace-with-difficult-to-guess-string>"
-                }
-            ],
-            "essential": true, 
-            "command": [
-                "parseable", "s3-store"
-            ]
-        }
-    ], 
-    "requiresCompatibilities": [
-        "FARGATE"
-    ], 
-    "cpu": "4000", 
-    "memory": "4096"
-}
+</InstallStep>
+
+<InstallStep id="configure-object-storage" number={3} title="Configure Amazon S3">
+
+Create a dedicated [S3 bucket](/self-hosted/installation/container-storage#amazon-s3-or-s3-compatible-storage) and grant the [ECS task role](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html) access.
+
+</InstallStep>
+
+<InstallStep id="2-configure-the-task-definition" number={4} title="Configure the task definition">
+
+Create a Fargate task definition with the following configuration. Replace the S3 region, bucket, and Secrets Manager references with your values.
+
+| Setting | Value |
+| --- | --- |
+| Network mode | `awsvpc` |
+| Container image | `quay.io/parseablehq/parseable-enterprise:v3.2.10` |
+| Container command | `parseable-enterprise, s3-store` |
+| Container port | `8000/tcp` |
+| CPU and memory | Start with a valid [Fargate task size](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-cpu-memory-error.html) and validate it under load |
+| Task role | The S3 access role from step 3 |
+| Task execution role | The execution role from step 1 |
+| Staging volume | EFS access point with encryption in transit, mounted at `/data/staging` |
+| Container credentials | Secrets Manager references for `P_USERNAME` and `P_PASSWORD` |
+
+Add the following environment variables.
+
+```dotenv
+P_ADDR=0.0.0.0:8000
+P_STAGING_DIR=/data/staging
+P_S3_URL=https://s3.us-east-1.amazonaws.com
+P_S3_REGION=us-east-1
+P_S3_BUCKET=replace-with-bucket
 ```
-You can add additional environment variables to the task definition as needed. You can find the details of all the environment variables in the [Environment Variables](/self-hosted/configuration) section.
 
-### Create Service
+</InstallStep>
 
-Create a service using the task definition.
+<InstallStep id="3-configure-load-balancing-and-tls" number={5} title="Configure TLS and load balancing">
 
-- In the navigation pane, choose Clusters, and then select the cluster you created in the first step.
-- From the Services tab, choose Create.
-- Under Deployment configuration, specify how your application is deployed.
+<span id="3-create-the-service-and-tls-listener" />
 
-    - For Task definition, choose the task definition from family `parseable-server` and revision 1.
+1. Create a service from the task definition with one task. Use deployment settings that prevent overlapping standalone tasks from sharing the same staging directory.
+2. Attach the service to an [Application Load Balancer](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-load-balancing.html) with an IP target group for port 8000. Set `/api/v1/liveness` as the target group health check.
+3. Configure an HTTPS listener on port 443 with an ACM certificate for your hostname. Forward it to the target group and point DNS to the load balancer. Allow task port 8000 only from the load balancer's security group. Use that HTTPS endpoint for all standalone traffic.
 
-    - For Service name, enter a name for your service.
+</InstallStep>
 
-    - For Desired tasks, enter 1 (we recommend starting with 1 task).
+<InstallStep id="verify-installation" number={6} title="Activate and verify Parseable">
 
-- Choose Deploy.
+Confirm the task is healthy in the target group, [activate Enterprise](/self-hosted/installation/plan#activate-enterprise), and run the [ingestion and query check](/self-hosted/installation/plan#verify-ingestion-and-query).
 
-### Access Parseable
-You can access Parseable using the public IP address of the task. To find the public IP address, choose the task from the Tasks tab. Then choose the Configuration tab and look for the public IP address.
+</InstallStep>
+
+</InstallSteps>
