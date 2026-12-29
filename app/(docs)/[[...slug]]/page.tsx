@@ -1,9 +1,9 @@
-import { source } from "@/lib/source";
+import { openapi, source } from "@/lib/source";
 import {
   DocsPage,
   DocsBody,
   DocsTitle,
-} from "fumadocs-ui/page";
+} from "fumadocs-ui/layouts/docs/page";
 import { notFound, redirect } from "next/navigation";
 import { createRelativeLink } from "fumadocs-ui/mdx";
 import { getMDXComponents } from "@/mdx-components";
@@ -12,6 +12,7 @@ import { Feedback } from "@/components/feedback/client";
 import { onPageFeedbackAction } from "@/components/feedback/actions";
 import { MdxLink } from "@/components/MdxLink";
 import { getPageDescription } from "@/lib/page-metadata";
+import { OpenAPIPage } from "@/components/APIPage";
 
 export default async function Page(props: {
   params: Promise<{ slug?: string[] }>;
@@ -24,11 +25,13 @@ export default async function Page(props: {
   const page = source.getPage(params.slug ?? []);
   if (!page) notFound();
 
-  const MDXContent = page.data.body;
+  const pageContent = await page.data.load();
+  const MDXContent = pageContent.body;
+  const openapiPageProps = await openapi.preloadOpenAPIPage(page);
 
   return (
     <DocsPage
-      toc={page.data.toc}
+      toc={pageContent.toc}
       full={page.data.full}
       tableOfContent={{
         style: "clerk",
@@ -50,6 +53,9 @@ export default async function Page(props: {
           components={getMDXComponents({
             // this allows you to link to other pages with relative file paths
             a: createRelativeLink(source, page, MdxLink),
+            OpenAPIPage: (props) => (
+              <OpenAPIPage {...props} {...openapiPageProps} />
+            ),
           })}
         />
       </DocsBody>

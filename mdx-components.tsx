@@ -3,8 +3,7 @@ import defaultMdxComponents from 'fumadocs-ui/mdx';
 import { Callout } from 'fumadocs-ui/components/callout';
 import { Card, Cards } from 'fumadocs-ui/components/card';
 import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
-import { createAPIPage } from 'fumadocs-openapi/ui';
-import { openapi } from './lib/source'; 
+import { OpenAPIPage } from './components/APIPage';
 import type { MDXComponents } from 'mdx/types';
 import { ProBadge, EnterpriseBadge, OfferingPills } from './components/OfferingBadges';
 import { YouTubeEmbed } from './components/YouTubeEmbed';
@@ -13,9 +12,6 @@ import EditableCode from './components/EditableCode';
 import { LocalVideo } from './components/LocalVideo';
 import { IntegrationLogo } from './components/IntegrationLogo';
 import { PageTab, PageTabs } from './components/PageTabs';
-
-// Create the APIPage component using the new Fumadocs 16.x API
-const APIPage = createAPIPage(openapi);
 
 // This function provides MDX components for rendering MDX content
 export function getMDXComponents(components: MDXComponents = {}): MDXComponents {
@@ -39,7 +35,7 @@ export function getMDXComponents(components: MDXComponents = {}): MDXComponents 
     EditableCode,
     LocalVideo,
     IntegrationLogo,
-    APIPage,
+    OpenAPIPage,
     
     // Override any components if needed
     // For example, you could customize the appearance of certain HTML elements

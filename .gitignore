@@ -29,3 +29,4 @@ yarn-error.log*
 .vercel
 next-env.d.ts
 CLAUDE.md
+AGENTS.md
