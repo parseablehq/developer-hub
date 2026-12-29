@@ -6,6 +6,18 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const withMDX = createMDX();
 
+const keyConceptRedirects = {
+  "": "/key-concepts",
+  "/index": "/key-concepts",
+  "/data-model": "/key-concepts/data-model",
+  "/ingestion": "/ingestion-reference",
+  "/partitioning": "/key-concepts/partitioning",
+  "/query": "/key-concepts/query",
+  "/storage": "/key-concepts/storage",
+  "/high-availability": "/key-concepts/high-availability",
+  "/distributed-architecture": "/key-concepts/high-availability",
+};
+
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
@@ -24,6 +36,26 @@ const config = {
     dangerouslyAllowSVG: true,
     contentDispositionType: "attachment",
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+  },
+  async redirects() {
+    return [
+      { source: "/key-concepts/index", destination: "/key-concepts", permanent: true },
+      ...["/overview/key-concepts", "/concepts"].flatMap((prefix) =>
+        Object.entries(keyConceptRedirects).map(([suffix, destination]) => ({
+          source: prefix + suffix,
+          destination,
+          permanent: true,
+        })),
+      ),
+      { source: "/quickstart", destination: "/get-started", permanent: true },
+      { source: "/quickstart/docker", destination: "/get-started#docker", permanent: true },
+      { source: "/docker-quick-start", destination: "/get-started#docker", permanent: true },
+      { source: "/server/get-started/docker-quick-start", destination: "/get-started#docker", permanent: true },
+      { source: "/get-started/docker-quick-start", destination: "/get-started#docker", permanent: true },
+      { source: "/quickstart/binary", destination: "/get-started#curl", permanent: true },
+      { source: "/quickstart/cloud", destination: "/editions/cloud", permanent: true },
+      { source: "/enterprise", destination: "/editions/compare", permanent: true },
+    ];
   },
   async rewrites() {
     return [

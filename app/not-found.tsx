@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 // Mappings without /docs prefix - we normalize paths before matching
 const URL_MAPPINGS: Array<{ pattern: RegExp; replacement: string }> = [
   // Broken link from Parseable UI (issue #1561)
-  { pattern: /^\/server\/unti/, replacement: '/quickstart/docker' },
+  { pattern: /^\/server\/unti/, replacement: '/get-started#docker' },
   // Remove /server/ prefix (most common pattern from old docs)
   { pattern: /^\/server\/(.+)/, replacement: '/$1' },
   
@@ -62,12 +62,8 @@ const URL_MAPPINGS: Array<{ pattern: RegExp; replacement: string }> = [
   { pattern: /^\/log-ingestion\/cdn/, replacement: '/ingest-data/cdn' },
   { pattern: /^\/log-ingestion\//, replacement: '/ingest-data/' },
   
-  // concepts -> key-concepts
-  { pattern: /^\/concepts\/distributed-architecture/, replacement: '/key-concepts/high-availability' },
+  // concepts configuration
   { pattern: /^\/concepts\/environment-variables/, replacement: '/self-hosted/configuration' },
-  { pattern: /^\/concepts\/query/, replacement: '/key-concepts/query' },
-  { pattern: /^\/concepts\//, replacement: '/key-concepts/' },
-  { pattern: /^\/concepts$/, replacement: '/key-concepts' },
   
   // integrations paths
   { pattern: /^\/integrations\/alertmanager/, replacement: '/alerting/alert-manager' },
@@ -89,8 +85,6 @@ const URL_MAPPINGS: Array<{ pattern: RegExp; replacement: string }> = [
   
   // get-started / quickstart
   { pattern: /^\/introduction\/?$/, replacement: '/' },
-  { pattern: /^\/docker-quick-start/, replacement: '/quickstart/docker' },
-  { pattern: /^\/get-started\/docker-quick-start/, replacement: '/quickstart/docker' },
   
   // api paths
   { pattern: /^\/api\/overview/, replacement: '/api' },

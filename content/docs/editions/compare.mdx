@@ -1,5 +1,5 @@
 ---
-title: Compare editions
+title: Overview
 ---
 
 Parseable is available in three editions: the free, [self-hosted OSS](https://github.com/parseablehq/parseable) core, the [fully managed Cloud](https://telemetry.new/) offering, and Enterprise for mission-critical deployments. This page compares what's included in each.
@@ -10,13 +10,15 @@ Parseable is available in three editions: the free, [self-hosted OSS](https://gi
 | Infrastructure | Self-managed | Shared infrastructure | Dedicated infrastructure |
 | License | AGPLv3 | Commercial | Commercial |
 
+OSS ships as a single binary with Prism and receives updates based on community feedback. Enterprise includes hardened builds, on-demand search, hands-on onboarding, observability data modeling, and predictable pricing. See [Enterprise download and activation](/self-hosted/installation#enterprise-download-and-activation) to install it.
+
 ## Platform features
 
 | Feature | OSS | Cloud | Enterprise |
 |---------|:---:|:---:|:---:|
 | [Threshold alerts with SQL](/user-guide/alerting/standard-threshold) | ✅ | ✅ | ✅ |
 | [Dashboards](/user-guide/dashboards) | ✅ | ✅ | ✅ |
-| [SQL query](/key-concepts/query) | ✅ | ✅ | ✅ |
+| [SQL query](/architecture#query) | ✅ | ✅ | ✅ |
 | [OpenID Connect](/user-guide/openid) (SSO) | ✅ | ✅ | ✅ |
 | OTLP/HTTP JSON and Protobuf ingestion | ✅ | ✅ | ✅ |
 | Unlimited users | ✅ | ✅ | ✅ |
@@ -24,7 +26,7 @@ Parseable is available in three editions: the free, [self-hosted OSS](https://gi
 | [Role based access control](/user-guide/rbac) | ⚠️ (Groups not supported) | ✅ | ✅ |
 | Customizable [retention](/user-guide/retention) | ✅ | ✅ (365 days included) | ✅ |
 | Customizable object [storage](/key-concepts/storage)  | ✅ | ✅ (Parseable managed) | ✅ |
-| [PromQL query](/key-concepts/query) | ❌ | ✅ | ✅ |
+| [PromQL query](/user-guide/promql) | ❌ | ✅ | ✅ |
 | [High availability cluster](/key-concepts/high-availability) | ❌ | ✅ | ✅ |
 | [Smart cache](/user-guide/smart-cache) | ❌ | ✅ | ✅ |
 | [AI agent observability](/user-guide/agent-observability) | ❌ | ✅ | ✅ |
@@ -42,6 +44,8 @@ Parseable is available in three editions: the free, [self-hosted OSS](https://gi
 | Live Tailing | ❌ | ❌ | ✅ |
 | Bring Your Own [Cloud, LLM, OAuth] | ❌ | ❌ | ✅ |
 | Data residency & sovereignty options | ❌ | ❌ | ✅ |
+
+On non-Enterprise installations, the [Reports](/enterprise/reports) and [row-level security](/enterprise/row-level-security) pages show an Enterprise upgrade prompt.
 
 ## Support
 

@@ -1,0 +1,23 @@
+---
+title: Infrastructure Features
+---
+
+import { IconRefresh, IconDatabase } from '@tabler/icons-react';
+
+Automate Kubernetes telemetry collection, manage retention, and optimize query performance.
+
+<Cards>
+
+<Card href="/ingest-data/auto-instrumentation" icon={<IconRefresh className="text-purple-600" />} title='PAI'>
+Parseable Auto Instrumentation, or PAI, is a Kubernetes operator that automatically collects logs, metrics, traces, and events from a cluster and exports them to Parseable, with zero manual configuration required.
+</Card>
+
+<Card href="/user-guide/retention" icon={<IconDatabase className="text-purple-600" />} title='Retention Policies'>
+Manage your data lifecycle with customizable retention policies to optimize storage costs and compliance.
+</Card>
+
+<Card href="/user-guide/smart-cache" icon={<IconRefresh className="text-purple-600" />} title='Smart Cache'>
+Optimize query performance with intelligent caching mechanisms for frequently accessed data.
+</Card>
+
+</Cards>

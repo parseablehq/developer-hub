@@ -18,6 +18,40 @@ After parsing and creating the execution plan for a query, the Parseable query s
 
 Only the relevant Parquet file paths are then added as a data source to custom table provider. Datafusion then efficiently reads the files via the GetRange S3 API, pulling only the very specific data needed for the query. This ensures that only the relevant data is read from the storage, reducing the query time and cost.
 
+## Query behavior
+
+### SQL restrictions
+
+Query execution uses the PostgreSQL SQL dialect. Queries can reference only bare dataset names; catalog-qualified and schema-qualified table references are not accepted.
+
+Query plans must be read-only. DDL, DML, `COPY`, and other non-read-only operations are rejected.
+
+### Time bounds and count optimization
+
+Query start and end bounds preserve exact seconds and fractional seconds instead of being truncated to whole minutes.
+
+The manifest count optimization is used only for nonempty, minute-aligned time ranges. Count queries with unaligned or sub-minute ranges use regular query execution.
+
+### Implicit latest-first ordering
+
+Bounded, top-level, row-preserving event queries that use `LIMIT` without explicit ordering are sorted by `p_timestamp DESC NULLS LAST`.
+
+This implicit sort is not applied to unbounded queries, explicitly ordered queries, aggregates, time-series queries, joins, set operations, window or distinct plans, or otherwise qualifying plans that contain subqueries. The query output does not include `p_timestamp` unless it was selected.
+
+### Staging data
+
+Standalone queries read both completed `.arrows` files and in-progress `.arrows.part` staging files directly. Query predicates, including exact time bounds, are applied to this data.
+
+Staging Arrow and Parquet files remain pinned for the lifetime of a scan, preventing missing or duplicate rows if files are converted, renamed, deleted, or canceled during the scan.
+
+For queries with a pushed-down limit, staging data is read before manifest-backed data. Older sources are read only if the staging data does not satisfy the limit.
+
+Flight requests with a committed snapshot include `.uploaded` files that are absent from the snapshot and exclude files already represented in the snapshot.
+
+### Memory-pressure retries
+
+If a non-streaming query fails because the query engine exhausts its memory or the server is under memory pressure, Parseable retries it once with exclusive access to all query slots. Streaming queries are not retried this way.
+
 ## Supported functions
 
 Parseable supports a wide range of SQL functions - Aggregate, Window and Scalar functions. Refer the Apache Datafusion documentation for the complete list of supported functions and their usage.

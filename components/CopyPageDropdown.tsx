@@ -9,6 +9,7 @@ interface CopyPageDropdownProps {
 }
 
 const cache = new Map<string, string>();
+const tooltipClassName = "pointer-events-none absolute bottom-full right-0 z-50 mb-2 whitespace-nowrap rounded-md bg-fd-popover px-2 py-1 text-xs text-fd-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 xl:right-auto xl:left-1/2 xl:-translate-x-1/2";
 
 // GitHub icon (from Fumadocs)
 const GitHubIcon = () => (
@@ -99,7 +100,7 @@ export function CopyPageDropdown({ slug, filePath }: CopyPageDropdownProps) {
             <Copy className="size-4" />
           )}
         </button>
-        <span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-fd-popover px-2 py-1 text-xs text-fd-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+        <span role="tooltip" className={tooltipClassName}>
           {copied ? "Copied!" : "Copy page as Markdown"}
         </span>
       </div>
@@ -113,7 +114,7 @@ export function CopyPageDropdown({ slug, filePath }: CopyPageDropdownProps) {
         >
           <GitHubIcon />
         </button>
-        <span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-fd-popover px-2 py-1 text-xs text-fd-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+        <span role="tooltip" className={tooltipClassName}>
           View page source on GitHub
         </span>
       </div>
@@ -127,7 +128,7 @@ export function CopyPageDropdown({ slug, filePath }: CopyPageDropdownProps) {
         >
           <ChatGPTIcon />
         </button>
-        <span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-fd-popover px-2 py-1 text-xs text-fd-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+        <span role="tooltip" className={tooltipClassName}>
           Ask OpenAI about this page
         </span>
       </div>
@@ -141,7 +142,7 @@ export function CopyPageDropdown({ slug, filePath }: CopyPageDropdownProps) {
         >
           <ClaudeIcon />
         </button>
-        <span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-fd-popover px-2 py-1 text-xs text-fd-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+        <span role="tooltip" className={tooltipClassName}>
           Ask Claude about this page
         </span>
       </div>

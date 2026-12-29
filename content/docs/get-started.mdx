@@ -1,30 +1,110 @@
 ---
-title: Quickstart
-icon: Rocket
+title: QuickStart
 redirect_from:
   - /get-started
   - /quickstart
 ---
 
-## Choose how to run Parseable
+import { QuickStartTabs } from '@/components/QuickStartTabs';
+import { TabsContent } from 'fumadocs-ui/components/tabs';
 
-### Executable Binary [toc] [#executable-binary]
+<QuickStartTabs>
+<TabsContent value="binary" className="rounded-none bg-transparent px-0 pt-7 pb-0">
 
-### Parseable Cloud [toc] [#parseable-cloud]
+The shell installers support Linux x86_64, Linux ARM64, and macOS ARM64 release assets. Linux release binaries require glibc; the shell installers reject Alpine Linux and other musl-based systems.
 
-### Docker Image [toc] [#docker-image]
+<h2 id="curl">Enterprise</h2>
 
-### Self Host [toc] [#self-host]
+<h3>Linux and macOS</h3>
 
-<Cards>
-  <Card id="executable-binary" href="/quickstart/binary" title="Executable Binary">Run Parseable directly from the single binary.</Card>
-  <Card id="parseable-cloud" href="/quickstart/cloud" title="Parseable Cloud">Create a managed workspace.</Card>
-  <Card id="docker-image" href="/quickstart/docker" title="Docker Image">Start Parseable in a local container.</Card>
-  <Card id="self-host" href="/self-hosted/installation" title="Self Host">Run Parseable for production workloads.</Card>
-</Cards>
+```sh
+curl -fsSL https://logg.ing/install | sh
 
-Choose one guide above to start Parseable and send your first event.
+export P_USERNAME=admin
+export P_PASSWORD=admin
+export P_STAGING_DIR=./staging
+export P_FS_DIR=./data
+export P_ADDR=0.0.0.0:8000
 
-## Next steps
+~/.parseable/bin/parseable-enterprise local-store
+```
 
-Send data from [OpenTelemetry](/ingest-data/otel), [a logging agent](/ingest-data/logging-agents), or [your application](/ingest-data/programming-languages). Then [query logs](/user-guide/sql-editor), [build a dashboard](/user-guide/dashboards), or [set an alert](/user-guide/alerting).
+<h3>Windows PowerShell</h3>
+
+```powershell
+powershell -NoProfile -Command "irm https://logg.ing/install-windows | Out-String | iex"
+
+$env:P_USERNAME = "admin"
+$env:P_PASSWORD = "admin"
+$env:P_STAGING_DIR = ".\staging"
+$env:P_FS_DIR = ".\data"
+$env:P_ADDR = "0.0.0.0:8000"
+
+& "$HOME\.parseable\bin\parseable-enterprise.exe" local-store
+```
+
+<h2>OSS</h2>
+
+<h3>Linux and macOS</h3>
+
+```sh
+curl -fsSL https://logg.ing/install-oss | sh
+
+export P_USERNAME=admin
+export P_PASSWORD=admin
+export P_STAGING_DIR=./staging
+export P_FS_DIR=./data
+export P_ADDR=0.0.0.0:8000
+
+~/.parseable/bin/parseable local-store
+```
+
+<h3>Windows PowerShell</h3>
+
+```powershell
+powershell -NoProfile -Command "irm https://logg.ing/install-windows-oss | Out-String | iex"
+
+$env:P_USERNAME = "admin"
+$env:P_PASSWORD = "admin"
+$env:P_STAGING_DIR = ".\staging"
+$env:P_FS_DIR = ".\data"
+$env:P_ADDR = "0.0.0.0:8000"
+
+& "$HOME\.parseable\bin\parseable.exe" local-store
+```
+
+</TabsContent>
+<TabsContent value="docker" className="rounded-none bg-transparent px-0 pt-7 pb-0">
+
+Install [Docker](https://www.docker.com/products/docker-desktop/) if it is not already available, then choose your Parseable edition.
+
+<h2 id="docker">Enterprise</h2>
+
+```sh
+docker run --rm --name parseable-enterprise \
+  -v "$PWD/data/parseable-enterprise:/data" \
+  -e P_FS_DIR="/data/store" \
+  -e P_STAGING_DIR="/data/staging" \
+  -e P_USERNAME="admin" \
+  -e P_PASSWORD="admin" \
+  -p 8000:8000 \
+  quay.io/parseablehq/parseable-enterprise:latest \
+  parseable-enterprise local-store
+```
+
+<h2>OSS</h2>
+
+```sh
+docker run --rm --name parseable \
+  -v "$PWD/data/parseable:/data" \
+  -e P_FS_DIR="/data/store" \
+  -e P_STAGING_DIR="/data/staging" \
+  -e P_USERNAME="admin" \
+  -e P_PASSWORD="admin" \
+  -p 8000:8000 \
+  quay.io/parseablehq/parseable:latest \
+  parseable local-store
+```
+
+</TabsContent>
+</QuickStartTabs>

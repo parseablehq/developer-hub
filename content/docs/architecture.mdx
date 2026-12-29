@@ -4,81 +4,103 @@ redirect_from:
   - /architecture
 ---
 
-This document outlines the overall architecture of the Parseable Observability Platform, detailing the flow of MELT data from ingestion to storage and querying. 
+import { ArchitectureLayers } from "@/components/ArchitectureLayers";
 
-This document is organized into specific sections for each sub-system like ingestion, query, search, and index. To understand the specific decisions and trade-offs, refer the [design choices document](/design-choices).
+Parseable ships as a single binary or container image with Prism and Parseable DB. The diagram shows how observability tools and open interfaces connect to the data lake engine, which reads and writes telemetry backed by object storage.
 
-![Parseable Architecture](./static/architecture-overview.png)
+<ArchitectureLayers />
 
 ## Overview
 
-Parseable is shipped as a single unified binary (or container image if you prefer). This includes the Prism and Parseable DB. There is no additional dependency to run Parseable.
+Use [standalone mode](/self-hosted/installation#standalone) for local testing and smaller workloads. The bundled server can run on local disk. For production, [distributed mode](/self-hosted/installation#distributed) assigns ingestion, query, and search to separate nodes and uses a shared object store.
 
-The binary can be run in different modes. You’d generally run standalone mode to test and experience Parseable on your laptop, or a small testing server. 
+## Full-stack observability
 
-As you move to a production setup, we recommend running the distributed mode. Here each node has a specific role, i.e. ingestion, query or search.  
+Prism provides [dashboards](/user-guide/dashboards), [alerting](/user-guide/alerting), and [anomaly detection](/user-guide/alerting/anomaly) over the data lake. [OpenTelemetry](/ingest-data/otel) sends logs, metrics, and traces into Parseable. The [CLI](/pb-cli) and [MCP server](/mcp) are other ways to work with a deployment.
 
-## Ingestion
+The Prism node handles APIs for users, roles, and datasets. In OSS, the query node also serves as the leader node. See the [edition comparison](/editions/compare) for feature availability.
 
-Parseable ingestion nodes follow a shared-nothing architecture, meaning each node independently handles the entire ingestion pipeline. In production, you typically place a load balancer in front of two or more ingestion nodes, allowing ingestion requests to be distributed across nodes seamlessly.
+## Parseable data lake engine
 
-When a node receives an ingestion request (via HTTP or Kafka), it first validates the request, then converts the payload into an Apache Arrow-based file format. During this process, it also performs auto schema detection, enabling Parseable to intelligently classify logs and generate structured schemas on the fly. This makes it easy for users to filter, search, and analyze across diverse log types with minimal upfront configuration.
+Ingestors stage incoming telemetry and write data and metadata to object storage. Query nodes use metadata to find the relevant files, then read from local cache or object storage.
 
-The Arrow files are temporarily staged in a dedicated local disk area. Once the disk write completes, the ingestion node acknowledges the request with a success response.
+### Ingestion
 
-To ensure data durability during staging, we recommend attaching a small, reliable disk (such as NFS, Azure Files, or EFS) to each ingestion node.
+Each ingestor handles the ingestion pipeline independently. In production, a load balancer typically distributes requests across two or more ingestors.
 
-A background job then reads the staged Arrow files, converts them into highly compressed Parquet files, and uploads them to S3 or any configured object store. During this transformation, the ingestion node also generates query metadata, which significantly enhances performance during log searches and queries.
+1. The ingestor validates requests from HTTP or Kafka, detects the log schema, and converts the payload to Apache Arrow.
+2. It stages the Arrow files on local disk and acknowledges the request once that write completes. Use reliable staging storage such as NFS, Azure Files, or EFS to protect staged data if the node fails.
+3. A background job reads the staged files, writes them in the configured [file format](#open-data-formats), generates query metadata, and uploads the files to object storage.
 
-![Parseable Ingestion Architecture](./static/ingest-arch.webp)
+<figure className="architecture-diagram">
 
-## Query
+![Ingestion workflow with Arrow staging, Parquet conversion, and upload to S3](./static/ingest-arch.webp)
+
+<figcaption>Ingestion workflow for Parquet on Amazon S3.</figcaption>
+</figure>
+
+### Query
 
 <Callout type="info">
-  Distributed Query nodes are Enterprise only features available in cloud and enterprise versions and cannot be deployed with OSS versions.
+  Distributed query nodes are available in Parseable Cloud and Enterprise.
 </Callout>
 
-Query node is primarily responsible responding to query API. The query workflow starts when someone calls the query API with (a PostgreSQL compatible) SQL query, and a start and end timestamp. The query node looks up the metadata locally first, falling back to object store only if not found. 
+The [Query API](/api/v1/queryLogStream) accepts PostgreSQL-compatible SQL and start and end timestamps. The query node looks up metadata locally first and falls back to object storage. It uses the time range and filters to find the files the query needs.
 
-Based on metadata, the node identifies the relevant parquet files and uses the object store API to get these files. Here again, this only happens if the files are not already present locally. If the files are to be downloaded from object storage - this adds to latency and hence the occasional cold queries. 
+With [Smart Cache](/user-guide/smart-cache) enabled, the query node can read cached files locally. It fetches missing data from object storage. For Parquet, the query node uses manifests and file footers to reduce object store API calls.
 
-Another node called Prism node responds to all the role, user management, dataset management API. In Parseable OSS, a query node also serves as the leader node. 
+<figure className="architecture-diagram">
 
-![Parseable Query Architecture](./static/query-arch.webp)
+![Query workflow for Parquet with metadata lookup, an SSD cache, and object storage](./static/query-arch.webp)
+
+<figcaption>Query workflow for Parquet with an SSD cache and Amazon S3.</figcaption>
+</figure>
+
+## Open data formats
+
+The diagram distinguishes data files from table formats. Parquet and Vortex are file formats. Parseable Table Format and Apache Iceberg appear at the table layer.
+
+Parquet is the default file format. [Parseable Enterprise can use Vortex](/enterprise/vortex) for user datasets by setting `P_DATA_FORMAT` when creating a deployment. All nodes use the same setting, and the format cannot be changed in place. Internal datasets stay in Parquet.
+
+## Object storage
+
+In distributed deployments, the object store persists data and metadata shared by ingestors and query nodes. Parseable supports [Amazon S3](/storage/awss3), Azure Blob Storage, Google Cloud Storage, and S3-compatible services such as MinIO. See [Storage](/key-concepts/storage) for supported providers.
 
 ## Design choices
 
 ### Low latency writes
-Ingested data is staged on local disk upon successful return by Parseable API. Data is then asynchronously committed to object store like S3. This ensures low latency, high throughput ingestion. To ensure data durability, we recommend using a small, reliable storage (EFS, Azure Files, NFS or equivalent) attached to the ingesting nodes. This ensures that data is not lost in case of a node failure.
+The ingestion API returns after the local write. Uploading asynchronously keeps object store writes off the request path and supports high-throughput ingestion.
 
 ### Atomic ingestion
-Each ingestion batch received via API is concurrently appended to the same file within a one-minute window. When converted from Arrow to Parquet, entries are reordered to ensure the latest data appears first.
+Ingestion batches append concurrently to the same staging file within a one-minute window. When converting Arrow to Parquet, Parseable puts the newest entries first.
 
 ### Efficient storage
-Parseable stores heavily compressed Parquet format to one of the most cost efficient storage, i.e. object storage. This leads to significant cost savings, especially for large datasets. 
+Compressed, columnar Parquet reduces storage costs and lets queries read only the columns they need.
 
-### Smart caching 
-Frequently accessed logs are cached in memory and NVMe SSDs on query nodes for faster access. The system prioritizes recent data, manages cache eviction automatically, and minimizes object store API calls using Parseable manifest files and Parquet footers.
+### Smart caching
+Cloud and Enterprise can keep frequently accessed logs in memory and on local NVMe SSDs. The cache prioritizes recent data and evicts files automatically as space fills.
 
 ### Index on demand
-By default data is stored in columnar Parquet files, allowing fast aggregations, filtering numerical columns and SQL queries. Parseable allows indexing specific chunks of data, on demand - to allow text search on log data as and when needed.
+Parquet supports fast aggregations and numeric filters. Parseable can index selected chunks of Parquet data on demand for text search.
 
 ### Stateless high availability
-High availability (HA) is ensured through a distributed mode in which multiple ingestion and query servers operate independently. 
+In [distributed mode](/key-concepts/high-availability), ingestion and query servers can operate and scale independently.
 
 ### Object storage first
-There is no separate consensus layer, eliminating complex coordination and reducing operational overhead. Object storage manages all concurrency control. See [AWS S3 configuration](/storage/awss3) for detailed setup instructions.
+The object store handles concurrency control without a separate consensus layer.
 
-### SQL for querying 
-We chose SQL as the query language for Parseable because it is widely used and understood, making it easier for users to interact with the system. SQL allows users to filter, aggregate, and join data from multiple sources. SQL is also very well supported by modern LLMs to generate queries from plain text.
+### SQL for querying
+SQL lets users filter, aggregate, and join data across sources. Its widespread use also makes it a fit for [generating queries from plain text](/user-guide/ai-native/text-to-sql).
 
 ## Trade-offs
 
 ### Staged writes
-Staging data locally on the ingestor node for at least a minute, leads to a minor lag in querying the data. We trades immediate persistence for low latency ingestion.
+Staging data for at least a minute before uploading it to object storage can delay when it appears in queries.
 
 ### Occasional Cold Queries
-The query layer fetches indexes from object storage (e.g., S3) and uses intelligent caching to accelerate future access. During the initial cache warm-up, some queries may access data directly from cold storage, resulting in higher latencies.
+During cache warm-up, query nodes may need to fetch indexes and data directly from object storage. Those queries can take longer.
 
 ### Timed queries
-A query call requires start and end timestamp. This ensures data is queried across a fixed, definite set of files. Parseable ensures query response includes the staging and committed data on object storage as required.
+The required time range bounds the files a query needs. Results can include both staged data and data already committed to object storage.
+
+See [Design Choices](/design-choices) for more on these trade-offs.

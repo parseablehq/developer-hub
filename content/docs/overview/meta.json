@@ -2,7 +2,6 @@
   "title": "Architecture",
   "pages": [
     "design-choices",
-    "architecture",
-    "key-concepts"
+    "architecture"
   ]
 }
