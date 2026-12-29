@@ -4,7 +4,9 @@ import { dirname } from "node:path";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-const withMDX = createMDX();
+const withMDX = createMDX({
+  macro: {},
+});
 
 /** @type {import('next').NextConfig} */
 const config = {

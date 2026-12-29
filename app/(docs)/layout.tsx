@@ -9,10 +9,10 @@ export default function Layout({ children }: { children: ReactNode }) {
     <DocsLayout
       tree={source.getPageTree()}
       {...baseOptions}
-      searchToggle={{
-        components: {
-          sm: <SearchButton />,
-          lg: <SearchButton />,
+      slots={{
+        searchTrigger: {
+          sm: SearchButton,
+          full: SearchButton,
         },
       }}
     >
