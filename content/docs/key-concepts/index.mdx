@@ -4,33 +4,30 @@ redirect_from:
   - /key-concepts
   - /key-concepts/index
 ---
-import { IconChartCohort,IconDirections,IconCloudDataConnection,IconBrandInertia,IconFileTypeSql,IconServerBolt
- } from '@tabler/icons-react';
+import { IconChartCohort, IconDirections, IconCloudDataConnection, IconFileTypeSql, IconServerBolt } from '@tabler/icons-react';
 
+Learn how Parseable models, stores, and queries telemetry, and how distributed deployments stay available.
 
-Dive deeper into the key concepts of Parseable to understand how to best leverage Parseable for your specific observability needs. Whether you're new to Parseable or looking to deepen your understanding, these concepts will provide a solid foundation for using Parseable effectively.
+<Cards className="feature-cards feature-choices">
 
-<Cards>
-
-<Card href="/key-concepts/data-model" icon={<IconChartCohort className="text-purple-600" />} title='Data modeling'>
+<Card href="/key-concepts/data-model" icon={<IconChartCohort aria-hidden="true" />} title="Data modeling">
 Learn when to create datasets, how to aggregate observability data, use schemas, and manage your data effectively.
 </Card>
 
-<Card href="/key-concepts/partitioning" icon={<IconDirections className="text-purple-600" />} title='Partitioning'>
+<Card href="/key-concepts/partitioning" icon={<IconDirections aria-hidden="true" />} title="Partitioning">
 Optimize query performance by partitioning datasets based on frequently filtered columns.
 </Card>
 
-<Card href="/key-concepts/query" icon={<IconFileTypeSql className="text-purple-600" />} title='Query'>
+<Card href="/key-concepts/query" icon={<IconFileTypeSql aria-hidden="true" />} title="Query">
 Use PostgreSQL-compatible SQL to query your telemetry data with powerful filtering and aggregation.
 </Card>
 
-<Card href="/key-concepts/storage" icon={<IconCloudDataConnection className="text-purple-600" />} title='Storage'>
-Achieve storage efficiency and cost with object stores like S3, GCS, Azure Blob as the primary storage layer.
+<Card href="/key-concepts/storage" icon={<IconCloudDataConnection aria-hidden="true" />} title="Storage">
+Store telemetry efficiently in object stores such as Amazon S3, Google Cloud Storage, or Azure Blob Storage.
 </Card>
 
-<Card href="/key-concepts/high-availability" icon={<IconServerBolt className="text-purple-600" />} title='High availability' className="col-span-2">
-Ensure your Parseable deployment is resilient and always available with built-in high availability features.
-Deploy across public or private clouds, containers, VMs, or bare metal environments with complete data security and privacy.
+<Card href="/key-concepts/high-availability" icon={<IconServerBolt aria-hidden="true" />} title="High availability" className="col-span-2">
+Keep telemetry on infrastructure you control. Run a resilient deployment in public or private clouds, containers, virtual machines, or on bare metal.
 </Card>
 
 </Cards>

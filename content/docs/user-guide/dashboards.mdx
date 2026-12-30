@@ -5,26 +5,26 @@ redirect_from:
   - /server/features/dashboards
 ---
 
-Parseable Dashboards are customizable and support querying multiple data streams for comprehensive insights. You can also leverage text to SQL conversion for quick query creation.
+Parseable dashboards combine charts from multiple datasets. Use [Text to SQL](/user-guide/ai-native/text-to-sql) to generate queries from plain language.
 
 ![Dashboards workspace in Parseable](../static/dashboards.png)
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/mXO2WtV0vBU?si=t1aW3PQUdN0oc9VC" title="YouTube video player" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
+<iframe width="560" height="315" src="https://www.youtube.com/embed/mXO2WtV0vBU?si=t1aW3PQUdN0oc9VC" title="Parseable dashboards walkthrough" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
 
-## Creating a Dashboard
+## Creating a dashboard
 
-1. **Start from the Side Nav:** Head over to Dashboards in the sidebar and hit Create New
-2. **Name & Tag:** Give your dashboard a name and a tag (for easy organizing), then click Create Dashboard
-3. **Build Your Canvas:** Select your new dashboard to land on the dashboard canvas. Click Add Tiles to start building charts
-4. **Save and Favorite:** Add as many tiles as you need, then save your dashboard. You can also mark dashboards as favorites for quick access later
+1. Open **Dashboards** in the sidebar and select **Create New**.
+2. Enter a name and a tag, then select **Create Dashboard**.
+3. Open the dashboard and select **Add Tiles** to build charts.
+4. Save the dashboard. Mark it as a favorite for quick access.
 
-## Adding Charts to Dashboards
+## Adding charts to dashboards
 
-Charts can be added to dashboards from multiple sources:
+Use any of these tools to add charts to a dashboard:
 
-- **SQL Editor**: Run queries in the SQL editor, visualize results, and add charts directly to dashboards
-- **Keystone**: AI-generated insights can be added as dashboard tiles
-- **Chart Builder**: Build visualizations using the built-in chart builder
+- **SQL Editor**: Run a query, visualize the results, and add the chart to a dashboard.
+- **Keystone**: Add AI-generated insights as dashboard tiles.
+- **Chart Builder**: Create a visualization from the dashboard.
 
 ### Create an alert from a dashboard chart
 
@@ -68,13 +68,13 @@ After running a query, you can use the chart view customization options and add 
 
 ![Updated chart builder interface](../release-notes/static/chart-builder-new.png)
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/VjwFONGGqaE?si=hMkSWfwGWmfb4HfY" title="YouTube video player" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
+<iframe width="560" height="315" src="https://www.youtube.com/embed/VjwFONGGqaE?si=hMkSWfwGWmfb4HfY" title="Parseable SQL Editor walkthrough" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
 
 ### Visual Chart Builder
 
 ![Visual chart builder in Parseable](../static/chart-builder.png)
 
-The chart builder follows a 3-step process to create powerful visualizations:
+The chart builder splits setup into three steps:
 
 ### Step 1: Initialize
 
@@ -93,7 +93,7 @@ The chart builder follows a 3-step process to create powerful visualizations:
 - **Heatmap**: For displaying values across time and categories with a color scale
 
 **Dataset Selection:**
-Choose your data source from the dropdown menu (e.g., vLLMmetrics or your custom log streams).
+Choose a dataset from the dropdown menu, such as `vLLMmetrics` or one of your log datasets.
 
 ### Step 2: Plot Configuration
 
@@ -166,13 +166,13 @@ Heatmaps display a color scale. They do not use the standard chart legend or cro
   - Use visual indicators for performance levels
 
 **Quick Table View:**
-Want to see raw data? Click the **Table** button in the top right corner to skip chart setup and view your query results in a tabular format.
+To see the underlying data, select **Table** in the upper-right corner. This opens the query results without chart setup.
 
 ## How it works
 
-A Parseable dashboard contains tiles that visualize query results. You can create multiple tiles on a dashboard, each with its own query and chart type. Further, a tile's chart can be configured for different colors, units and formatting. Each tile can be based on a query targeting different dataset. The tiles can be resized, repositioned, and exported in various formats for easy sharing and collaboration.
+A dashboard contains tiles that visualize query results. Each tile can query a different dataset and use its own chart type, colors, units, and formatting. You can resize, move, and export tiles.
 
-Dashboard tiles can be dragged and repositioned anywhere on the dashboard. You can also adjust the tile size to fit your layout preferences, selecting from small, medium, large, or full screen widths (1/4, 2/4, 3/4, and full screen).
+Drag a tile to reposition it. The available widths are one-quarter, one-half, three-quarters, and full width.
 
 ## Dashboard Variables
 
@@ -188,7 +188,7 @@ See [Reports](/docs/enterprise/reports) for report creation, scheduling, deliver
 
 ## Visualization Types
 
-Parseable offers nine distinct visualization types, each optimized for different data patterns:
+Choose a visualization based on the data you want to show:
 
 ### Time-Series Charts
 - **Timeseries**: Specialized for temporal data with automatic time formatting

@@ -144,29 +144,14 @@ a:has([data-quickstart-sidebar]) > [data-icon] {
   line-height: 1.5;
 }
 
-/* Keep Architecture diagrams in equal-sized frames without cropping. */
-.architecture-diagram img {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin-block: 0;
-  aspect-ratio: 2 / 1;
-  object-fit: contain;
-  background-color: #f2f2f2;
-}
-
-.architecture-diagram > p {
-  margin: 0;
+.architecture-diagram {
+  container-type: inline-size;
 }
 
 .architecture-diagram > figcaption {
   max-width: 64ch;
   margin: 0.75rem auto 0;
   text-align: center;
-}
-
-.architecture-data-lake {
-  container-type: inline-size;
 }
 
 .architecture-layers {
@@ -233,6 +218,7 @@ a:has([data-quickstart-sidebar]) > [data-icon] {
   color: #9098a7;
 }
 
+.architecture-layer-connectors[data-active="true"],
 .architecture-layer-connectors [data-active="true"] {
   color: var(--architecture-platform-outline);
 }

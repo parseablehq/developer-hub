@@ -5,6 +5,7 @@ redirect_from:
 ---
 
 import { ArchitectureLayers } from "@/components/ArchitectureLayers";
+import { ArchitectureWorkflow } from "@/components/ArchitectureWorkflow";
 import { Archive, Clock, Database, FileSearch, Layers3, ListFilter, Network, Route, Snowflake, Timer, Zap } from "lucide-react";
 
 Parseable ships as a single binary or container image with Prism and Parseable DB. The diagram shows how observability tools and open interfaces connect to the data lake engine, which reads and writes telemetry backed by object storage.
@@ -35,12 +36,7 @@ Each ingestor handles the ingestion pipeline independently. In production, a loa
 2. It stages the Arrow files on local disk and acknowledges the request once that write completes. Use reliable staging storage such as NFS, Azure Files, or EFS to protect staged data if the node fails.
 3. A background job reads the staged files, writes them in the configured [file format](#open-data-formats), generates query metadata, and uploads the files to object storage.
 
-<figure className="architecture-diagram">
-
-![Ingestion workflow with Arrow staging, Parquet conversion, and upload to S3](./static/ingest-arch.webp)
-
-<figcaption>Ingestion workflow for Parquet on Amazon S3.</figcaption>
-</figure>
+<ArchitectureWorkflow kind="ingestion" />
 
 ### Query
 
@@ -52,12 +48,7 @@ The [Query API](/api/v1/queryLogStream) accepts PostgreSQL-compatible SQL and st
 
 With [Smart Cache](/user-guide/smart-cache) enabled, the query node can read cached files locally. It fetches missing data from object storage. For Parquet, the query node uses manifests and file footers to reduce object store API calls.
 
-<figure className="architecture-diagram">
-
-![Query workflow for Parquet with metadata lookup, an SSD cache, and object storage](./static/query-arch.webp)
-
-<figcaption>Query workflow for Parquet with an SSD cache and Amazon S3.</figcaption>
-</figure>
+<ArchitectureWorkflow kind="query" />
 
 ## Open data formats
 

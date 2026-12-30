@@ -120,32 +120,26 @@ The line printed inside the sandbox is not exported as a log by SDK tracing. SDK
 
 ## Send sandbox telemetry to Parseable
 
-<div className="not-prose my-6 rounded-lg border bg-muted/30 p-4">
-  <div className="text-sm font-medium text-muted-foreground">Sandbox telemetry flow</div>
-  <div className="mt-4 grid gap-3 md:grid-cols-[1fr_auto_1fr_auto_1.4fr] md:items-center">
-    <div className="rounded-md border bg-background p-4">
+<figure className="not-prose mx-auto my-6 w-full max-w-3xl rounded-xl border border-fd-border bg-fd-card p-4 @container">
+  <figcaption className="text-sm font-semibold text-fd-foreground">Sandbox telemetry flow</figcaption>
+  <div className="mt-3 grid items-center gap-2 @min-[36rem]:grid-cols-[1fr_auto_1fr_auto_1.4fr]">
+    <div className="min-w-0 rounded-lg border border-fd-border bg-fd-background p-3">
       <div className="text-sm font-semibold">Daytona sandboxes</div>
-      <div className="mt-1 text-xs text-muted-foreground">Runtime logs, traces, and resource metrics</div>
+      <p className="mt-1 text-sm text-fd-muted-foreground">Runtime logs, traces, and resource metrics</p>
     </div>
-    <div className="hidden text-muted-foreground md:block">-&gt;</div>
-    <div className="rounded-md border bg-background p-4">
+    <span aria-hidden="true" className="mx-auto rotate-90 text-fd-primary @min-[36rem]:rotate-0">→</span>
+    <div className="min-w-0 rounded-lg border border-fd-border bg-fd-background p-3">
       <div className="text-sm font-semibold">OpenTelemetry Collector</div>
-      <div className="mt-1 text-xs text-muted-foreground">Receives OTLP and routes each signal</div>
+      <p className="mt-1 text-sm text-fd-muted-foreground">Receives OTLP and routes each signal</p>
     </div>
-    <div className="hidden text-muted-foreground md:block">-&gt;</div>
-    <div className="space-y-2">
-      <div className="rounded-md border bg-background px-3 py-2 text-sm">
-        logs <span className="text-muted-foreground">to</span> <code>daytona-logs</code>
-      </div>
-      <div className="rounded-md border bg-background px-3 py-2 text-sm">
-        traces <span className="text-muted-foreground">to</span> <code>daytona-traces</code>
-      </div>
-      <div className="rounded-md border bg-background px-3 py-2 text-sm">
-        metrics <span className="text-muted-foreground">to</span> <code>daytona-metrics</code>
-      </div>
-    </div>
+    <span aria-hidden="true" className="mx-auto rotate-90 text-fd-primary @min-[36rem]:rotate-0">→</span>
+    <ul className="min-w-0 space-y-2 text-sm">
+      <li className="wrap-break-word rounded-lg border border-fd-border bg-fd-background px-3 py-2">Logs to <code>daytona-logs</code></li>
+      <li className="wrap-break-word rounded-lg border border-fd-border bg-fd-background px-3 py-2">Traces to <code>daytona-traces</code></li>
+      <li className="wrap-break-word rounded-lg border border-fd-border bg-fd-background px-3 py-2">Metrics to <code>daytona-metrics</code></li>
+    </ul>
   </div>
-</div>
+</figure>
 
 Sandbox telemetry comes from Daytona's organization-level OpenTelemetry configuration. Daytona can collect:
 

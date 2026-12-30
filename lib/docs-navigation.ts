@@ -52,6 +52,6 @@ export function organizeDocs(nodes: Node[]): Node[] {
   const reference = remaining(nodes);
   if (configuration) reference.unshift(configuration);
   return reference.length
-    ? [...sections, { $id: 'docs-navigation/reference', type: 'folder', name: 'Reference', children: reference }]
+    ? [...sections, { $id: 'docs-navigation/reference', type: 'folder', name: 'References', children: reference }]
     : sections;
 }

@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { ArchitectureDiagram } from "./ArchitectureDiagram";
+import {
+  ArchitectureCanvas,
+  ArchitectureConnectors,
+  ArchitectureInterfaceShape,
+  ArchitectureNodeShape,
+  ArchitecturePlatform,
+  ArchitectureStorageGrid,
+} from "./ArchitectureArtwork";
 
 const layers = {
   observability: {
@@ -30,65 +38,26 @@ const layers = {
   },
 };
 
-function layerFromTarget(target: EventTarget | null) {
-  return target instanceof Element
-    ? target.closest("[data-layer]")?.getAttribute("data-layer") ?? null
-    : null;
-}
+const connectorPositions = Object.fromEntries(Object.entries(layers).map(([id, layer]) => [id, layer.connectorY]));
 
 export function ArchitectureLayers() {
-  const [hoveredLayer, setHoveredLayer] = useState<string | null>(null);
-  const [focusedLayer, setFocusedLayer] = useState<string | null>(null);
-  const activeLayer = hoveredLayer ?? focusedLayer;
-
   return (
-    <figure className="architecture-diagram architecture-data-lake">
-      <div
-        className="architecture-layers"
-        onPointerOver={(event) => {
-          if (event.pointerType !== "touch") setHoveredLayer(layerFromTarget(event.target));
-        }}
-        onPointerLeave={() => setHoveredLayer(null)}
-        onFocus={(event) => setFocusedLayer(layerFromTarget(event.target))}
-        onBlur={(event) => setFocusedLayer(layerFromTarget(event.relatedTarget))}
-      >
-        <div className="architecture-layer-art">
-          <ArchitectureArtwork activeLayer={activeLayer} />
-        </div>
-        <ol className="architecture-layer-panel" aria-label="Architecture layers" role="list">
-          {Object.entries(layers).map(([id, { href, title, description }]) => (
-            <li key={id} data-layer={id} data-active={activeLayer === id}>
-              <a href={href} className="architecture-layer-control">
-                <strong>{title}</strong>
-                <span>{description}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <figcaption>Select a layer or labeled component for details.</figcaption>
-    </figure>
+    <ArchitectureDiagram
+      className="architecture-data-lake"
+      details={layers}
+      panelLabel="Architecture layers"
+      caption="Select a layer or labeled component for details."
+      artwork={(activeLayer) => <ArchitectureArtwork activeLayer={activeLayer} />}
+    />
   );
 }
 
 function ArchitectureArtwork({ activeLayer }: { activeLayer: string | null }) {
   return (
-    <svg
-      viewBox="0 -17 560 577"
-      width="560"
-      height="577"
-      fontSize="12"
-      fontWeight="500"
-      textAnchor="middle"
-      dominantBaseline="central"
-      role="group"
-      aria-label="Parseable data lake architecture showing observability tools, ingestion and query nodes, local cache, open file and table formats, and object storage."
-    >
+    <ArchitectureCanvas label="Parseable data lake architecture showing observability tools, ingestion and query nodes, local cache, open file and table formats, and object storage.">
       <defs>
-        <g id="architecture-node" stroke="#3d3d3d" strokeLinejoin="round">
-          <path d="M-7 -40 0 -38V0L-7 -2Z" fill="#e5e9f4" />
-          <path d="M-7 -40 52 -59 59 -57 0 -38Z" fill="#ffffff" />
-          <path d="M0 -38 59 -57V-19L0 0Z" fill="#ffffff" />
+        <g id="architecture-node">
+          <ArchitectureNodeShape />
         </g>
         <g id="architecture-ingestor-panel">
           <use href="#architecture-node" />
@@ -105,15 +74,11 @@ function ArchitectureArtwork({ activeLayer }: { activeLayer: string | null }) {
           <path d="M80 25.9 264 -33.7V-28.7L80 30.9Z" fill="var(--format-right)" />
           <path d="M0 0 184 -59.6 264 -33.7 80 25.9Z" fill="var(--format-top)" />
         </g>
-        <g id="architecture-blue-platform" stroke="var(--architecture-platform-outline, #6887be)" strokeLinejoin="round">
-          <polygon points="64,0 280,70 280,88 64,18" fill="var(--architecture-platform-left, #dce8fb)" />
-          <polygon points="496,0 280,70 280,88 496,18" fill="var(--architecture-platform-right, #e8f0fd)" />
-          <polygon points="64,0 280,-70 496,0 280,70" fill="var(--architecture-platform-top, #f3f7ff)" />
+        <g id="architecture-blue-platform">
+          <ArchitecturePlatform />
         </g>
-        <g id="architecture-interface-tile" stroke="#7e97c7" strokeLinejoin="round">
-          <polygon points="-55,-6.8 21,17.8 21,21.8 -55,-2.8" fill="#b9cbef" />
-          <polygon points="55,6.8 21,17.8 21,21.8 55,10.8" fill="#c9d9f7" />
-          <polygon points="-21,-17.8 55,6.8 21,17.8 -55,-6.8" fill="#dfeafd" />
+        <g id="architecture-interface-tile">
+          <ArchitectureInterfaceShape />
         </g>
       </defs>
       <g strokeLinejoin="round">
@@ -123,22 +88,8 @@ function ArchitectureArtwork({ activeLayer }: { activeLayer: string | null }) {
           data-layer="storage"
           data-active={activeLayer === "storage"}
         >
-          <g stroke="var(--architecture-platform-outline, #3d3d3d)">
-            <polygon points="64,452 280,522 280,540 64,470" fill="var(--architecture-platform-left, #fff)" />
-            <polygon points="496,452 280,522 280,540 496,470" fill="var(--architecture-platform-right, #fff)" />
-            <polygon points="64,452 280,382 496,452 280,522" fill="var(--architecture-platform-top, #fff)" />
-          </g>
-          <g transform="translate(0 12)" fill="none" stroke="#c9c9c9">
-            <polygon points="280,386.8 327.5,402.2 280,417.6 232.5,402.2" />
-            <polygon points="221.7,405.7 269.2,421.1 221.7,436.5 174.2,421.1" />
-            <polygon points="163.4,424.6 210.9,440 163.4,455.4 115.8,440" />
-            <polygon points="338.3,405.7 385.8,421.1 338.3,436.5 290.8,421.1" />
-            <polygon points="280,424.6 327.5,440 280,455.4 232.5,440" />
-            <polygon points="221.7,443.5 269.2,458.9 221.7,474.3 174.2,458.9" />
-            <polygon points="396.6,424.6 444.2,440 396.6,455.4 349.1,440" />
-            <polygon points="338.3,443.5 385.8,458.9 338.3,474.3 290.8,458.9" />
-            <polygon points="280,462.4 327.5,477.8 280,493.2 232.5,477.8" />
-          </g>
+          <ArchitecturePlatform y={452} tone="white" />
+          <ArchitectureStorageGrid />
         </a>
         <g data-layer="formats" data-active={activeLayer === "formats"} transform="translate(0 -14)">
           <a href={layers.formats.href} aria-label="Open data formats layer">
@@ -186,11 +137,7 @@ function ArchitectureArtwork({ activeLayer }: { activeLayer: string | null }) {
         </g>
         <g data-layer="observability" data-active={activeLayer === "observability"} dominantBaseline="alphabetic">
           <a href={layers.observability.href} aria-label="Full-stack observability layer">
-            <g stroke="var(--architecture-platform-outline, #6e86ba)">
-              <polygon points="64,92 280,162 280,180 64,110" fill="var(--architecture-platform-left, #dee8f9)" />
-              <polygon points="496,92 280,162 280,180 496,110" fill="var(--architecture-platform-right, #e9f0fc)" />
-              <polygon points="64,92 280,22 496,92 280,162" fill="var(--architecture-platform-top, #f4f7fe)" />
-            </g>
+            <ArchitecturePlatform y={92} tone="light" />
             <text transform="matrix(1 0.3241 0 1 172.0 140.0)" fontSize="12" fill="#314b7c">Native observability</text>
             <text transform="matrix(1 -0.3241 0 1 388.0 140.0)" fontSize="12" fill="#314b7c">Open interfaces</text>
           </a>
@@ -258,21 +205,7 @@ function ArchitectureArtwork({ activeLayer }: { activeLayer: string | null }) {
           </g>
         </g>
       </g>
-      <g className="architecture-layer-connectors" pointerEvents="none" aria-hidden="true">
-        {Object.entries(layers).map(([id, { connectorY }]) => (
-          <g key={id} data-active={activeLayer === id}>
-            <circle cx="501" cy={connectorY} r="2.5" fill="currentColor" />
-            <line
-              x1="506"
-              x2="560"
-              y1={connectorY}
-              y2={connectorY}
-              stroke="currentColor"
-              strokeDasharray="1.5 2.5"
-            />
-          </g>
-        ))}
-      </g>
-    </svg>
+      <ArchitectureConnectors points={connectorPositions} activeLayer={activeLayer} />
+    </ArchitectureCanvas>
   );
 }
