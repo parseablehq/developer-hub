@@ -252,10 +252,10 @@ parseable:
 | `title` | Yes | Unique target name shown in Parseable. Cannot be changed in place. |
 | `type` | Yes | `webhook`, `slack`, or `alertManager`. |
 | `endpointSecretRef.name` / `.key` | Yes | Secret and key containing the endpoint URL. |
-| `skipTlsCheck` | No | `true` or `false`; webhook and AlertManager only. |
+| `skipTlsCheck` | No | `true` or `false`; webhook and Alertmanager only. |
 | `customHeaders` | No | Header name/value pairs; webhook only. Do not put sensitive header values in Helm values. |
-| `usernameSecretRef.name` / `.key` | No | AlertManager username Secret; use together with `passwordSecretRef`. |
-| `passwordSecretRef.name` / `.key` | No | AlertManager password Secret; use together with `usernameSecretRef`. |
+| `usernameSecretRef.name` / `.key` | No | Alertmanager username Secret; use together with `passwordSecretRef`. |
+| `passwordSecretRef.name` / `.key` | No | Alertmanager password Secret; use together with `usernameSecretRef`. |
 
 Slack targets use only `id`, `title`, `type`, and `endpointSecretRef`.
 

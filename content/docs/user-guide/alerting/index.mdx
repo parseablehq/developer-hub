@@ -9,15 +9,16 @@ redirect_from:
 
 <OfferingPills cloud enterprise className="mb-4" />
 
-Parseable offers realtime alerting based on contents of incoming events. Each dataset can have several alerts and each alert is evaluated independently.
+Parseable evaluates alerts in real time based on incoming events. Each dataset can have multiple alerts, and Parseable evaluates them independently.
 
 ![Alert configuration in Parseable](../../static/alert-created.png)
 
-## How to set-up alerts
+## Set up alerts [#how-to-set-up-alerts]
 
-1. Navigate to the Alerts page from the side navigation menu
-2. Click on "Create Alert" to set up a new alert
-3. Set the "Preview", it could be either chart or table for 10m, 1h, 5h 1d or any custom timerange. 
+1. Open **Alerts** from the sidebar.
+2. Select **Create Alert**.
+3. In **Preview**, choose a chart or table and select a time range. Use 10 minutes, 1 hour, 5 hours, 1 day, or a custom range.
+
 ![Preview of an alert against recent data](../../static/preview.png)
 
 To import an alert, select **Import Alert** from the **Create Alert** menu. You can upload a `.json` file or paste alert JSON. The imported JSON must be an object. The `id`, `version`, and `created` fields are removed before the alert is created. 
@@ -26,10 +27,10 @@ To import an alert, select **Import Alert** from the **Create Alert** menu. You 
 
 Configure the alert rules for all alert types:
 
-- **Dataset**: Select the log dataset or dataset you want to monitor
-- **Monitor**: Choose the specific field to track (e.g., `response_time`, `error_count`, `status_code`)
-- **Filter** (Optional): Add conditions to narrow down the data (e.g., `status = 500`, `environment = production`)
-- **Group By** (Optional): Group results by specific fields for more granular alerting (e.g., group by `service_name` or `region`)
+- **Dataset**: Select the dataset you want to monitor.
+- **Monitor**: Choose a field to track, such as `response_time`, `error_count`, or `status_code`.
+- **Filter** (Optional): Add conditions to narrow the data, such as `status = 500` or `environment = production`.
+- **Group By** (Optional): Group results by a field such as `service_name` or `region`.
 
 Threshold settings remain separate from the generated alert query. Queries saved by the alert builder do not include the threshold configuration as a SQL `HAVING` clause. Alert query planning and execution reject logical plans that are not read-only.
 
@@ -41,7 +42,7 @@ Creating or modifying an alert requires Writer-or-higher access to every dataset
 
 Targets are the destinations where notifications are sent when an alert is triggered. Parseable supports Webhook, Slack, and Alertmanager targets. Follow the [Alertmanager integration guide](/alerting/alert-manager) for advanced grouping, routing, and notification management.
 
-The list of configured targets can be seen under Settings > Alert Targets.
+View configured targets under **Settings** → **Alert Targets**.
 
 <LocalVideo src="/docs-videos/target.mp4" title="Configure an alert notification target" />
 

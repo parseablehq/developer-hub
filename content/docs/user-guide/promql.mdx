@@ -55,12 +55,12 @@ Evaluate a PromQL expression at a single point in time.
 |--------------------|----------|--------|-----------------------------------------------------------------------------------------------|
 | `query`            | Yes      | string | PromQL expression to evaluate                                                                 |
 | `stream`           | Yes      | string | Name of the metrics stream to query (e.g. `otel_metrics`)                                     |
-| `time`             | No       | string | Evaluation timestamp. RFC3339 (`2024-01-15T10:30:00Z`) or unix seconds. Defaults to current time |
+| `time`             | No       | string | Evaluation timestamp. RFC3339 (`2024-01-15T10:30:00Z`) or Unix seconds. Defaults to current time |
 | `timeout`          | No       | float  | Query timeout in seconds. Default: `120`                                                      |
 | `limit`            | No       | int    | Maximum number of data points to return                                                       |
 | `offset`           | No       | int    | Number of data points to skip                                                                 |
 | `trace`            | No       | string | Set to `1` or `true` to include execution trace in response                                   |
-| `timestamp_format` | No       | string | `rfc3339` for ISO 8601 timestamps in results, otherwise unix epoch seconds                    |
+| `timestamp_format` | No       | string | `rfc3339` for ISO 8601 timestamps in results, otherwise Unix epoch seconds                    |
 
 ```bash
 # Simple metric lookup
@@ -105,8 +105,8 @@ Evaluate a PromQL expression over a time range, returning a time series matrix.
 | Parameter          | Required | Type   | Description                                                                                              |
 |--------------------|----------|--------|----------------------------------------------------------------------------------------------------------|
 | `query`            | Yes      | string | PromQL expression to evaluate                                                                            |
-| `start`            | Yes      | string | Start timestamp. RFC3339 or unix seconds                                                                 |
-| `end`              | Yes      | string | End timestamp. RFC3339 or unix seconds                                                                   |
+| `start`            | Yes      | string | Start timestamp. RFC3339 or Unix seconds                                                                 |
+| `end`              | Yes      | string | End timestamp. RFC3339 or Unix seconds                                                                   |
 | `stream`           | Yes      | string | Name of the metrics stream to query                                                                      |
 | `step`             | No       | string | Query resolution step. Duration string (`15s`, `1m`, `5m`, `1h`) or float seconds. Auto-calculated if omitted |
 | `timeout`          | No       | float  | Query timeout in seconds. Default: `120`                                                                 |
@@ -164,8 +164,8 @@ Find time series that match certain label matchers.
 |-----------|----------|----------|-------------------------------------------------------------------------------|
 | `match[]` | Yes      | string[] | Repeated parameter. Series selector (e.g. `{job="api"}`, `http_requests_total`) |
 | `stream`  | No       | string   | Metrics stream. Defaults to `otel_metrics`                                    |
-| `start`   | No       | string   | Start timestamp (RFC3339 or unix seconds)                                     |
-| `end`     | No       | string   | End timestamp (RFC3339 or unix seconds)                                       |
+| `start`   | No       | string   | Start timestamp (RFC3339 or Unix seconds)                                     |
+| `end`     | No       | string   | End timestamp (RFC3339 or Unix seconds)                                       |
 
 ### Labels
 

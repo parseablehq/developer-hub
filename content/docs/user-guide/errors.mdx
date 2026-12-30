@@ -10,7 +10,7 @@ The error page collapses thousands of exception spans into a short list of disti
 
 ![Errors page overview with grouped errors and faceted filters](../static/errors-list.png)
 
-## Data pre-requisites
+## Data prerequisites [#data-pre-requisites]
 
 - Error view works with **OTel Trace** datasets only. Error groups are built from the `event_exception.type`, `event_exception.message`, and `event_exception.stacktrace` fields that OpenTelemetry records on span events. 
 

@@ -4,66 +4,46 @@ redirect_from:
   - /key-concepts/storage
 ---
 
-Parseable is a purpose built telemetry datalake. This means telemetry data is persisted in inexpensive, infinitely scalable commodity storage such as Amazon S3, Google Cloud Storage, Azure Blob, or other S3‑compatible service (Tigris, MinIO, Wasabi, DigitalOcean Spaces, etc.).
+Parseable uses low-cost, scalable object storage for telemetry.
 
 ## Architecture
 
-Parseable uses Apache Arrow and Parquet as its underlying data structures, optimized for analytical workloads. This columnar format provides:
-
-- **Compression efficiency**: Significantly reduced storage costs
-- **Query performance**: Fast analytical queries over compressed data
-- **Schema evolution**: Flexible data structure changes over time
-- **Cross-platform compatibility**: Standard format readable by many tools
+Apache Arrow and Parquet use a columnar layout for compression and fast analytical queries. They accommodate schema changes and can be read by compatible tools.
 
 ## Supported providers
 
-Parseable supports multiple cloud storage providers and S3-compatible services:
+### Cloud providers
 
-### Cloud Providers
-- **AWS S3**: Native integration with all AWS regions
-- **Azure Blob Storage**: Full support for Azure storage accounts
-- **Google Cloud Storage**: Compatible through S3 API
+- **Amazon S3** supports all AWS regions.
+- **Azure Blob Storage** supports Azure storage accounts.
+- **Google Cloud Storage** is compatible through its S3 API and has a [dedicated storage setup](/self-hosted/installation/container-storage#google-cloud-storage).
 
-### S3-Compatible Services
-- **MinIO**: Self-hosted object storage
-- **Wasabi**: Cost-optimized cloud storage
-- **DigitalOcean Spaces**: Developer-friendly object storage
-- **Backblaze B2**: Affordable cloud storage
+### S3-compatible services
 
-## Authentication Models
+Options include self-hosted MinIO and hosted services such as Tigris, Wasabi, DigitalOcean Spaces, and Backblaze B2.
 
-Parseable supports multiple authentication mechanisms to fit different deployment scenarios:
+## Authentication models
 
-### Static Credentials
-- Access keys and secret keys for direct authentication
-- Suitable for development and simple deployments
-- Requires careful credential management
+### Static credentials
 
-### Dynamic Credentials
-- **IAM Roles**: For AWS EC2/ECS deployments
-- **Instance Metadata Service (IMDS)**: Automatic credential rotation
-- **Container Credentials**: For containerized environments
-- **Azure AD Integration**: Service principal authentication
+Use an access key and secret for development or simple deployments. Manage both credentials securely.
 
-### Security Features
-- **Encryption at Rest**: Support for server-side encryption (SSE)
-- **Customer-Managed Keys**: SSE-C for custom encryption keys
-- **TLS in Transit**: Secure data transmission
-- **Access Control**: Fine-grained permissions through cloud IAM
+### Dynamic credentials
 
-## Data Organization
+Use IAM roles for EC2 or ECS deployments, the Instance Metadata Service (IMDS) for automatic rotation, container credentials, or an Azure AD service principal.
 
-Parseable organizes data in object storage using a hierarchical structure:
+### Security features
+
+Use server-side encryption (SSE) at rest, SSE-C with customer-provided keys, TLS in transit, and cloud IAM for fine-grained access.
+
+## Data organization
+
+Object storage groups files by dataset and date. Schemas live under metadata.
 
 ```text
 bucket/
 ├── streams/
-│   ├── app-logs/
-│   │   ├── year=2024/
-│   │   │   ├── month=01/
-│   │   │   │   ├── day=15/
-│   │   │   │   │   └── data.parquet
+│   ├── app-logs/year=2024/month=01/day=15/data.parquet
 │   └── system-logs/
-└── metadata/
-    └── schemas/
+└── metadata/schemas/
 ```

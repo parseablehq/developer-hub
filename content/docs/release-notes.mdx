@@ -22,7 +22,7 @@ Parseable v3.2.10 adds Enterprise reporting and reusable row-level security, ric
 ### Improvements
 
 - **Configurable dataset formats:** Deployments can select a registered user-dataset storage format with `--data-format` or `P_DATA_FORMAT`, while OSS defaults to Parquet.
-- <EnterpriseBadge /> **Available LLM model filtering:** Enterprise model listings now include only models currently discovered from each configured provider and omit empty provider configurations.
+- <EnterpriseBadge /> **Available LLM filtering:** Enterprise model listings now include only models currently discovered from each configured provider and omit empty provider configurations.
 - <EnterpriseBadge /> **Faster distributed top-K queries:** Limited sorted Enterprise queries can apply top-K processing on remote query nodes before returning results.
 - **Richer distribution interactions:** Log, trace, and grouped distribution charts now provide detailed bucket tooltips and support applying time, category, status, or group filters from selected segments.
 - **Persistent dashboard variables:** Saving a dashboard now stores active variable selections as defaults, including string-array defaults for multi-value selections.
@@ -64,7 +64,7 @@ Parseable v3.2.9 adds stronger query resource controls, new authentication and a
 
 - **Memory-aware query admission:** Queries now use configurable concurrency and memory-aware admission controls, with cancellation on client disconnects and one exclusive retry for eligible non-streaming memory failures.
 - **Authoritative OIDC role synchronization:** Administrators can optionally make provider group roles authoritative at each OIDC login instead of retaining roles previously assigned in Parseable.
-- **Query cancellation controls:** Running SQL and PromQL queries can now be cancelled directly from their editors.
+- **Query cancellation controls:** Running SQL and PromQL queries can now be canceled directly from their editors.
 - **Latest-first limited queries:** Eligible bounded event queries with a limit and no explicit ordering now return the latest rows first by default.
 - **In-product release highlights:** A new What's new drawer presents release highlights, documentation links, and current-version status.
 - <EnterpriseBadge /> **Default license activation:** New Enterprise default licenses can require administrator activation with a valid business email before ingestion and queries are available.
@@ -438,7 +438,7 @@ The alerting engine has been optimized for performance and better context.
 
 September 22, 2025
 
-We're excited to announce Parseable v2.4.3. This release was focussed on improving the user experience of using SQL via our SQL editor. 
+We're excited to announce Parseable v2.4.3. This release improves the experience of writing SQL in the SQL Editor.
 
 ###  New SQL editor
 
@@ -782,10 +782,14 @@ You can now filter and group logs directly from the log explorer using a flexibl
 
 **How it works:**
 
-* **Build a filter:** Type in the filter panel just like a search box—e.g., `status=error AND region=us-west-2`.
-* **Add a group by:** Instantly group results by `error_code` or `user_id` to see which issues are most frequent or which users are affected.
+**Build a filter.** Enter a filter such as `status=error AND region=us-west-2`.
+
+**Group results.** Group by `error_code` or `user_id` to see the most frequent issues or affected users.
+
 ![Grouping logs by a field](./release-notes/static/group-by.png)
-* **Save filter views:** Liked what you built? Click “Save to Library” and name the view (e.g., `Payments Errors Last Week`). Next time, just apply it from the Library to debug similar issues—no more rebuilding filters from scratch.
+
+**Save a view.** Select **Save to Library** and name the view, for example, `Payments Errors Last Week`. Open it from the library to reuse those filters when debugging a similar issue.
+
 ![Saved log views in the library](./release-notes/static/library.png)
 
 **Example:**
@@ -964,7 +968,7 @@ Whether you're scaling infrastructure or just want to avoid surprises, forecasti
 
 ### Enhancements
 
-- SQL editor visualisation - SQL editor page allows slicing and dicing data exactly as you wish. We now added visualisation capabilities to the SQL editor. After running a query, you can either inspect the raw rows or quickly switch to a visual chart for better pattern recognition.
+- SQL Editor visualization: The SQL Editor can visualize query results. After running a query, you can either inspect the raw rows or quickly switch to a visual chart for better pattern recognition.
 
 - Home chart improvements - Landing page shows a high level overview of your Parseable instance. We have now enhanced the overview section with deeper insights into total ingestion, compression and storage details.
 
@@ -974,7 +978,7 @@ Whether you're scaling infrastructure or just want to avoid surprises, forecasti
 
 ### Enterprise updates
 
-- Schema detection improvements: Parseable Enterprise edition supports automatic schema detection. The server identifies formats sent by a client when a header is set. Server also validates if the format is actually the same as set by header. This allows a consistent experience on the server side - so users can reliably build dashboards, alerts and other visualisations without being concerned about an offending client.
+- Schema detection improvements: Parseable Enterprise edition supports automatic schema detection. The server identifies formats sent by a client when a header is set. The server also verifies that the data matches the format named in the header. This allows a consistent experience on the server side - so users can reliably build dashboards, alerts, and other visualizations without being concerned about an offending client.
 
 - In some cases where the format doesn’t match the header specified, we now added support for a column that marks this result. You can now decide to use the mismatched data or not based on the value of p_format_verified.
 

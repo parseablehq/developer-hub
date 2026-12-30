@@ -146,22 +146,18 @@ function StorageSelection({
       >
         <TabsList
           aria-label="Object storage"
-          className="grid h-auto w-full grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-1 overflow-visible rounded-xl border border-fd-border bg-fd-muted/60 p-1"
+          className="installation-tabs grid-cols-[repeat(auto-fit,minmax(7rem,1fr))]"
         >
           {options.map(({ backend }) => {
             const { label, logo } = storageLabels[backend];
             return (
-              <TabsTrigger
-                key={backend}
-                value={backend}
-                className="min-h-11 min-w-0 justify-center gap-2 rounded-lg border-0 px-2 py-2 text-center text-sm font-medium whitespace-normal transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary data-[state=active]:bg-fd-background data-[state=active]:text-fd-foreground data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-fd-border"
-              >
+              <TabsTrigger key={backend} value={backend}>
                 <img
                   src={"/docs/images/integrations/" + logo}
                   alt=""
                   width={16}
                   height={16}
-                  className={"size-4 shrink-0 object-contain" + (backend === "railway" ? " dark:invert" : backend === "aws" ? " dark:rounded-sm dark:bg-white dark:p-px" : "")}
+                  className={"object-contain" + (backend === "railway" ? " dark:invert" : backend === "aws" ? " dark:rounded-sm dark:bg-white dark:p-px" : "")}
                 />
                 {label}
               </TabsTrigger>

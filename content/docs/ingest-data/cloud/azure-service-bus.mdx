@@ -2,7 +2,7 @@
 title: "Azure Service Bus"
 ---
 
-### Service Bus Messages
+## Service Bus messages
 Azure Service Bus is a fully managed enterprise integration message broker. Service Bus is most commonly used to decouple applications and services from each other, and is a reliable and secure platform for asynchronous data and state transfer.    
 
 Service Bus is used to decouple applications and services from each other, providing the following benefits:
@@ -11,28 +11,28 @@ Service Bus is used to decouple applications and services from each other, provi
 
 - Safely routing and transferring data and control across service and application boundaries
 
-- Coordinating transactional work that requires a high-degree of reliability
+- Coordinating transactional work that requires a high degree of reliability
 
-### Overview
-You can send messages published to Azure Service Bus Queue to Parseable [Azure Logic Apps](https://docs.microsoft.com/en-us/azure/logic-apps/logic-apps-overview) service.
+## Overview
+Use [Azure Logic Apps](https://docs.microsoft.com/en-us/azure/logic-apps/logic-apps-overview) to send messages from an Azure Service Bus queue to Parseable.
 
-We'll use the Azure Logic Apps trigger "When a message is received in a queue" to send message to Parseable.
+This guide uses the **When a message is received in a queue** trigger.
 
-### Prerequisites
+## Prerequisites
 Before you begin, you will need the following:
 
-- Parseable deployed and running in your environment. Refer the [installation guide](/self-hosted/installation/) for more information.
+- A running Parseable deployment. See the [installation guide](/self-hosted/installation).
 
-- Active Azure subscription with Service Bus namespace and queue created. Refer the [Azure Service Bus documentation](https://docs.microsoft.com/en-us/azure/service-bus-messaging/service-bus-messaging-overview) for more information.
+- An active Azure subscription with a Service Bus namespace and queue. See the [Azure Service Bus documentation](https://docs.microsoft.com/en-us/azure/service-bus-messaging/service-bus-messaging-overview).
 
 
 
-### Use Azure Logic Apps to send Service Bus messages to Parseable
-- Navigate to the Azure Logic Apps in the Azure portal.
+## Use Azure Logic Apps to send Service Bus messages to Parseable
+- Open **Logic Apps** in the Azure portal.
 
-- Click on the `+ Add` button to create a new Logic App.
+- Select **+ Add** to create a logic app.
 
-- Configure the Logic App to trigger when an message is available in the Message queue. Refer the image below for more information. We have used the `When a message is received in a queue` trigger to start the Logic App.
+- Select **When a message is received in a queue** as the trigger.
 
 
 

@@ -5,6 +5,7 @@ redirect_from:
 ---
 
 import { ArchitectureLayers } from "@/components/ArchitectureLayers";
+import { Archive, Clock, Database, FileSearch, Layers3, ListFilter, Network, Route, Snowflake, Timer, Zap } from "lucide-react";
 
 Parseable ships as a single binary or container image with Prism and Parseable DB. The diagram shows how observability tools and open interfaces connect to the data lake engine, which reads and writes telemetry backed by object storage.
 
@@ -12,7 +13,9 @@ Parseable ships as a single binary or container image with Prism and Parseable D
 
 ## Overview
 
-Use [standalone mode](/self-hosted/installation#standalone) for local testing and smaller workloads. The bundled server can run on local disk. For production, [distributed mode](/self-hosted/installation#distributed) assigns ingestion, query, and search to separate nodes and uses a shared object store.
+Telemetry enters through open interfaces such as [OpenTelemetry](/ingest-data/otel). The data lake engine writes it in open formats and reads it back for queries. Prism uses those results to power dashboards, alerts, and other observability workflows.
+
+Deployment mode determines where that work runs. [Standalone mode](/get-started) runs on one server and can use local disk for testing or smaller workloads. In [distributed mode](/key-concepts/high-availability), separate ingestion and query nodes share an object store. An index node handles search when deployed.
 
 ## Full-stack observability
 
@@ -68,39 +71,113 @@ In distributed deployments, the object store persists data and metadata shared b
 
 ## Design choices
 
-### Low latency writes
+<Cards className="feature-cards architecture-cards">
+
+<section data-card className="rounded-xl border p-4">
+<div className="not-prose rounded-lg border"><Zap size={16} aria-hidden="true" /></div>
+
+### Low-latency writes
+
 The ingestion API returns after the local write. Uploading asynchronously keeps object store writes off the request path and supports high-throughput ingestion.
 
+</section>
+
+<section data-card className="rounded-xl border p-4">
+<div className="not-prose rounded-lg border"><Layers3 size={16} aria-hidden="true" /></div>
+
 ### Atomic ingestion
+
 Ingestion batches append concurrently to the same staging file within a one-minute window. When converting Arrow to Parquet, Parseable puts the newest entries first.
 
+</section>
+
+<section data-card className="rounded-xl border p-4">
+<div className="not-prose rounded-lg border"><Archive size={16} aria-hidden="true" /></div>
+
 ### Efficient storage
+
 Compressed, columnar Parquet reduces storage costs and lets queries read only the columns they need.
 
+</section>
+
+<section data-card className="rounded-xl border p-4">
+<div className="not-prose rounded-lg border"><Database size={16} aria-hidden="true" /></div>
+
 ### Smart caching
+
 Cloud and Enterprise can keep frequently accessed logs in memory and on local NVMe SSDs. The cache prioritizes recent data and evicts files automatically as space fills.
 
+</section>
+
+<section data-card className="rounded-xl border p-4">
+<div className="not-prose rounded-lg border"><FileSearch size={16} aria-hidden="true" /></div>
+
 ### Index on demand
+
 Parquet supports fast aggregations and numeric filters. Parseable can index selected chunks of Parquet data on demand for text search.
 
+</section>
+
+<section data-card className="rounded-xl border p-4">
+<div className="not-prose rounded-lg border"><Network size={16} aria-hidden="true" /></div>
+
 ### Stateless high availability
+
 In [distributed mode](/key-concepts/high-availability), ingestion and query servers can operate and scale independently.
 
+</section>
+
+<section data-card className="rounded-xl border p-4">
+<div className="not-prose rounded-lg border"><Route size={16} aria-hidden="true" /></div>
+
 ### Object storage first
+
 The object store handles concurrency control without a separate consensus layer.
 
+</section>
+
+<section data-card className="rounded-xl border p-4">
+<div className="not-prose rounded-lg border"><ListFilter size={16} aria-hidden="true" /></div>
+
 ### SQL for querying
+
 SQL lets users filter, aggregate, and join data across sources. Its widespread use also makes it a fit for [generating queries from plain text](/user-guide/ai-native/text-to-sql).
+
+</section>
+
+</Cards>
 
 ## Trade-offs
 
+<Cards className="feature-cards architecture-cards architecture-trade-offs">
+
+<section data-card className="rounded-xl border p-4">
+<div className="not-prose rounded-lg border"><Timer size={16} aria-hidden="true" /></div>
+
 ### Staged writes
+
 Staging data for at least a minute before uploading it to object storage can delay when it appears in queries.
 
-### Occasional Cold Queries
+</section>
+
+<section data-card className="rounded-xl border p-4">
+<div className="not-prose rounded-lg border"><Snowflake size={16} aria-hidden="true" /></div>
+
+### Occasional cold queries
+
 During cache warm-up, query nodes may need to fetch indexes and data directly from object storage. Those queries can take longer.
 
+</section>
+
+<section data-card className="rounded-xl border p-4">
+<div className="not-prose rounded-lg border"><Clock size={16} aria-hidden="true" /></div>
+
 ### Timed queries
+
 The required time range bounds the files a query needs. Results can include both staged data and data already committed to object storage.
+
+</section>
+
+</Cards>
 
 See [Design Choices](/design-choices) for more on these trade-offs.

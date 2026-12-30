@@ -4,17 +4,17 @@ redirect_from:
   - /telemetry
 ---
 
-### Overview
+## Overview
 Parseable collects anonymized usage statistics from users in order to improve the server. You can deactivate at any time by setting `P_SEND_ANONYMOUS_USAGE_DATA=false`.
 
 Any data that has already been collected can be deleted on request.
 
-### Why is data collected?
+## Why is data collected?
 Parseable is a young project and we want to make it fast, reliable and resource efficient. While we perform several benchmarks internally, it is impossible to capture all the scenarios, hardware and software combinations that Parseable is used in.
 
 In order to identify performance characteristics and improve Parseable, we need to collect information about how it is used.
 
-### What data is collected?
+## What data is collected?
 Broadly, there are two types of data collected:
 
 - System information - general information about the system, such as CPU, RAM, and disk type. As well as the configuration of the Parseable instance.
@@ -27,7 +27,7 @@ We do not collect any data that can be used to identify the user or the user’s
 - Any names of the dataset
 - Any URLs
 
-### Sample JSON data
+## Sample JSON data
 
 This is a sample data received by our servers, when a Parseable installation reports anonymous telemetry.
 
@@ -64,7 +64,7 @@ This is a sample data received by our servers, when a Parseable installation rep
 }
 ```
 
-### Request data deletion
+## Request data deletion
 To request data deletion, send an email to [hi@parseable.com](mailto:hi@parseable.com) containing the unique `Deployment UID` generated for your Parseable installation.
 
 You can find this identifier in the server startup banner under the field `Deployment UID`.

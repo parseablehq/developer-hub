@@ -23,9 +23,6 @@ export function QuickStartTabs({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const trigger =
-    'min-h-11 min-w-0 justify-center gap-2 rounded-lg border-0 px-2 py-2 text-center text-sm font-medium whitespace-normal transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary data-[state=active]:bg-fd-background data-[state=active]:text-fd-foreground data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-fd-border [&_svg]:size-4 [&_svg]:shrink-0 data-[state=active]:[&_svg]:text-fd-primary';
-
   return (
     <Tabs
       value={method}
@@ -39,13 +36,13 @@ export function QuickStartTabs({ children }: { children: ReactNode }) {
     >
       <TabsList
         aria-label="Installation method"
-        className="grid w-full max-w-lg grid-cols-2 gap-1 overflow-visible rounded-xl border border-fd-border bg-fd-muted/60 p-1"
+        className="installation-tabs max-w-lg grid-cols-2"
       >
-        <TabsTrigger value="binary" className={trigger}>
+        <TabsTrigger value="binary">
           <Terminal aria-hidden="true" />
           Executable Binary
         </TabsTrigger>
-        <TabsTrigger value="docker" className={trigger}>
+        <TabsTrigger value="docker">
           <Container aria-hidden="true" />
           Docker Image
         </TabsTrigger>

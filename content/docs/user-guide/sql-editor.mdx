@@ -45,13 +45,13 @@ WHERE p_timestamp > NOW() - INTERVAL '1 hour'
 
 Examples of how to use regular expressions in Parseable queries:
 
-### Match regular expression (Case Sensitive)
+### Match regular expression (case-sensitive)
 
 ```sql
 SELECT * FROM frontend where message ~ 'failing' LIMIT 9000;
 ```
 
-### Match regular expression (Case Insensitive)
+### Match regular expression (case-insensitive)
 
 ```sql
 SELECT * FROM frontend where message ~* 'application' LIMIT 9000;
@@ -90,7 +90,7 @@ SELECT * FROM frontend where email LIKE '%test%' LIMIT 10;
 
 ## Case Sensitivity
 
-Dataset column names are case sensitive. To query column names with uppercase letters, use double quotes:
+Dataset column names are case-sensitive. To query column names with uppercase letters, use double quotes:
 
 ```sql
 SELECT * FROM dataset WHERE "Foo" = 'bar'

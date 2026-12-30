@@ -7,19 +7,19 @@ redirect_from:
   - /server/alerts/alertmanager-integration
 ---
 
-### Overview
-[Alertmanager](https://github.com/prometheus/alertmanager) handles alerts sent by client applications such as the Parseable server. Alertmanager takes care of deduplicating, grouping, and routing them to the correct receiver integration such as email, PagerDuty, or OpsGenie.
+## Overview
+[Alertmanager](https://github.com/prometheus/alertmanager) handles alerts sent by client applications such as the Parseable server. Alertmanager takes care of deduplicating, grouping, and routing them to the correct receiver integration such as email, PagerDuty, or Opsgenie.
 
 Parseable alerts can be sent to Alertmanager to allow advanced alert management and notification routing.
 
-### Prerequisites
+## Prerequisites
 
 - Parseable server installed and running. See [installation guide](/self-hosted/installation) for more details.
 - Alertmanager installed and running. See [installation and setup guide](https://github.com/prometheus/alertmanager) for more details.
 
-### Configuration
+## Configuration
 
-This is a snippet of Parseable alert configuration, to demonstrate the fields required to send alerts to Alertmanager.
+This example shows the Parseable alert configuration fields for an Alertmanager target.
 
 ```json
 {
@@ -38,5 +38,5 @@ This is a snippet of Parseable alert configuration, to demonstrate the fields re
 
 The `endpoint` field is the URL of the Alertmanager API endpoint. The `username` and `password` fields are the credentials for basic authentication. The `skipTlsCheck` field is a boolean to skip TLS certificate verification. The `notificationConfig` field is used to repeat the alert notification. If it is not set, Parseable will send the notification just once.
 
-Once Parseable alerts are configured to be sent to Alertmanager, you can use Alertmanager to manage the alerts. For example, you can use Alertmanager to route alerts to different receivers, such as email, PagerDuty, or OpsGenie. You can also use Alertmanager to silence alerts.
+Once Parseable alerts are configured to be sent to Alertmanager, you can use Alertmanager to manage the alerts. For example, you can use Alertmanager to route alerts to different receivers, such as email, PagerDuty, or Opsgenie. You can also use Alertmanager to silence alerts.
 

@@ -5,7 +5,7 @@ description: Send Auth0 tenant logs to Parseable
 
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 
-Auth0 manages identity for your applications. Every login, signup, MFA challenge, user update, failed attempt, and security event leaves a useful trail in Auth0 tenant logs. Parseable gives those logs a place where your team can search, retain, dashboard, and alert on them alongside the rest of your operational data.
+Auth0 manages identity for your applications. Every sign-in, sign-up, MFA challenge, user update, failed attempt, and security event leaves a useful trail in Auth0 tenant logs. Parseable gives those logs a place where your team can search, retain, dashboard, and alert on them alongside the rest of your operational data.
 
 Instead of checking identity events separately in Auth0, you can stream them into a Parseable dataset and use them for investigation, compliance reviews, and day-to-day security monitoring. This guide shows how to send Auth0 tenant logs to Parseable using an Auth0 Custom Webhook.
 
@@ -56,7 +56,7 @@ Auth0 sends the Authorization Token as the HTTP `Authorization` header. The data
 
 ### Verify Log Delivery
 
-- Trigger an Auth0 event, such as a successful login, failed login, signup, MFA challenge, or user deletion.
+- Trigger an Auth0 event, such as a successful sign-in, failed sign-in, sign-up, MFA challenge, or user deletion.
 - In Auth0, check **Monitoring** → **Logs** for the event and the log stream's **Health** tab for successful delivery.
 - In Parseable, open the `auth0_logs` dataset and search the recent time range.
 

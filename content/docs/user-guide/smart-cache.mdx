@@ -28,7 +28,7 @@ When the global hot tier mechanism is enabled, the server identifies the drive (
 
 ## Size allocation
 
-Now when a specific dataset requests a hot tier capacity of let's say `2 TiB`, server checks if it is possible to allocate. The maths is : max size possible (8 TiB) - total used size of the disk (assume `1.3 TiB`) = `6.7 TiB`. The server then allocates the `2 TiB` to this dataset.
+Now when a specific dataset requests a hot tier capacity of let's say `2 TiB`, server checks if it is possible to allocate. For example, subtract `1.3 TiB` of used disk space from the `8 TiB` limit to get `6.7 TiB` of available capacity. The server then allocates the `2 TiB` to this dataset.
 
 Once the hot tier is set up, a scheduler is configured to run every minute. This scheduler verifies if new files are available in remote object store and downloads them to the hot tier, ensuring that your most recent and frequently accessed data is always readily available.
 

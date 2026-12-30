@@ -4,24 +4,24 @@ redirect_from:
   - /env-variables
 ---
 
-This document lists all the environment variables and HTTP headers supported by Parseable server.
+This reference lists the environment variables and HTTP headers supported by the Parseable server.
 
-### Common environment variables
+## Common environment variables
 
 | Variable Name | Required | Description | Default | Example |
 | --- | --- | --- | --- | --- |
 | `P_USERNAME` | `Yes` | Username for the admin user. Will be used to access API and UI. | admin | `AKIAIOSFODNN7` |
 | `P_PASSWORD` | `Yes` | Password for the admin user. Will be used to access API and UI. | admin | `wJalrXUtnaYrOq7phc6l` |
-| `RUST_LOG` | `No` | Control the log level of Parseable server. By default, all logging is disabled, except for the error level. Refer the docs here for possible values. | error | `info` |
-| `P_ADDR` | `No` | Address (IP Address and Port without the scheme) on which the Parseable server would listen for new connections. | `127.0.0.1:8000` | `127.0.0.1:7000` |
+| `RUST_LOG` | `No` | Set the Parseable server’s log level. By default, the server logs errors only. | error | `info` |
+| `P_ADDR` | `No` | IP address and port, without a scheme, where the Parseable server listens for connections. | `127.0.0.1:8000` | `127.0.0.1:7000` |
 | `P_GRPC_PORT` | `No` | Port to be used for gRPC response. | `8001` | `5001` |
 | `P_FLIGHT_PORT` | `No` | Port to be used for Arrow Flight response. | `8002` | `5002` |
 | `P_TLS_CERT_PATH` | `No` | Location of the TLS Cert file on the server. Use this and P_TLS_KEY_PATH variable together to enable TLS on your Parseable server. | - | `/home/user/fullchain.pem` |
 | `P_TLS_KEY_PATH` | `No` | Location of TLS Private key file on the server. Use this and P_TLS_CERT_PATH variable together to enable TLS on your Parseable server. | - | `/home/user/privkey.pem` |
 | `P_STAGING_DIR` | `No` | Path on the local machine, where the Parseable server would stage data before pushing it to storage. | `$PWD/staging` | `/home/user/parseable/staging` |
-| `P_CHECK_UPDATE` | `No` | Specify whether server should check for new updates from Parseable download server. | `true` | `false` |
+| `P_CHECK_UPDATE` | `No` | Specify whether the server checks for updates from the Parseable download server. | `true` | `false` |
 | `P_SEND_ANONYMOUS_USAGE_DATA` | `No` | Specify whether the server should send anonymous usage data to Parseable analytics. | `true` | `false` |
-| `P_PARQUET_COMPRESSION_ALGO` | `No` | Specify the compression algorithm to use for Parquet files. Support values are `UNCOMPRESSED`, `SNAPPY`, `GZIP`, `LZO`, `BROTLI`, `LZ4`, `ZSTD`. | `LZ4` | `GZIP` |
+| `P_PARQUET_COMPRESSION_ALGO` | `No` | Specify the compression algorithm to use for Parquet files. Supported values are `UNCOMPRESSED`, `SNAPPY`, `GZIP`, `LZO`, `BROTLI`, `LZ4`, `ZSTD`. | `LZ4` | `GZIP` |
 | `P_DATA_FORMAT` | `No` | Storage format for user datasets. You can also set this with `--data-format`. OSS registers and supports `parquet`. | `parquet` | `parquet` |
 | `P_OPENAI_API_KEY` | `No` | Specify your OpenAI API key to generate SQL automatically from plain text. | - | `sk-open-ai-api-key` |
 | `P_CORS` | `No` | Specify whether the server should enable/disable CORS. Supported values are `true` to disable, `false` to enable CORS | `true` | `false` |
@@ -51,7 +51,7 @@ The selected data format is recorded for the deployment and in each user dataset
 
 Memory-pressure and unavailable-admission failures return HTTP 503 Service Unavailable. See [RSS-aware query processing](/docs/enterprise/rss-aware-query-processing) for admission, cancellation, retry, and spill behavior.
 
-### Applicable to distributed mode
+## Applicable to distributed mode
 
 | Variable Name | Required | Description | Default | Example |
 | --- | --- | --- | --- | --- |
@@ -65,9 +65,9 @@ Memory-pressure and unavailable-admission failures return HTTP 503 Service Unava
 | `P_SCHEMA_RESOLVE_MAX_DEFERRED_CYCLES` | `No` | Number of failed schema-resolution cycles allowed before ingestion for the stream returns HTTP 503. Set to `0` to never reject ingestion for this reason. | `3` | `0` |
 | `P_SCHEMA_RESOLVE_CONCURRENCY` | `No` | Maximum number of concurrent schema-resolution requests from one ingestor. Must be at least `1`. | `8` | `4` |
 
-### Applicable to the S3 storage mode
+## Applicable to the S3 storage mode
 
-This section lists all the environment variables applicable to the S3 storage mode. This is applicable to AWS S3 or any other S3 compatible object storage platform.
+These variables configure Amazon S3 and other S3-compatible object stores.
 
 | Variable Name | Required | Description | Default | Example |
 | --- | --- | --- | --- | --- |
@@ -81,9 +81,9 @@ This section lists all the environment variables applicable to the S3 storage mo
 | `P_S3_CHECKSUM` | `No` | Set SHA256 checksum in requests to allow S3 buckets with [WORM enabled](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObject.html). | `false` | `true` |
 | `P_S3_SSEC_ENCRYPTION_KEY` | `No` | Set server side encryption key with [customer provided key for S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerSideEncryptionCustomerKeys.html). | `-` | `SSE-C:AES256:lgYvIsNHaYFh45knxlpxCdLFJaLnmXiibQcDrUYZt9Q=` |
 
-### Applicable to the GCS storage mode
+## Applicable to the GCS storage mode
 
-This section lists all the environment variables applicable to the Google Cloud Storage (GCS) mode. These environment variables are mandatory if you're starting Parseable server in GCS mode i.e. `parseable gcs-store`. Authentication uses [Google Application Default Credentials](https://cloud.google.com/docs/authentication/application-default-credentials).
+The following variables configure Google Cloud Storage (GCS) mode (`parseable gcs-store`). Authentication uses [Google Application Default Credentials](https://cloud.google.com/docs/authentication/application-default-credentials).
 
 | Variable Name | Required | Description | Default | Example |
 | --- | --- | --- | --- | --- |
@@ -91,23 +91,23 @@ This section lists all the environment variables applicable to the Google Cloud 
 | `P_GCS_URL` | `No` | URL for GCS or compatible object storage server. | `https://storage.googleapis.com` | `https://storage.googleapis.com` |
 | `P_GCS_TLS_SKIP_VERIFY` | `No` | Skip checking for the GCS store's TLS certificate validity. | `false` | `true` |
 
-### Applicable to the Azure storage account
+## Applicable to the Azure storage account
 
-This section lists all the environment variables applicable to the Azure blobstore storage mode. These environment are mandatory, if you're starting Parseable server in Azure storage mode i.e. `parseable blob-store`.
+Set the required variables before starting Parseable with Azure Blob Storage (`parseable blob-store`).
 
 | Variable Name | Required | Description | Default | Example |
 | --- | --- | --- | --- | --- |
 | `P_AZR_URL` | `Yes` | URL to communicate with blob storage. | `-` | `https://parseable.blob.core.windows.net` |
-| `P_AZR_ACCOUNT` | `Yes` | Azure storage account name. [Refer the docs here](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview). | `-` | `parseable` |
-| `P_AZR_CONTAINER` | `Yes` | Container name created in the storage storage account. | `-` | `parseable` |
-| `P_AZR_ACCESS_KEY` | `No` | Access key to authenticate azure storage account. | `-` | `AKIAIOSFODNN7EXAMPLE` |
-| `P_AZR_CLIENT_ID` | `No` | Client ID of app registered in Azure AD to authenticate azure storage account. | `-` | `AKIAIOSFODNN7EXAMPLE` |
-| `P_AZR_CLIENT_SECRET` | `No` | Client secret of app registered in Azure AD to authenticate azure storage account. | `-` | `wJalrXUtnaEXAMPLEKEY` |
+| `P_AZR_ACCOUNT` | `Yes` | Azure storage account name. [See Azure Storage account documentation](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview). | `-` | `parseable` |
+| `P_AZR_CONTAINER` | `Yes` | Name of the container in the storage account. | `-` | `parseable` |
+| `P_AZR_ACCESS_KEY` | `No` | Access key for authenticating to the Azure storage account. | `-` | `AKIAIOSFODNN7EXAMPLE` |
+| `P_AZR_CLIENT_ID` | `No` | Client ID of the app registered in Azure AD to authenticate to the storage account. | `-` | `AKIAIOSFODNN7EXAMPLE` |
+| `P_AZR_CLIENT_SECRET` | `No` | Client secret of the app registered in Azure AD to authenticate to the storage account. | `-` | `wJalrXUtnaEXAMPLEKEY` |
 | `P_AZR_TENANT_ID` | `No` | Tenant ID associated with your Azure AD | `-` | `AKIAIOSFODNN7EXAMPLE` |
 
-### Applicable to AWS
+## Applicable to AWS
 
-This section lists all the environment variables applicable to the AWS blobstore storage mode. These environment are mandatory, if you're staring Parseable server in AWS storage mode i.e. `parseable server blob-store`.
+These variables configure AWS credentials and instance metadata for object storage.
 
 | Variable Name | Required | Description | Default | Example |
 | --- | --- | --- | --- | --- |
@@ -115,17 +115,17 @@ This section lists all the environment variables applicable to the AWS blobstore
 | `P_AWS_IMDSV1_FALLBACK` | `No` | Sets if object store client should fallback to imdsv1. | `false` | `true` |
 | `P_AWS_METADATA_ENDPOINT` | `No` | Sets AWS instance metadata endpoint to use. | `http://169.254.169.254` | `http://fd00:ec2::254` |
 
-### Applicable to local drive mode
+## Applicable to local drive mode
 
-This section lists all the environment variables applicable to the local drive storage mode. These environment are mandatory, if you're staring Parseable server in local drive storage mode i.e. `parseable server blob-store`.
+These variables configure local disk storage. See [QuickStart](/get-started) for examples that use `local-store`.
 
 | Variable Name | Required | Description | Default | Example |
 | --- | --- | --- | --- | --- |
 | `P_FS_DIR` | `No` | Path on the local machine where Parseable server would store data. | `$PWD/data` | `/home/user/parseable/data` |
 
-### Applicable to OIDC
+## Applicable to OIDC
 
-This section lists all the environment variables applicable to the OIDC mode. These environment are mandatory, if you're staring Parseable server in OIDC mode i.e. `parseable server oidc`.
+Set the required variables to configure OpenID Connect (OIDC).
 
 | Variable Name | Required | Description | Default | Example |
 | --- | --- | --- | --- | --- |
@@ -135,9 +135,9 @@ This section lists all the environment variables applicable to the OIDC mode. Th
 | `P_ORIGIN_URI` | `Yes` | The URI where Parseable is hosted or accessible. This should be the base URL of your Parseable instance. | `-` | `https://demo.parseable.com/` |
 | `P_OIDC_SCOPE` | `No` | OIDC scope to request from the identity provider. | `openid profile email offline_access` | `openid profile email` |
 
-Refer to [OIDC](/user-guide/openid) section for more details.
+See the [OpenID Connect guide](/user-guide/openid) for setup details.
 
-### Applicable to Parseable Enterprise
+## Applicable to Parseable Enterprise
 
 <OfferingPills enterprise className="mb-4" />
 

@@ -66,12 +66,7 @@ export function ArchitectureLayers() {
           ))}
         </ol>
       </div>
-      <figcaption>
-        Select a layer or labeled component for details.{" "}
-        <a href="https://parseable-website-git-features-revamp-parseable-project.vercel.app/#architecture">
-          View the architecture on the Parseable site
-        </a>
-      </figcaption>
+      <figcaption>Select a layer or labeled component for details.</figcaption>
     </figure>
   );
 }

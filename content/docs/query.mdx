@@ -4,19 +4,15 @@ redirect_from:
   - /query
 ---
 
-Parseable offers a PostgreSQL compatible SQL query interface to query log data. Users can choose to use the filter interface directly without having to deal with SQL at all. However for more complex queries and advanced users, Parseable offers a SQL query interface.
+Use the filter interface to narrow log data by column, value, and time range. For more complex queries, use Parseable’s PostgreSQL-compatible SQL interface.
 
-You can specify the query and the relevant time range for which you want this query to be run. The response is inclusive of both the start and end timestamps.
-
-The filter interface is quite self explanatory, with options to filter by specific columns and values and also by time range. In this document, we'll cover more about the SQL API and its capabilities.
-
-Check out the [Query API](/api/v1/queryLogStream).
+The [Query API](/api/v1/queryLogStream) includes both the start and end timestamps in the results.
 
 ## How does it work?
 
 After parsing and creating the execution plan for a query, the Parseable query server uses the data manifest file to filter out the relevant Parquet files. The data manifest file is a JSON file that contains the specific column metadata for a whole day. The querier uses this file to filter the relevant Parquet files based on the query filters and the time range.
 
-Only the relevant Parquet file paths are then added as a data source to custom table provider. Datafusion then efficiently reads the files via the GetRange S3 API, pulling only the very specific data needed for the query. This ensures that only the relevant data is read from the storage, reducing the query time and cost.
+Only the relevant Parquet file paths are then added as a data source for a custom table provider. Apache DataFusion uses S3 range reads (`GetRange`) to retrieve only the data needed for the query. This reduces query time and storage access costs.
 
 ## Query behavior
 
@@ -54,7 +50,7 @@ If a non-streaming query fails because the query engine exhausts its memory or t
 
 ## Supported functions
 
-Parseable supports a wide range of SQL functions - Aggregate, Window and Scalar functions. Refer the Apache Datafusion documentation for the complete list of supported functions and their usage.
+Parseable supports aggregate, window, and scalar SQL functions. See the Apache DataFusion documentation for the complete list and examples.
 
 - [Aggregate Functions](https://datafusion.apache.org/user-guide/sql/aggregate_functions.html)
 - [Window Functions](https://datafusion.apache.org/user-guide/sql/window_functions.html)
@@ -64,31 +60,31 @@ Parseable supports a wide range of SQL functions - Aggregate, Window and Scalar 
 
 This section provides examples of how to use regular expressions in Parseable queries.
 
-- Match regular expression (Case Sensitive)
+- Match regular expression (case-sensitive)
 
 ```sql
 SELECT * FROM frontend where message ~ 'failing' LIMIT 9000;
 ```
 
-- Match regular expression (Case Insensitive)
+- Match regular expression (case-insensitive)
 
 ```sql
 SELECT * FROM frontend where message ~* 'application' LIMIT 9000;
 ```
 
-- Does not match regular expression (Case Sensitive)
+- Does not match regular expression (case-sensitive)
 
 ```sql
 SELECT * FROM frontend where message !~ 'started' LIMIT 9000;
 ```
 
-- Does not match regular expression (Case Insensitive)
+- Does not match regular expression (case-insensitive)
 
 ```sql
 SELECT * FROM frontend where message !~* 'application' LIMIT 9000;
 ```
 
-- Matches the beginning of the string (Case Insensitive)
+- Matches the beginning of the string (case-insensitive)
 
 ```sql
 SELECT * FROM frontend where message ~* '^a' LIMIT 9000;
@@ -158,7 +154,7 @@ SELECT * FROM frontend where email ~ '^test' LIMIT 10;
 
 ## Case sensitivity
 
-Dataset column names are case sensitive. For example, if you send a log event like
+Dataset column names are case-sensitive. For example, if you send a log event like
 
 ```json
 {

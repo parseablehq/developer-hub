@@ -7,21 +7,21 @@ position: 1
 
 ## Introduction
 
-The core idea behind Keystone is to let you get to the answers you are looking in the shortest possible time. Specifically, Keystone is built to help you explore and analyze your observability data using natural language questions.
+Keystone helps you explore and analyze observability data by asking questions in plain language.
 
-But why natural language? Because it allows you to ask questions without needing to know the underlying data structure or query languages. Traditionally, dashboards have served this purpose to show you trends and metrics. However, dashboards are limited to predefined views and often require you to know what you're looking for in advance.
+Dashboards show trends and metrics in predefined views. With Keystone, you can ask follow-up questions without knowing the schema or query language.
 
-For example, if you're a SRE investigating a sudden spike in error rates, you might start with a dashboard showing overall error trends. But what if you need to drill down into specific error codes, affected services, or time periods? You might find yourself switching between multiple dashboards, each providing only a piece of the puzzle - this slows down the investigation significantly. 
+For example, an SRE investigating a spike in error rates might start with a dashboard for overall trends. Then they can ask Keystone to narrow the investigation by error code, affected service, or time range.
 
-This is where Keystone comes in. By allowing you to ask specific questions in natural language, Keystone can quickly guide you to the relevant data, generate the necessary queries, and even visualize the results. This not only speeds up your investigation but also empowers you to explore your data more intuitively.
+Keystone finds relevant data, generates queries, and can visualize the results.
 
 ## How Keystone works
 
 Keystone uses three specific agents working together to answer your questions:
 
-- **Overview Agent**: Identifies which datasets contain the data you need and time-range. The overview agent is also the leader that orchestrates the other agents to get you the best answer.
+- **Overview Agent**: Identifies the relevant datasets and time range, then coordinates the other agents.
 - **SQL Agent**: Generates and runs multiple SQL queries to find the best answer. It also works with the overview agent to validate the results from each query.
-- **Charting Agent**: Creates visualizations if asked by users to explain the results. 
+- **Charting Agent**: Creates charts on request to explain the results.
 
 ![Keystone Architecture](./static/key-stone-overview.png)
 
