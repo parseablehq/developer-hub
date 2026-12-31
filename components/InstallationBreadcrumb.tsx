@@ -20,7 +20,7 @@ function breadcrumbTitle(title: string) {
   return title.replace(/^(?:Install with (?:the )?|Deploy on )/, "");
 }
 
-export function InstallationBreadcrumb({ slugs, title }: { slugs: string[]; title: string }) {
+export async function InstallationBreadcrumb({ slugs, title }: { slugs: string[]; title: string }) {
   const [section, subpage, guide] = slugs.slice(installation.length);
   let currentTitle = breadcrumbTitle(title);
   const items: { label: ReactNode; href?: string }[] = [
@@ -33,7 +33,8 @@ export function InstallationBreadcrumb({ slugs, title }: { slugs: string[]; titl
     const [runtime, ...variant] = guide.split("-");
     if (provider) {
       items.push({ label: breadcrumbTitle(provider.data.title), href: provider.url });
-      const method = provider.data.toc.find(({ url }) => url === `#${runtime}`);
+      const { toc } = await provider.data.load();
+      const method = toc.find(({ url }) => url === `#${runtime}`);
       if (method) {
         items.push({ label: method.title, href: `${provider.url}${method.url}` });
         currentTitle = guideLabels[variant.join("-")] ?? currentTitle;

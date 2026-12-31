@@ -1,16 +1,22 @@
-import { docs, releaseNotes } from '@/.source/server';
+import { docs, releaseNotes } from '@/lib/content';
 import { loader } from 'fumadocs-core/source';
 import { icons } from 'lucide-react';
-import { createOpenAPI, openapiPlugin } from 'fumadocs-openapi/server';
+import { createOpenAPI } from 'fumadocs-openapi/server';
 import { organizeDocs } from './docs-navigation';
 import { createElement } from 'react';
+
+// Create OpenAPI instance for the Parseable API
+export const openapi = createOpenAPI({
+  input: ['./public/parseable-api-schema-cleaned.yaml'],
+});
+
 
 // See https://fumadocs.vercel.app/docs/headless/source-api for more info
 export const source = loader({
   // Next.js adds the public `/docs` base path to generated links.
   baseUrl: '/',
   source: docs.toFumadocsSource(),
-  plugins: [openapiPlugin()],
+  plugins: [openapi.loaderPlugin()],
   pageTree: {
     transformers: [
       {
@@ -42,6 +48,3 @@ export const releaseNotesSource = loader({
   baseUrl: '/release-notes',
   source: releaseNotes.toFumadocsSource(),
 });
-
-// Create OpenAPI instance for the Parseable API
-export const openapi = createOpenAPI();

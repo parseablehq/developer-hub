@@ -82,7 +82,13 @@ export function InstallSteps({ first, children, anchorSteps, anchorPrefixes }: {
   }, [target]);
 
   return (
-    <AccordionRoot ref={root} type="multiple" value={open} onValueChange={setOpen} className="rounded-xl border-fd-border [&_[data-accordion-value]]:scroll-mt-24">
+    <AccordionRoot
+      ref={root}
+      multiple
+      value={open}
+      onValueChange={(values) => setOpen(values.filter((value) => typeof value === "string"))}
+      className="rounded-xl border-fd-border [&_[data-accordion-value]]:scroll-mt-24"
+    >
       {children}
     </AccordionRoot>
   );

@@ -1,9 +1,9 @@
-import { source } from "@/lib/source";
+import { openapi, source } from "@/lib/source";
 import {
   DocsPage,
   DocsBody,
   DocsTitle,
-} from "fumadocs-ui/page";
+} from "fumadocs-ui/layouts/docs/page";
 import { notFound } from "next/navigation";
 import { createRelativeLink } from "fumadocs-ui/mdx";
 import { getMDXComponents } from "@/mdx-components";
@@ -15,6 +15,7 @@ import { InstallationSupport } from "@/components/InstallationSupport";
 import { KeyConceptContents } from "@/components/KeyConceptContents";
 import { MdxLink } from "@/components/MdxLink";
 import { getPageDescription } from "@/lib/page-metadata";
+import { OpenAPIPage } from "@/components/APIPage";
 
 const installationGuides = new Set([
   "get-started",
@@ -38,15 +39,17 @@ export default async function Page(props: {
   const page = source.getPage(params.slug ?? []);
   if (!page) notFound();
 
-  const MDXContent = page.data.body;
+  const pageContent = await page.data.load();
+  const MDXContent = pageContent.body;
+  const openapiPageProps = await openapi.preloadOpenAPIPage(page);
   const [section, topic] = page.slugs;
   const isInstallation = section === "self-hosted" && topic === "installation";
   const slugs = page.slugs.join("/");
   const toc = slugs === "self-hosted/installation/container-storage"
-    ? page.data.toc.filter(({ depth }) => depth === 2)
-    : page.data.toc;
+    ? pageContent.toc.filter(({ depth }) => depth === 2)
+    : pageContent.toc;
   const showKeyConceptContents =
-    section === "key-concepts" && !!topic && page.data.toc.length > 0;
+    section === "key-concepts" && !!topic && pageContent.toc.length > 0;
   const showInstallationSupport = isInstallation || installationGuides.has(slugs);
 
   const body = (
@@ -55,6 +58,9 @@ export default async function Page(props: {
         components={getMDXComponents({
           // this allows you to link to other pages with relative file paths
           a: createRelativeLink(source, page, MdxLink),
+          OpenAPIPage: (props) => (
+            <OpenAPIPage {...props} {...openapiPageProps} />
+          ),
         })}
       />
       {showInstallationSupport && <InstallationSupport />}
@@ -65,9 +71,7 @@ export default async function Page(props: {
     <DocsPage
       toc={toc}
       full={page.data.full}
-      breadcrumb={isInstallation ? {
-        component: <InstallationBreadcrumb slugs={page.slugs} title={page.data.title} />,
-      } : { includePage: page.slugs.length > 1 }}
+      breadcrumb={isInstallation ? { enabled: false } : { includePage: page.slugs.length > 1 }}
       tableOfContent={{
         style: "clerk",
         enabled: showKeyConceptContents ? true : undefined,
@@ -78,6 +82,7 @@ export default async function Page(props: {
         enabled: showKeyConceptContents ? false : undefined,
       }}
     >
+      {isInstallation && <InstallationBreadcrumb slugs={page.slugs} title={page.data.title} />}
       <div className="mb-4 flex w-full flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <DocsTitle className="min-w-0 wrap-break-word">{page.data.title}</DocsTitle>
         <CopyPageDropdown
@@ -89,7 +94,7 @@ export default async function Page(props: {
       {showKeyConceptContents ? (
         <div className="key-concept-layout flex-1">
           {body}
-          <KeyConceptContents items={page.data.toc} />
+          <KeyConceptContents items={pageContent.toc} />
         </div>
       ) : body}
       <Feedback onSendAction={onPageFeedbackAction} />
