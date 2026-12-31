@@ -1,0 +1,87 @@
+---
+title: Outbound network access policies
+description: Control which destinations Parseable can contact when delivering alerts and email.
+---
+
+Outbound network access policies protect Parseable from sending alert notifications to destinations that an administrator has not approved. The policy is tenant-scoped and applies when Parseable validates an alert destination or opens a connection to it.
+
+Administrators can manage the policy from **Settings** > **Network access**.
+
+## What the policy covers
+
+The policy is used for:
+
+- Slack alert targets;
+- webhook alert targets;
+- Alertmanager targets;
+- SMTP hosts used by the Enterprise email connector.
+
+It does not act as a general firewall for every outbound connection made by the Parseable process. Continue to enforce deployment-wide egress restrictions with your Kubernetes network policy, firewall, proxy, or equivalent infrastructure control.
+
+## Default behavior
+
+By default:
+
+- public destinations are allowed unless a deny rule matches;
+- private, loopback, link-local, and other non-public addresses are blocked;
+- TLS certificate verification cannot be skipped;
+- the allow and deny lists are empty.
+
+Slack targets are always HTTPS-only and must use a supported Slack webhook host. TLS verification cannot be disabled for Slack.
+
+## Configure the policy
+
+The page contains two global controls and separate rule tables for CIDR ranges and domains or IP addresses.
+
+### Allow private IP ranges
+
+Turn on **Allow private IP ranges** only when Parseable must deliver notifications to an internal service.
+
+Enabling the switch alone is not enough. The resolved destination must also match an entry in the allow list, either by domain or CIDR. This two-part check prevents an arbitrary private address from becoming reachable accidentally.
+
+### Skip TLS verification
+
+Turn on **Skip TLS verification** only when a permitted destination uses a certificate that the Parseable deployment cannot validate. A target must still be configured to skip its TLS check before this policy setting has any effect.
+
+<Callout type="warn">
+Skipping TLS verification weakens protection against impersonation and man-in-the-middle attacks. Prefer installing the correct CA certificate and keep this setting off in production.
+</Callout>
+
+### Domain rules
+
+A domain entry matches the exact hostname and its subdomains. For example, `alerts.example.com` also matches `team.alerts.example.com`.
+
+- **Allow** entries let matching private destinations pass the explicit allow-list check when private access is enabled.
+- **Deny** entries block matching destinations before Parseable attempts the connection.
+
+### CIDR rules
+
+Use CIDR entries to allow or deny resolved IP ranges, such as `10.20.0.0/16` or `2001:db8:1234::/48`.
+
+Parseable rejects a policy when an allow CIDR overlaps a deny CIDR. It also rejects overlapping allow and deny domain entries. Deny rules take precedence when a destination is evaluated.
+
+## Add or change a rule
+
+1. Open **Settings** > **Network access**.
+2. Under **CIDR ranges** or **Domains / IPs**, select **Add entry**.
+3. Enter one or more values. Multiple pasted values can be separated by commas or new lines.
+4. Choose **Allow** or **Deny**.
+5. Confirm the entry and select **Save changes**.
+
+If you leave with unsaved changes, Prism asks whether to save, discard, or remain on the page.
+
+## How DNS destinations are checked
+
+Parseable resolves a hostname before opening the connection. Every returned address must pass the policy. If one address is denied or is non-public without the required private-access exception, the complete destination is rejected. This prevents a hostname from bypassing the policy through a mixed or changed DNS response.
+
+## Troubleshooting
+
+If an alert target or email connector cannot connect:
+
+1. Check whether its hostname or resolved address matches a deny rule.
+2. For an internal address, enable private access and add the hostname or CIDR to the allow list.
+3. Check that allow and deny entries do not overlap.
+4. Verify DNS from the Parseable deployment, not from your workstation.
+5. Keep TLS verification enabled unless the destination has a known certificate issue and the exception is intentional.
+
+For email-specific configuration, see [Email alerting](/integrations/alerting/email).

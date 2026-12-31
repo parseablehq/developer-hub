@@ -46,6 +46,8 @@ Every trace query is scoped by time. This keeps the query focused on the period 
 
 The **Traces** tab is the main place to start. The `Duration distribution` heatmap shows the complete filtered population independently of listing pagination, with time on the horizontal axis and duration bands from `< 1 ms` through `≥ 30 s` on the vertical axis. The matching traces appear below the heatmap.
 
+The heatmap uses your [trace heatmap error tolerance preference](/user-guide/user-preferences#trace-heatmap-error-tolerance) to decide when a cell is highlighted in red.
+
 Select a heatmap cell to apply its time window and `span_duration_ns` bounds. Drag horizontally across the heatmap to select a wider time range without applying a duration filter.
 
 The trace list shows the start time, service, span name, duration, error count, and span count. Click a row when you want to open the full trace detail. For each selected trace ID, `error_count` includes errors from all spans with that trace ID, including spans excluded by the list filter. `total_span_count` counts only spans matching the list filter. The `spans` and `errorSpans` options are unchanged.
@@ -138,7 +140,7 @@ Parseable correlates traces and logs using OpenTelemetry trace and span identifi
 
 Use trace-level correlation when you need the end-to-end request story. Use span-level correlation after the waterfall has identified the service or operation that needs closer inspection.
 
-Correlation requires logs and traces to carry matching trace and span identifiers. See the [instrumentation guide](/docs/cookbook/instrumentation) for the required OpenTelemetry context propagation.
+Correlation requires logs and traces to carry matching trace and span identifiers. See the [instrumentation guide](/cookbook/instrumentation) for the required OpenTelemetry context propagation.
 
 ### Saved views, sharing, and summaries
 

@@ -4,12 +4,17 @@
     "agent-observability",
     "ai-native",
     "alerting",
+    "datasets",
     "dashboards",
+    "global-search",
+    "network-access-policies",
     "sql-editor",
     "promql",
     "rbac",
     "multi-tenancy",
     "api-keys",
+    "cluster-health",
+    "user-preferences",
     "log-iq",
     "openid"
   ]

@@ -18,6 +18,14 @@ All endpoints live under the `/prometheus/api/v1` base path and follow the Prome
 - **Cardinality analysis** endpoints for understanding your metrics landscape
 - **Distributed execution** — queries automatically fan out across queriers in cluster mode
 
+## Cancel a running query in Metrics
+
+In the Metrics query editor, select **Run** to execute all active query rows. While their instant or range requests are running, the button changes to **Cancel** and displays a progress indicator.
+
+Select **Cancel** to stop the active PromQL requests for the current dataset and applied expressions. The chart or instant-results area displays **Query cancelled** when no completed result is available. You can then change the expression, step, query mode, or time range and run it again.
+
+Cancellation from Prism applies to the current Metrics editor run. Queries started independently by Grafana or another Prometheus-compatible client must be cancelled from that client.
+
 ## Querying from Grafana
 
 You can query Parseable PromQL from Grafana in two ways: the built-in Prometheus data source, or the Parseable Grafana plugin.
@@ -573,7 +581,7 @@ The sorted fused query path is controlled by `P_PROMQL_SORTED_FUSED`. Set it to 
 
 ### Distributed execution
 
-For architecture, eligibility, fallback behavior, shuffle tuning, and operational metrics, see [Distributed PromQL](/docs/enterprise/distributed-promql).
+For architecture, eligibility, fallback behavior, shuffle tuning, and operational metrics, see [Distributed PromQL](/enterprise/distributed-promql).
 
 | Variable Name | Required | Description | Default | Example |
 | --- | --- | --- | --- | --- |

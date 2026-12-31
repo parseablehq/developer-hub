@@ -48,7 +48,7 @@ Keystone processes the question and extracts two key pieces of information:
 
 You'll be presented with these selections for validation before proceeding.
 
-<LocalVideo src="/docs-videos/keystone.mp4" title="Keystone dataset and time-range selection" />
+<LocalVideo src="-videos/keystone.mp4" title="Keystone dataset and time-range selection" />
 
 #### Query generation & execution within guardrails
 
@@ -66,12 +66,50 @@ Once you validate the selection
 - Raw data results from the query
 - Optional visualizations (charts/graphs) for clearer understanding
 
+## Take action from Keystone
+
+Keystone can move from investigation to a controlled change when you explicitly ask it to act. Depending on the tools enabled for your deployment and your permissions, it can:
+
+- create, update, or delete dashboards;
+- preview and save a generated dashboard tile;
+- create, update, enable, disable, evaluate, or delete alerts;
+- create, update, test, or delete alert targets.
+
+An alert evaluation or target test can send a real notification. Keystone treats these as actions, not read-only analysis.
+
+### Provide the required details
+
+Keystone uses existing context and read-only discovery first. If a required choice is missing, such as a dataset, dashboard, notification target, or evaluation setting, it presents a **More information needed** panel. Complete the requested fields to continue.
+
+Providing missing information does not approve the final action. Keystone prepares the change and asks for confirmation separately.
+
+### Review and confirm
+
+Every action that changes saved state or can cause an external side effect pauses before execution.
+
+- Dashboard and tile changes include a visual preview when one is available.
+- Other actions show the operation and the values Keystone intends to use.
+- Select **Approve** to execute the displayed action once.
+- Select **Deny** or **Cancel** to leave resources unchanged.
+
+If a confirmation expires or is rejected, Keystone does not apply the change and does not automatically retry an equivalent action. A preview alone is not a saved dashboard or tile.
+
+<Callout type="warning">
+Review dataset names, time ranges, alert conditions, notification targets, and deletion targets before approving. AI-generated configuration can be incomplete even when its syntax is valid.
+</Callout>
+
+### Permissions and isolation
+
+Keystone acts with the signed-in user's Parseable permissions. It cannot use a dataset or perform an operation that the user could not access directly. Confirmations are bound to the current user, tenant, conversation, and pending action so a different user, tenant, or conversation cannot approve them.
+
+Read-only questions and queries do not require action confirmation.
+
 ## Start from incident context
 
 You do not always need to begin with a blank Keystone question. Prism can start an investigation with the context you are already viewing:
 
-- From an [error group or failing trace](/docs/user-guide/errors#escalate-to-keystone-when-the-surface-info-is-not-enough), select **Analyze**. Keystone receives the exception, stack trace, span tree, service, and operation context.
-- From a [triggered alert](/docs/user-guide/alerting#ai-assisted-investigation), select **Investigate**. Keystone receives the alert's dataset and incident time window.
+- From an [error group or failing trace](/user-guide/errors#escalate-to-keystone-when-the-surface-info-is-not-enough), select **Analyze**. Keystone receives the exception, stack trace, span tree, service, and operation context.
+- From a [triggered alert](/user-guide/alerting#ai-assisted-investigation), select **Investigate**. Keystone receives the alert's dataset and incident time window.
 - From a suspicious dashboard chart, open the tile menu and select **Investigate** to continue from that visualization's context.
 
 These entry points reduce the need to restate the incident. Review the carried context before asking follow-up questions, especially when the dashboard or alert covers a broad time range.
@@ -84,16 +122,14 @@ When upgrading from legacy global storage, saved Keystones are migrated to the c
 
 ## Configuration
 
-To enable Keystone, configure your LLM provider in your Parseable instance:
+To enable Keystone, configure an LLM provider in your Parseable instance:
 
-* Go to **Settings** > **AI Assistant**.
-* Choose your preferred LLM provider (OpenAI GPT or Anthropic Claude).
-* Add your API key.
-* Save your preferences.
+1. Go to **Settings** > **LLM providers**.
+2. Add OpenAI, Anthropic, Ollama, vLLM, or a custom OpenAI-compatible provider.
+3. Configure its credentials and endpoints where required.
+4. Discover or select a supported model and make it the tenant default.
+5. Save the provider configuration.
 
-Note that Keystone currently supports the following models and providers:
-
-- **OpenAI**: GPT-4 and GPT-3.5 models
-- **Anthropic**: Claude models
+See [LLM provider administration](/enterprise/llm-provider-administration) for provider requirements, permissions, and network guidance.
 
 ![LLM Configuration](./static/add-llm.png)

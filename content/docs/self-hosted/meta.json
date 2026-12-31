@@ -6,6 +6,7 @@
   "pages": [
     "installation",
     "configuration",
+    "distributed-schema-resolution",
     "observability-as-code",
     "storage-targets"
   ]
