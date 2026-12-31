@@ -14,7 +14,7 @@ import { LocalVideo } from './components/LocalVideo';
 import { IntegrationLogo } from './components/IntegrationLogo';
 import { PageTab, PageTabs } from './components/PageTabs';
 import { CloudInstallCards, CloudMethodCards, ContainerStorageCards, InstallCard, InstallCards } from './components/InstallCards';
-import { InstallIngress, InstallObjectStore, InstallProxy, InstallSizing } from './components/InstallationDetails';
+import { InstallIngress, InstallObjectStores, InstallProxy, InstallSizing } from './components/InstallationDetails';
 import { ProviderCompute, ProviderDisk } from './components/ProviderInfrastructure';
 import {
   InstallProviderContainers,
@@ -50,7 +50,7 @@ export function getMDXComponents(components: MDXComponents = {}): MDXComponents 
     InstallCard,
     InstallCards,
     InstallIngress,
-    InstallObjectStore,
+    InstallObjectStores,
     InstallProxy,
     InstallSizing,
     InstallProviderContainers,

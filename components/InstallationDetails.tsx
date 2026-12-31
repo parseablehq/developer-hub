@@ -217,3 +217,25 @@ export function InstallObjectStore({
     </>
   );
 }
+
+const storeSections = [
+  ["aws", "Amazon S3 or S3-compatible storage"],
+  ["gcp", "Google Cloud Storage"],
+  ["azure", "Azure Blob Storage"],
+  ["railway", "Railway Buckets"],
+] as const;
+
+export function InstallObjectStores({
+  nextHref,
+  nextLabel,
+}: {
+  nextHref: string;
+  nextLabel: string;
+}) {
+  return storeSections.map(([backend, title]) => (
+    <section key={backend}>
+      <h3>{title}</h3>
+      <InstallObjectStore backend={backend} nextHref={nextHref} nextLabel={nextLabel} />
+    </section>
+  ));
+}
