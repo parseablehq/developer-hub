@@ -6,9 +6,13 @@ redirect_from:
   - /installation/eks
 ---
 
+import { InstallStep, InstallSteps } from "@/components/InstallationControls";
+
 This page explains additional EKS specific features and configuration options for Parseable. For general Parseable installation instructions, see [installation documentation](/self-hosted/installation).
 
-## Setup IAM roles for service accounts (IRSA)
+<InstallSteps first="setup-iam-roles-for-service-accounts-irsa">
+
+<InstallStep id="setup-iam-roles-for-service-accounts-irsa" number={1} title="Set up IAM roles for service accounts">
 
 IAM roles for service accounts provide the ability to manage credentials for Parseable, similar to the way that Amazon EC2 instance profiles provide credentials to Amazon EC2 instances. Instead of creating and distributing your AWS credentials to the Parseable container or using the Amazon EC2 instance's role, you associate an IAM role with a Kubernetes service account and configure Parseable to use the service account.
 
@@ -36,8 +40,7 @@ cat >parseable-policy.json <<EOF
                 "s3:GetBucketLocation",
                 "s3:GetObject",
                 "s3:PutObject",
-                "s3:DeleteObject",
-                "s3:ListObjectsV2"
+                "s3:DeleteObject"
             ],
             "Resource": [
                 "arn:aws:s3:::bucket-name",
@@ -55,16 +58,39 @@ aws iam create-policy --policy-name parseable-policy --policy-document file://pa
 
 ### Create an IAM role and associate it with a Kubernetes service account
 
-We'll use `eksctl` for this step. You can also use the AWS CLI. Use the below command to create the IAM role and the service account. Replace `my-service-account` with the name of the Kubernetes service account that you want `eksctl` to create and associate with an IAM role. Replace `default` with the namespace that you want `eksctl` to create the service account in. Replace `my-cluster` with the name of your cluster. Replace `111122223333` with your account ID.
+We'll use `eksctl` for this step. You can also use the AWS CLI. Use the below command to create the IAM role and the service account. Replace `my-service-account` with the name of the Kubernetes service account that you want `eksctl` to create and associate with an IAM role. Replace `parseable` with the namespace that you want `eksctl` to create the service account in. Replace `my-cluster` with the name of your cluster. Replace `111122223333` with your account ID.
 
 ```bash
-eksctl create iamserviceaccount --name my-service-account --namespace default --cluster my-cluster --role-name "parseable-role" --attach-policy-arn arn:aws:iam::111122223333:policy/parseable-policy --approve
+eksctl create iamserviceaccount --name my-service-account --namespace parseable --cluster my-cluster --role-name "parseable-role" --attach-policy-arn arn:aws:iam::111122223333:policy/parseable-policy --approve
 ```
 
 ### Configure Parseable to use the service account
 
-You can now refer to the standard Kubernetes documentation for Parseable installation, with Helm Chart or the Kubernetes Operator. Just ensure to use the service account you created above.
+Deploy Enterprise with [Helm](/self-hosted/installation/distributed/kubernetes) or the [Enterprise Operator](/self-hosted/installation/distributed/kubernetes-operator). For the rest of the setup, follow your selected guide for disk and sizing, load balancing, TLS, and verification.
 
-If you're using Parseable Helm Chart `3.0.1` or later, set `parseable.serviceAccount.create` to `false` and `parseable.serviceAccount.name` to the name of the service account you created above. For example `my-service-account`. Omit `s3.access.key` and `s3.secret.key` from `parseable-env-secret`; see [Kubernetes with IRSA](/self-hosted/storage-targets/aws-s3#kubernetes-with-irsa) for details.
+If you're using Parseable Helm Chart `3.0.1` or later, set `parseable.serviceAccount.create` to `false` and `parseable.serviceAccount.name` to the name of the service account you created above. For example `my-service-account`. Omit `s3.access.key` and `s3.secret.key` from `parseable-env-secret`; see [Kubernetes with IRSA](/self-hosted/installation/container-storage#kubernetes-with-irsa) for details.
 
-If you're using the Parseable Operator, set `serviceAccountName` under the `k8sConfig` section. Refer to a sample CR example [here](https://github.com/parseablehq/operator/blob/main/config/samples/parseable-persistent.yaml).
+If you're using the Parseable Operator, set `serviceAccountName` under the `k8sConfig` section. Set it for each role in the [Enterprise Operator example](/self-hosted/installation/distributed/kubernetes-operator#4-create-the-parseable-cluster) and omit the static access keys from the S3 Secret.
+
+</InstallStep>
+
+<InstallStep id="deployment-planning" number={2} title="Plan disk and sizing">
+
+<InstallSizing mode="distributed" />
+
+</InstallStep>
+
+<InstallStep id="load-balancing-and-tls" number={3} title="Configure TLS and load balancing">
+
+Use a Kubernetes Ingress with a trusted certificate, role-specific Services, and private pod endpoints. The deployment guide includes the matching manifest. For other runtimes, see the [AWS provider guide](/self-hosted/installation/providers/aws).
+
+</InstallStep>
+
+</InstallSteps>
+
+<InstallCards>
+  <InstallCard logo="helm" title="Helm with S3" href="/self-hosted/installation/distributed/kubernetes#option-b-amazon-s3" description="Configure the S3 Secret and apply the Enterprise chart." />
+  <InstallCard logo="kubernetes" title="Operator with S3" href="/self-hosted/installation/distributed/kubernetes-operator#amazon-s3" description="Configure the ParseableCluster and its service account." />
+  <InstallCard logo="docker" title="Docker on AWS" href="/self-hosted/installation/providers/aws#docker" description="Use a Linux EC2 host and EBS staging disk." />
+  <InstallCard logo="podman" title="Podman on AWS" href="/self-hosted/installation/providers/aws#podman" description="Use a rootless Linux host and durable staging." />
+</InstallCards>

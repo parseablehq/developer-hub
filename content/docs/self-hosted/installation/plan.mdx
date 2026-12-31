@@ -1,0 +1,68 @@
+---
+title: Plan an Enterprise deployment
+description: Choose a topology, size nodes and disks, and activate Parseable Enterprise.
+---
+
+## Choose a topology
+
+| Mode | Server roles | Durable storage | Use when |
+| --- | --- | --- | --- |
+| Distributed | Prism, ingestor, and querier run separately | One shared object store per cluster, plus reliable disk for each ingestor | You need independent scaling or high availability |
+| Standalone | One server handles ingestion, querying, Prism, PromQL, alerting, RBAC, and control APIs | A persistent filesystem or an object store, plus staging disk | You are evaluating Parseable or running a smaller workload |
+
+Standalone queries read local staging data for recent events. In distributed mode, queriers can reach ingestors for recent data and read committed Parquet files from the shared object store. See [Architecture](/architecture) and [High Availability](/key-concepts/high-availability).
+
+## Size compute and storage
+
+Use the documented [per-node sizing recommendations](/key-concepts/high-availability#high-availability) as a production starting point. The install examples use smaller resources for validation where noted.
+
+| Role | vCPU per node | Memory per node |
+| --- | ---: | ---: |
+| Prism | 16 | 32 GiB |
+| Querier | 16 | 32 GiB |
+| Ingestor | 8 | 16 GiB |
+| Index, when deployed | 16 | 32 GiB |
+
+1. Size ingestors for peak incoming traffic and the time they may need to buffer data when object storage is unavailable. Estimate staging capacity from peak bytes written to staging per second multiplied by the outage window in seconds. Leave headroom and validate the estimate with a representative load test.
+2. Size primary storage for retention. Measure daily committed bytes in object storage under representative traffic, then multiply by the retention period. Allow headroom for metadata and growth. Standalone local storage needs a persistent data disk sized the same way.
+3. Size queriers for query concurrency and scan volume. Budget separate space for hot-tier cache and query spill if enabled. Review the [hot-tier guide](/user-guide/smart-cache) and [query configuration](/self-hosted/configuration).
+4. For production load balancing, provision multiple ingestors and distribute replicas across failure domains. Keep a dedicated staging volume for each replica. Monitor staging usage, upload lag, query latency, and available space before increasing traffic.
+
+New clusters should start with an empty bucket or container. Keep one cluster's storage separate from other deployments. Provision and secure your backend using the [storage backend documentation](/self-hosted/installation/container-storage).
+
+## Activate Enterprise
+
+[Download Parseable Enterprise](https://www.parseable.com/download) for binary, container, or Kubernetes deployments. The download includes a one-year default license for up to 50 GB (50,000,000,000 bytes) of ingestion per month. The default license uses no key, license file, or license environment variables.
+
+1. Open the Prism console for a distributed cluster, or the standalone server console.
+2. Sign in with the administrator credentials configured during installation.
+3. For version 3.2.9 or later, activate the default license with a valid business email address before ingesting or querying. The server rejects invalid, disposable, and free-provider email addresses. Activation applies cluster-wide and persists across restarts.
+
+A forbidden response with reason `license not activated` indicates that activation is still required. For production plans above the free tier, contact [Parseable sales](mailto:sales@parseable.com).
+
+## Verify ingestion and query
+
+Use this check after activation. For distributed deployments use the **ingest** and **query** endpoints from [Load balancing and TLS](/self-hosted/installation/networking). For standalone, set both URLs to the same server. Use a test dataset and replace the hostname and username.
+
+```bash
+INGEST_URL=https://ingest.example.com
+QUERY_URL=https://query.example.com
+PARSEABLE_USER=your-admin-username
+
+curl --fail-with-body --user "$PARSEABLE_USER" \
+  --header 'X-P-Stream: install_smoke_test' \
+  --header 'Content-Type: application/json' \
+  --data '[{"message":"hello from Parseable"}]' \
+  "$INGEST_URL/api/v1/ingest"
+```
+
+Query the dataset with a time window that includes the event.
+
+```bash
+curl --fail-with-body --user "$PARSEABLE_USER" \
+  --header 'Content-Type: application/json' \
+  --data '{"query":"SELECT * FROM install_smoke_test LIMIT 10","startTime":"10m","endTime":"now"}' \
+  "$QUERY_URL/api/v1/query"
+```
+
+Confirm that the response contains the test event. See the [Query API](/api/v1/queryLogStream) for additional options.

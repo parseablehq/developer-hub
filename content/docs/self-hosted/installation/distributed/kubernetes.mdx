@@ -1,13 +1,22 @@
 ---
-title: Kubernetes
+title: Kubernetes with Helm
 ---
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 
-Install distributed Parseable Enterprise or OSS on Kubernetes with Helm. Enterprise deploys Prism, querier, and ingestor workloads. OSS deploys querier and ingestor workloads.
+Install distributed Parseable Enterprise on Kubernetes with Helm. This path deploys Prism, querier, and ingestor workloads with shared object storage.
 
-For Enterprise standalone with `local-store`, use the [standalone Kubernetes guide](/self-hosted/installation/standalone/kubernetes).
+After installation, see [Manage resources with Helm](/self-hosted/installation/kubernetes/helm#manage-resources-with-helm) to configure datasets, API keys, dashboards, and alerts.
 
-After installing either edition, use the [observability as code guide](/self-hosted/observability-as-code) to manage datasets, API keys, dashboards, and alerts with Helm.
+## Deployment options
+
+<InstallCards>
+  <InstallCard logo="cluster" title="Distributed Helm" href="#1-create-the-namespace" description="Deploy Prism, queriers, and ingestors with the Enterprise Helm chart." />
+  <InstallCard logo="kubernetes" title="Enterprise Operator" href="/self-hosted/installation/distributed/kubernetes-operator" description="Run the controller and manage node groups through Kubernetes." />
+</InstallCards>
+
+## Deploy by cloud provider
+
+<CloudInstallCards method="kubernetes" />
 
 ## Prerequisites
 
@@ -52,9 +61,17 @@ installation and replace `parseable` in the commands below with that namespace.
 
 Choose exactly one object store below. Replace every `<...>` placeholder in the selected option before running the command.
 
-The examples include `cluster.secret`, which Enterprise requires. For OSS, omit the `cluster.secret` line.
+Set the same strong, randomly generated cluster secret on all roles.
 
 After completing one option, continue to step 3.
+
+<InstallCards>
+  <InstallCard logo="minio" title="MinIO" href="#option-a-minio" description="Use an S3-compatible store for a test cluster." />
+  <InstallCard logo="aws" title="Amazon S3" href="#option-b-amazon-s3" description="Connect a dedicated S3 bucket." />
+  <InstallCard logo="gcs" title="Google Cloud Storage" href="#option-c-google-cloud-storage" description="Mount a Google service-account key." />
+  <InstallCard logo="azure" title="Azure Blob Storage" href="#option-d-azure-blob-storage" description="Connect a container with the storage account credentials." />
+  <InstallCard logo="railway" title="Railway Buckets" href="#option-e-railway-buckets" description="Use a Railway Bucket from your own cluster." />
+</InstallCards>
 
 ### Option A: MinIO
 
@@ -103,9 +120,9 @@ s3.access.key=minioadmin
 s3.secret.key=minioadmin
 s3.region=us-east-1
 s3.bucket=parseable
-username=admin
-password=admin
-cluster.secret=$(openssl rand -hex 8)
+username=replace-with-admin-username
+password=replace-with-strong-password
+cluster.secret=$(openssl rand -hex 32)
 EOF
 ```
 
@@ -115,7 +132,9 @@ EOF
   that match your MinIO deployment.
 </Callout>
 
-Use `s3-store` in the values file for your edition.
+Use `s3-store` in the values file.
+
+[Continue to create the Kubernetes Secret](#3-create-the-kubernetes-secret).
 
 ### Option B: Amazon S3
 
@@ -123,24 +142,26 @@ Create a file named `parseable-env-secret` using the bucket, region, access key,
 
 ```bash
 cat << EOF > parseable-env-secret
-username=admin
-password=admin
+username=replace-with-admin-username
+password=replace-with-strong-password
 s3.url=<s3.url>
 s3.access.key=<s3.access.key>
 s3.secret.key=<s3.secret.key>
 s3.bucket=<s3.bucket>
 s3.region=<s3.region>
-cluster.secret=$(openssl rand -hex 8)
+cluster.secret=$(openssl rand -hex 32)
 EOF
 ```
 
 <Callout type="info">
   Using Amazon EKS IRSA with Helm chart `3.0.1` or later? Omit `s3.access.key`
   and `s3.secret.key` and configure the Parseable ServiceAccount instead. Follow the
-  [S3 IRSA guide](/self-hosted/storage-targets/aws-s3#kubernetes-with-irsa).
+  [S3 IRSA guide](/self-hosted/installation/container-storage#kubernetes-with-irsa).
 </Callout>
 
-Use `s3-store` in the values file for your edition.
+Use `s3-store` in the values file.
+
+[Continue to create the Kubernetes Secret](#3-create-the-kubernetes-secret).
 
 ### Option C: Google Cloud Storage
 
@@ -148,11 +169,11 @@ Create a file named `parseable-env-secret` using the bucket details provided by 
 
 ```bash
 cat << EOF > parseable-env-secret
-username=admin
-password=admin
+username=replace-with-admin-username
+password=replace-with-strong-password
 gcs.url=<gcs.url>
 gcs.bucket=<gcs.bucket>
-cluster.secret=$(openssl rand -hex 8)
+cluster.secret=$(openssl rand -hex 32)
 EOF
 ```
 
@@ -162,7 +183,9 @@ Keep the service-account JSON file ready. You will create its Kubernetes Secret 
 The service-account JSON file is a credential. Store it securely and never commit it to source control.
 </Callout>
 
-Use `gcs-store` in the values file for your edition.
+Use `gcs-store` in the values file.
+
+[Continue to create the Kubernetes Secret](#3-create-the-kubernetes-secret).
 
 ### Option D: Azure Blob Storage
 
@@ -170,17 +193,27 @@ Create a file named `parseable-env-secret` using the storage account, container,
 
 ```bash
 cat << EOF > parseable-env-secret
-username=admin
-password=admin
+username=replace-with-admin-username
+password=replace-with-strong-password
 azr.access_key=<azr.access_key>
 azr.account=<azr.account>
 azr.container=<azr.container>
 azr.url=<azr.url>
-cluster.secret=$(openssl rand -hex 8)
+cluster.secret=$(openssl rand -hex 32)
 EOF
 ```
 
-Use `blob-store` in the values file for your edition.
+Use `blob-store` in the values file.
+
+[Continue to create the Kubernetes Secret](#3-create-the-kubernetes-secret).
+
+### Option E: Railway Buckets
+
+For an external cluster, provision a Railway Bucket and use the read/write credentials from its Credentials tab. Start with the [Amazon S3 option](#option-b-amazon-s3), replace the endpoint, region, bucket name, and access keys with the Railway values, and keep `s3-store`. For the endpoint, use the base HTTPS URL shown by Railway.
+
+Railway Buckets require virtual-hosted addressing. In the values file, add `P_S3_PATH_STYLE: "false"` under each role’s `env` block for `distributed.ingestor`, `distributed.querier`, and `distributed.prism`.
+
+[Continue to create the Kubernetes Secret](#3-create-the-kubernetes-secret).
 
 </Step>
 <Step>
@@ -215,7 +248,7 @@ rm parseable-env-secret
 
 ## 4. Add the Parseable Helm repository
 
-OSS and Enterprise Kubernetes deployments use the shared Helm chart from [`parseablehq/helm-charts`](https://github.com/parseablehq/helm-charts). There is no separate Helm chart in the Enterprise repository.
+Use the published Helm chart from [`parseablehq/helm-charts`](https://github.com/parseablehq/helm-charts).
 
 ```bash
 helm repo add parseable https://charts.parseable.com
@@ -230,11 +263,7 @@ Confirm that the chart version is `3.2.8` or later.
 
 ## 5. Create the values file
 
-Choose your Parseable edition.
-
-### Enterprise
-
-Run:
+Save the following values for the Enterprise cluster.
 
 ```bash
 cat <<'EOF' > parseable-values.yaml
@@ -257,7 +286,7 @@ parseable:
     enabled: true
     image:
       repository: quay.io/parseablehq/parseable-enterprise
-      tag: "latest"
+      tag: "v3.2.10"
       pullPolicy: IfNotPresent
 
   distributed:
@@ -323,89 +352,11 @@ Set `parseable.store.type` for the object store from step 2 and replace each `<s
 To enable OIDC, add the variables under `parseable.distributed.prism.env`. See
 the [OIDC guide](/user-guide/openid).
 
-### OSS
+### Disk and sizing
 
-Run:
+Use the example resource values for validation. For production, use a durable CSI StorageClass for each ingestor staging claim. Choose zone and attachment behavior that lets the disk be reattached after a node failure.
 
-```bash
-cat <<'EOF' > parseable-values.yaml
-parseable:
-  deploymentMode: distributed
-
-  image:
-    repository: quay.io/parseablehq/parseable
-    tag: ""
-    pullPolicy: IfNotPresent
-
-  store:
-    # MinIO and Amazon S3: s3-store
-    # Google Cloud Storage: gcs-store
-    # Azure Blob Storage: blob-store
-    type: s3-store
-    secretName: parseable-env-secret
-    # Google Cloud Storage only: uncomment this block.
-    # gcsCredentials:
-    #   secretName: parseable-gcs-key
-    #   secretKey: key.json
-    #   mountPath: /var/secrets/google
-
-  distributed:
-    ingestor:
-      replicas: 1
-      env:
-        RUST_LOG: warn
-      resources:
-        requests:
-          cpu: 1
-          memory: 512Mi
-        limits:
-          cpu: 2
-          memory: 2Gi
-      persistence:
-        staging:
-          enabled: true
-          storageClass: <storage-class>
-          accessMode: ReadWriteOnce
-          size: 5Gi
-
-    querier:
-      replicas: 1
-      env:
-        RUST_LOG: warn
-      resources:
-        requests:
-          cpu: 1
-          memory: 512Mi
-        limits:
-          cpu: 2
-          memory: 2Gi
-EOF
-```
-
-Set `parseable.store.type` for the selected object store. For Google Cloud Storage, uncomment `parseable.store.gcsCredentials`. OSS does not use `cluster.secret`, so omit that line when creating `parseable-env-secret` in step 2.
-
-Render the values file for your edition before installing it.
-
-Enterprise:
-
-```bash
-helm template parseable parseable \
-  --repo https://charts.parseable.com \
-  --namespace parseable \
-  --values ./parseable-values.yaml
-```
-
-OSS:
-
-```bash
-helm template parseable parseable \
-  --repo https://charts.parseable.com \
-  --namespace parseable \
-  --values ./parseable-values.yaml
-```
-
-This catches invalid storage combinations before anything is created in the
-cluster.
+<InstallSizing mode="distributed" />
 
 ### Storage behavior
 
@@ -420,20 +371,16 @@ cluster.
 
 ## 6. Install Parseable
 
-### Enterprise
+Render the pinned chart first to check the selected store, image, and generated workloads.
 
 ```bash
-helm upgrade --install parseable parseable \
-  --repo https://charts.parseable.com \
-  --namespace parseable \
-  --values ./parseable-values.yaml \
-  --wait --timeout 10m
+helm template parseable parseable/parseable --version 3.2.10 \
+  --namespace parseable --values ./parseable-values.yaml > parseable-rendered.yaml
 ```
-
-### OSS
 
 ```bash
 helm upgrade --install parseable parseable/parseable \
+  --version 3.2.10 \
   --namespace parseable \
   --values ./parseable-values.yaml \
   --wait --timeout 10m
@@ -456,23 +403,11 @@ The ingestor and querier pods should be `Running`. Enterprise also runs a Prism 
 
 ## 8. Access Parseable
 
-### Enterprise
-
-Forward the Prism service:
+Forward the Prism service for a local check:
 
 ```bash
 kubectl port-forward \
   service/parseable-prism-service 8000:80 \
-  --namespace parseable
-```
-
-### OSS
-
-Forward the querier service:
-
-```bash
-kubectl port-forward \
-  service/parseable-querier-service 8000:80 \
   --namespace parseable
 ```
 
@@ -487,9 +422,18 @@ http://parseable-ingestor-service.parseable.svc.cluster.local
 </Step>
 <Step>
 
-## 9. Troubleshooting
+## 9. Configure load balancing and TLS
 
-Check events, then inspect the workloads for your edition. Prism applies only to Enterprise.
+<InstallIngress method="helm" />
+
+Once HTTPS is working, [activate Enterprise](/self-hosted/installation/plan#activate-enterprise) and run the [ingestion and query check](/self-hosted/installation/plan#verify-ingestion-and-query).
+
+</Step>
+<Step>
+
+## 10. Troubleshooting
+
+Check events, then inspect the Enterprise workloads.
 
 ```bash
 kubectl get events --namespace parseable --sort-by=.lastTimestamp
@@ -505,4 +449,3 @@ kubectl logs statefulset/parseable-ingestor --namespace parseable
 
 </Step>
 </Steps>
-

@@ -1,0 +1,59 @@
+---
+title: Observability
+---
+
+import { IconActivityHeartbeat, IconGauge, IconSql, IconDashboard, IconBellRinging, IconBrain, IconListDetails, IconTimeline } from '@tabler/icons-react';
+
+Query, visualize, and monitor telemetry with Parseable’s observability tools.
+
+<Cards className="feature-cards">
+
+<Card href="/user-guide/apm" icon={<IconActivityHeartbeat aria-hidden="true" />} title='APM'>
+Use a service map and RED analysis to find affected services, inspect traces, and correlate requests with logs.
+</Card>
+
+<Card href="/user-guide/logs#event-details" icon={<IconListDetails aria-hidden="true" />} title="Log event details">
+Search grouped attributes, copy raw JSON, and inspect related traces on Enterprise log datasets.
+</Card>
+
+<Card href="/user-guide/traces#traces-view" icon={<IconTimeline aria-hidden="true" />} title="Trace duration heatmap">
+Explore the full filtered population of traces, error spans, or spans. Select a heatmap cell to narrow the time and duration.
+</Card>
+
+<Card href="/user-guide/promql" icon={<IconGauge aria-hidden="true" />} title='PromQL'>
+Native PromQL support with Grafana Prometheus data source for seamless visualization.
+</Card>
+
+<Card href="/user-guide/sql-editor" icon={<IconSql aria-hidden="true" />} title='SQL Editor'>
+Write and execute SQL queries to analyze your telemetry data with a powerful query editor.
+</Card>
+
+<Card href="/user-guide/dashboards" icon={<IconDashboard aria-hidden="true" />} title='Dashboards'>
+Create customizable dashboards to visualize your telemetry data and gain insights at a glance.
+</Card>
+
+<Card href="/user-guide/alerting" icon={<IconBellRinging aria-hidden="true" />} title='Alerting'>
+Set up real-time alerts to notify you of important events or anomalies in your telemetry data.
+</Card>
+
+<Card href="/user-guide/log-iq" icon={<IconBrain aria-hidden="true" />} title='Log IQ'>
+Transform unstructured logs into structured JSON data for easier querying, searching, and visualization.
+</Card>
+
+<Card href="/enterprise/distributed-promql" icon={<IconGauge aria-hidden="true" />} title="Distributed PromQL">
+Run PromQL across query workers in a distributed cluster.
+</Card>
+
+<Card href="/enterprise/reports" icon={<IconDashboard aria-hidden="true" />} title="Reports">
+Create reports from a dashboard or prompt, schedule email delivery, and export runs.
+</Card>
+
+<Card href="/enterprise/automatic-schema-detection" icon={<IconSql aria-hidden="true" />} title="Automatic schema detection">
+Infer a static dataset schema from sample JSON.
+</Card>
+
+<Card href="/user-guide/dashboards#dashboard-templates" icon={<IconDashboard aria-hidden="true" />} title="Dashboard templates">
+Preview and import a starter dashboard from the Template Gallery.
+</Card>
+
+</Cards>

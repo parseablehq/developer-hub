@@ -1,0 +1,14 @@
+---
+title: Kubernetes with the Operator on Azure
+description: Set up AKS, configure object storage and disk, and validate Parseable Enterprise.
+---
+
+import { MethodInstallation } from "@/components/MethodInstallation";
+
+Install Parseable Enterprise on AKS with the Enterprise Operator. This guide uses an external S3-compatible bucket by default and configures persistent staging and HTTPS for separate Prism, query, and ingestion roles.
+
+This Operator path requires S3-compatible storage. If you want to use Azure Blob Storage, select the [Azure Helm guide](/self-hosted/installation/guides/azure/kubernetes-helm).
+
+## Installation steps
+
+<MethodInstallation provider="azure" method="operator" mode="distributed" />

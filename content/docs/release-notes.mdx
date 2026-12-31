@@ -22,7 +22,7 @@ Parseable v3.2.10 adds Enterprise reporting and reusable row-level security, ric
 ### Improvements
 
 - **Configurable dataset formats:** Deployments can select a registered user-dataset storage format with `--data-format` or `P_DATA_FORMAT`, while OSS defaults to Parquet.
-- <EnterpriseBadge /> **Available LLM model filtering:** Enterprise model listings now include only models currently discovered from each configured provider and omit empty provider configurations.
+- <EnterpriseBadge /> **Available LLM filtering:** Enterprise model listings now include only models currently discovered from each configured provider and omit empty provider configurations.
 - <EnterpriseBadge /> **Faster distributed top-K queries:** Limited sorted Enterprise queries can apply top-K processing on remote query nodes before returning results.
 - **Richer distribution interactions:** Log, trace, and grouped distribution charts now provide detailed bucket tooltips and support applying time, category, status, or group filters from selected segments.
 - **Persistent dashboard variables:** Saving a dashboard now stores active variable selections as defaults, including string-array defaults for multi-value selections.
@@ -64,7 +64,7 @@ Parseable v3.2.9 adds stronger query resource controls, new authentication and a
 
 - **Memory-aware query admission:** Queries now use configurable concurrency and memory-aware admission controls, with cancellation on client disconnects and one exclusive retry for eligible non-streaming memory failures.
 - **Authoritative OIDC role synchronization:** Administrators can optionally make provider group roles authoritative at each OIDC login instead of retaining roles previously assigned in Parseable.
-- **Query cancellation controls:** Running SQL and PromQL queries can now be cancelled directly from their editors.
+- **Query cancellation controls:** Running SQL and PromQL queries can now be canceled directly from their editors.
 - **Latest-first limited queries:** Eligible bounded event queries with a limit and no explicit ordering now return the latest rows first by default.
 - **In-product release highlights:** A new What's new drawer presents release highlights, documentation links, and current-version status.
 - <EnterpriseBadge /> **Default license activation:** New Enterprise default licenses can require administrator activation with a valid business email before ingestion and queries are available.
@@ -162,7 +162,7 @@ Parseable v3.2.7 adds new visualizations, persistent user preferences, improved 
 - **Persistent user preferences:** Save user-level settings such as default timezone and restore them across sessions.
 - **Alert portability and stable IDs:** Import or export alerts feature added to alerts.
 - **Flexible API key management:** Supply custom API key values, update key names or values, filter keys by multiple privileges (used in MCP connect), and create writer or ingestor keys directly (used in onboarding flow).
-- <EnterpriseBadge /> **License management experience:** Upload license file via UI instead of setting the envs for license json and signature files, hence updating the cluster with new license without restarting the cluster.
+- <EnterpriseBadge /> **License management:** Upload the license file in the UI to update the cluster without restarting it or setting environment variables for the license JSON and signature files.
 - **Unified settings navigation:** Access general, access-management, agent, billing, license, and cluster settings unified in one place.
 - **Find in data:** Perform text search within the loaded data to locate matching values faster during investigation.
 - **Resilient stream deletion:** Stream deletion now runs asynchronously and resumes safely after service restarts.
@@ -254,7 +254,7 @@ Instead of looking at disconnected logs or traces, you can follow the agent work
 
 #### Log context
 
-Logs now include a **Log context** view in Prism. From any log row, open the row actions menu and choose **Show context** to see the records around that exact line. This helps when an error log does not explain enough on its own, because you can quickly check what happened before and after it, adjust the surrounding time window, jump back to the referenced line, and apply filters while staying in the same investigation.
+Logs now include a **Log context** view in Prism. From any log row, open the row actions menu and choose **Show context** to see the records around that exact line. Use this view to see what happened before and after an error. You can adjust the time window, return to the referenced line, or apply filters within the same investigation.
 
 #### Prism UI refresh
 
@@ -397,15 +397,15 @@ We have unlocked a new dimension of observability with the introduction of the *
 * **Enhanced Navigation:** We added intuitive breadcrumbs to the Traces Span detail sheet, allowing for seamless navigation through complex span hierarchies.
 * **OpenTelemetry Standardization:** Trace field names for events and links have been updated to align strictly with OpenTelemetry standards, ensuring consistent data ingestion and better interoperability.
 
-![](./release-notes/static/trace-1.png)
-![](./release-notes/static/trace-2.png)
+![Trace view showing related spans](./release-notes/static/trace-1.png)
+![Span details in the trace view](./release-notes/static/trace-2.png)
 
 ### 2. Metrics View
 The Metrics experience has been overhauled to provide deeper insights and a more fluid user experience.
 * **Data Consistency:** Attribute field names have been standardized across all metric types, simplifying queries and ensuring consistency across your data.
 
-![](./release-notes/static/metrics-1.png)
-![](./release-notes/static/metrics-2.png)
+![Metrics Explorer overview](./release-notes/static/metrics-1.png)
+![Metric query results in Metrics Explorer](./release-notes/static/metrics-2.png)
 
 ### 3. Keystone Integration with Alerts
 We are bringing AI-native capabilities closer to your incident response workflow. Keystone is now tightly integrated with the alerting system.
@@ -438,19 +438,19 @@ The alerting engine has been optimized for performance and better context.
 
 September 22, 2025
 
-We're excited to announce Parseable v2.4.3. This release was focussed on improving the user experience of using SQL via our SQL editor. 
+We're excited to announce Parseable v2.4.3. This release improves the experience of writing SQL in the SQL Editor.
 
-###  New SQL editor
+### New SQL editor
 
 The SQL editor has a new sidebar to showcase all the columns and their types for fast lookups. After the query is run and results are available, you can now use the chart view customization options and add these charts to dashboards directly.
 
-AI assistant, saved queries are now rearranged to the right side of the screen for better visibility and access.
+The AI assistant and saved queries now appear on the right side of the editor.
 
 ![Dashboard SQL Chart Builder](./release-notes/static/chart-builder-new.png)
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/VjwFONGGqaE?si=hMkSWfwGWmfb4HfY" title="YouTube video player" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
+<YouTubeEmbed src="https://www.youtube.com/embed/VjwFONGGqaE?si=hMkSWfwGWmfb4HfY" title="Parseable SQL Editor walkthrough" />
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/O_lyg-0wBFY?si=FdfyUFnVs1zkHiql" title="YouTube video player" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
+<YouTubeEmbed src="https://www.youtube.com/embed/O_lyg-0wBFY?si=FdfyUFnVs1zkHiql" title="SQL Editor and charts walkthrough" />
 
 ### Create alerts from Dashboard
 
@@ -484,7 +484,13 @@ August 18, 2025
 
 We're thrilled to announce Parseable v2.4.1, packed with powerful new features that enhance monitoring, visualization, and data ingestion capabilities. This release introduces advanced alerting mechanisms, expanded dashboard visualization options, and native Protocol Buffer support.
 
+<div className="docs-heading-with-badge">
+
 ### 1. Advanced Alert Types
+
+<OfferingPills cloud enterprise />
+
+</div>
 
 Building on our alerting capabilities, v2.4.1 introduces three sophisticated alert types to help you proactively monitor your systems. [Learn more about Alerts](/user-guide/alerting)
 
@@ -496,16 +502,12 @@ Building on our alerting capabilities, v2.4.1 introduces three sophisticated ale
 
 **Anomaly Detection** 
 
-<OfferingPills cloud enterprise className="mb-4" />
-
 - Leverage machine learning to automatically identify unusual patterns.
 - No manual threshold configuration required.
 - Detects deviations from normal behavior patterns.
 - Reduces alert fatigue by focusing on genuine anomalies.
 
-**Forecasting Alerts**
-
-<OfferingPills cloud enterprise className="mb-4" />
+**Forecasting Alerts** <OfferingPills cloud enterprise className="ms-1.5 align-middle" />
 
 - Predict future metric values based on historical trends.
 - Alert on expected limit violations before they occur.
@@ -545,9 +547,13 @@ Expand your data visualization capabilities with four new chart types. [Learn mo
 - Threshold-based color coding
 - Responsive design for all screen sizes
 
+<div className="docs-heading-with-badge">
+
 ### 3. Protocol Buffer (Protobuf) Support
 
-<OfferingPills cloud enterprise className="mb-4" />
+<OfferingPills cloud enterprise />
+
+</div>
 
 Native support for Protocol Buffer format significantly improves data ingestion efficiency:
 
@@ -591,9 +597,13 @@ July 22, 2025
 
 It’s that time again, a new Parseable release, and this one’s big. We’re moving up from v2.3.x to v2.4.0. Read on for all the highlights, new features, and tips to get the most out of v2.4.0
 
+<div className="docs-heading-with-badge">
+
 ### 1. AI Powered Summarization
 
-<OfferingPills cloud enterprise className="mb-4" />
+<OfferingPills cloud enterprise />
+
+</div>
 
 We're excited to introduce AI-powered summarization, a powerful new feature designed to simplify data analysis and debugging in Parseable.
 
@@ -603,13 +613,13 @@ We're excited to introduce AI-powered summarization, a powerful new feature desi
 
 - Click on `Summarize my data` to automatically generate a concise overview of your data.
 
-![](./release-notes/static/summarize-homepage.png)
+![Dataset summary generated in Parseable](./release-notes/static/summarize-homepage.png)
 
 - The AI identifies key patterns, anomalies, and potential faults in your dataset.
 
 - Receive actionable recommendations and SQL queries to drill deeper into specific issues directly from the summary.
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/mKjn_uNLZV0?si=J2A1SmWiQERsalMs" title="YouTube video player" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
+<YouTubeEmbed src="https://www.youtube.com/embed/mKjn_uNLZV0?si=J2A1SmWiQERsalMs" title="Dataset summarization walkthrough" />
 
 **Benefits:**
 
@@ -639,9 +649,13 @@ GROUP BY host
 ORDER BY error_count DESC;
 ```
 
+<div className="docs-heading-with-badge">
+
 ### 2. User Groups
 
-<OfferingPills cloud enterprise className="mb-4" />
+<OfferingPills cloud enterprise />
+
+</div>
 
 We’ve added **User Groups** to Parseable’s RBAC system to make access management enterprise ready.
 
@@ -663,7 +677,7 @@ We’ve added **User Groups** to Parseable’s RBAC system to make access manage
 
 - Ingestor: Can only be assigned at the dataset level (for managing ingest operations).
 
-![](./release-notes/static/rbac.png)
+![Role-based access controls in Parseable](./release-notes/static/rbac.png)
 
 
 **Benefits:**
@@ -686,7 +700,7 @@ Say your SRE team needs full write access to all logs, while support staff shoul
 
 Dashboards are here! Now you can visualize your data in Parseable, your way.
 
-![](./release-notes/static/dashboards.png)
+![Dashboards workspace in Parseable](./release-notes/static/dashboards.png)
 
 **How It Works:**
 
@@ -698,7 +712,7 @@ Dashboards are here! Now you can visualize your data in Parseable, your way.
 
 - **Chart Builder Flow:** Choose your chart type: Timeseries, Line, Bar, or Area.
 
-![](./release-notes/static/chart-builder.png)
+![Visual chart builder in Parseable](./release-notes/static/chart-builder.png)
 
   - Select the dataset you want to visualize.
 
@@ -734,8 +748,8 @@ Dashboards are here! Now you can visualize your data in Parseable, your way.
 ### 4. All-New Onboarding Wizard 
 
 Getting started with Parseable just got a whole lot easier. With this release, we’ve overhauled the first-time user experience:
-![](./release-notes/static/onboarding.png)
-![](./release-notes/static/onboarding-complete.png)
+![Parseable onboarding wizard](./release-notes/static/onboarding.png)
+![Completed Parseable onboarding](./release-notes/static/onboarding-complete.png)
 
 **How It Works:**
 
@@ -778,15 +792,19 @@ We’re excited to roll out Parseable **v2.3.5**, a release packed with features
 **What’s new?**
 You can now filter and group logs directly from the log explorer using a flexible, built-in filter panel. Not only can you **filter logs by any field** (e.g., `service=payments`, `env=prod`), you can also **group them by any field** to spot patterns and outliers fast.
 
-![](./release-notes/static/filter.png)
+![Filter panel in the log explorer](./release-notes/static/filter.png)
 
 **How it works:**
 
-* **Build a filter:** Type in the filter panel just like a search box—e.g., `status=error AND region=us-west-2`.
-* **Add a group by:** Instantly group results by `error_code` or `user_id` to see which issues are most frequent or which users are affected.
-![](./release-notes/static/group-by.png)
-* **Save filter views:** Liked what you built? Click “Save to Library” and name the view (e.g., `Payments Errors Last Week`). Next time, just apply it from the Library to debug similar issues—no more rebuilding filters from scratch.
-![](./release-notes/static/library.png)
+**Build a filter.** Enter a filter such as `status=error AND region=us-west-2`.
+
+**Group results.** Group by `error_code` or `user_id` to see the most frequent issues or affected users.
+
+![Grouping logs by a field](./release-notes/static/group-by.png)
+
+**Save a view.** Select **Save to Library** and name the view, for example, `Payments Errors Last Week`. Open it from the library to reuse those filters when debugging a similar issue.
+
+![Saved log views in the library](./release-notes/static/library.png)
 
 **Example:**
 Troubleshooting an incident in the `payments` service?
@@ -801,9 +819,13 @@ Troubleshooting an incident in the `payments` service?
 * The panel is as easy as typing, no complex query syntax required.
 * Perfect for SREs and devs who want fast, repeatable root cause analysis.
 
+<div className="docs-heading-with-badge">
+
 ### 2. **AI-Powered Forecasts—Now Available for Filters**
 
-<OfferingPills cloud enterprise className="mb-4" />
+<OfferingPills cloud enterprise />
+
+</div>
 
 We’ve extended our **AI-based ingestion forecasting** to work with *any* filter you apply. This means you can select a filtered view (e.g., just logs for a specific team or region) and get **automatic predictions** for future log volumes based on your selection.
 
@@ -822,7 +844,7 @@ You can now see detailed stats for any field in your telemetry, right in the UI.
 * **Frequency/occurrence** of each value (e.g., how many times did `status=error` appear?)
 * **Order and drill down**: Click any value to instantly filter logs to just that slice.
 
-![](./release-notes/static/stats.png)
+![Field statistics with values and frequencies](./release-notes/static/stats.png)
 
 **Example:**
 Investigating API failures?
@@ -833,7 +855,7 @@ Investigating API failures?
 
 Here's a demo video showcasing the filters feature: 
 
-<YouTubeEmbed videoId="btme5j9kzKY" />
+<YouTubeEmbed src="https://www.youtube.com/embed/btme5j9kzKY" title="Parseable log filters walkthrough" />
 
 ### 4. **Multi-Role Support for OIDC Users**
 
@@ -902,7 +924,7 @@ Even seasoned users benefit when dealing with complex joins, window functions, o
 
 In high-pressure situations, like an ongoing incident, the AI assistant acts as a query co-pilot. It reduces cognitive load, speeds up iteration, and lowers the risk of human error when time is critical. And because you can configure your preferred LLM in the settings, teams can balance performance, compliance, and cost based on their stack.
 
-![](./release-notes/static/generate-with-ai.png)
+![Generating a SQL query from a prompt](./release-notes/static/generate-with-ai.png)
 
 ### Chat History
 
@@ -910,7 +932,7 @@ Every prompt and response is automatically saved. Click the "History" tab in the
 
 This is especially useful during incident retrospectives or recurring analytics, you'll never lose a good query again.
 
-![](./release-notes/static/chat-history.png)
+![Chat history in the SQL assistant](./release-notes/static/chat-history.png)
 
 ### The Library (Saved SQL, Now Smarter)
 
@@ -923,7 +945,7 @@ With Parseable 2.3.0, saved SQL queries live in the new Library. You can now:
 
 The library is your personal or team-wide knowledge base for telemetry insights.
 
-![](./release-notes/static/query-library.png)
+![Saved queries in the SQL library](./release-notes/static/query-library.png)
 
 ### Failed Query? Let AI Fix It
 
@@ -931,7 +953,7 @@ Let's say you're investigating a sudden spike in latency reported by your alerti
 
 "Fix with AI"
 
-![](./release-notes/static/fix.png)
+![Fix with AI in the SQL editor](./release-notes/static/fix.png)
 
 The assistant returns a corrected version using the correct percentile function and known schema fields, saving minutes or even hours of digging through docs and schema dumps.
 
@@ -941,7 +963,7 @@ This turns errors into learning moments and lets you recover faster in the middl
 
 Ever wish you could see into the future of your observability pipeline? Along with AI assisted SQL queries, now you can forecast the future ingestion load, with Parseable's new forecasting for log ingestion.
 
-![](./release-notes/static/forecast.png)
+![Forecast of future log ingestion](./release-notes/static/forecast.png)
 
 What this means for you:
 
@@ -964,7 +986,7 @@ Whether you're scaling infrastructure or just want to avoid surprises, forecasti
 
 ### Enhancements
 
-- SQL editor visualisation - SQL editor page allows slicing and dicing data exactly as you wish. We now added visualisation capabilities to the SQL editor. After running a query, you can either inspect the raw rows or quickly switch to a visual chart for better pattern recognition.
+- SQL Editor visualization: The SQL Editor can visualize query results. After running a query, you can either inspect the raw rows or quickly switch to a visual chart for better pattern recognition.
 
 - Home chart improvements - Landing page shows a high level overview of your Parseable instance. We have now enhanced the overview section with deeper insights into total ingestion, compression and storage details.
 
@@ -974,7 +996,7 @@ Whether you're scaling infrastructure or just want to avoid surprises, forecasti
 
 ### Enterprise updates
 
-- Schema detection improvements: Parseable Enterprise edition supports automatic schema detection. The server identifies formats sent by a client when a header is set. Server also validates if the format is actually the same as set by header. This allows a consistent experience on the server side - so users can reliably build dashboards, alerts and other visualisations without being concerned about an offending client.
+- Schema detection improvements: Parseable Enterprise edition supports automatic schema detection. The server identifies formats sent by a client when a header is set. The server also verifies that the data matches the format named in the header. This allows a consistent experience on the server side - so users can reliably build dashboards, alerts, and other visualizations without being concerned about an offending client.
 
 - In some cases where the format doesn’t match the header specified, we now added support for a column that marks this result. You can now decide to use the mismatched data or not based on the value of p_format_verified.
 

@@ -101,7 +101,7 @@ interface OfferingPillsProps {
 
 export function OfferingPills({ cloud = false, enterprise = false, beta = false, className = '' }: OfferingPillsProps) {
   return (
-    <div className={`inline-flex gap-1.5 ${className}`}>
+    <span className={`inline-flex gap-1.5 ${className}`}>
       {cloud && <ProBadge />}
       {enterprise && <EnterpriseBadge />}
       {beta && (
@@ -109,6 +109,6 @@ export function OfferingPills({ cloud = false, enterprise = false, beta = false,
           Beta
         </span>
       )}
-    </div>
+    </span>
   );
 }

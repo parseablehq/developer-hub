@@ -1,15 +1,14 @@
 ---
 title: Reports
 description: Create, schedule, deliver, and manage manual and intelligent reports in Parseable Enterprise.
+offerings: [enterprise]
 ---
-
-<OfferingPills enterprise className="mb-4" />
 
 Reports turn dashboards and observability data into shareable, repeatable documents. Open the Reports workspace at `/reports` to create reports, run them on demand, review previous runs, and configure delivery.
 
 ## Report types
 
-### Manual reports
+### Dashboard reports [#manual-reports]
 
 Manual reports use an existing dashboard as their source. You can include the entire dashboard or select specific sections and charts, provide fixed dashboard variable values, and choose the time range evaluated for each run.
 
@@ -17,23 +16,22 @@ Parseable preserves the selected tile definitions and layout. Supported charts r
 
 You can optionally add an AI-generated summary by selecting a configured LLM and model.
 
-### Intelligent reports
+### Prompt reports [#intelligent-reports]
 
 Intelligent reports use a prompt, a configured LLM, and a model to generate a report containing narrative and charts. Each run refreshes the report content and chart data.
 
-An intelligent report can run once immediately or follow a schedule.
+The **Prompt** source can be sent immediately or scheduled.
 
 ## Create a report
 
-1. Open **Reports** at `/reports`.
-2. Select **Create report** and choose **Manual** or **Intelligent**.
-3. Configure the report source:
-   - For a manual report, select a dashboard and optionally limit the report to specific sections or charts.
-   - For an intelligent report, enter a prompt and select an LLM and model.
-4. Configure the time range, schedule, and delivery options.
-5. Save the report.
+1. Open **Reports** from the sidebar and select **Create report** (<UiIcon name="plus" />).
+2. Under **Source**, choose **Dashboard** or **Prompt**.
+   - For **Dashboard**, select a dashboard and set **Time interval**. You can turn on **Add AI summary**.
+   - For **Prompt**, describe what the report should cover or choose a suggestion.
+3. Under **Send to**, enter each email recipient and select **Add**. Under **Send as**, choose **PDF attachment**, **Inline email**, or **PDF attachment + inline email**.
+4. Review the **Preview**. Choose **Send now** (<UiIcon name="send" />) for immediate delivery, or open **Schedule** (<UiIcon name="calendar" />) to select a preset or **Pick a date, time or repeat**.
 
-Manual reports require a schedule. An active report configured to start now generates its first run immediately. An unscheduled intelligent report runs once immediately. Disabled reports do not run until they are activated.
+Disabled reports do not run until they are activated.
 
 ## Time ranges
 
@@ -52,11 +50,11 @@ Running a report manually does not consume or move its next scheduled occurrence
 
 ## Delivery
 
-Reports support email and Slack delivery.
+Use **Email** to configure delivery in the **Create report** form. The **Slack** tab is currently disabled.
 
 ### Email
 
-Email delivery requires an [SMTP connector](/docs/integrations/alerting/email). A report can have up to 50 valid email recipients and supports these formats:
+Before sending a report, an Enterprise administrator must configure and enable the [email connector](/integrations/alerting/email#enterprise-email-connector) under **Settings** → **Connectors** → **Email**. The connector supports Gmail, Microsoft 365, Resend, and custom SMTP. When editing a connection, **Test & save changes** sends a test message to the address you enter before saving. A report can have up to 50 valid email recipients and supports these formats:
 
 - `pdf`: attach a PDF document.
 - `inline`: include a rendered image in the email.
@@ -69,6 +67,8 @@ Slack delivery requires an HTTPS incoming webhook hosted on `hooks.slack.com` or
 Configure `P_REPORT_VIEW_BASE_URL` so notifications link to the externally reachable Parseable UI. Parseable falls back to `P_ORIGIN_URI` when this variable is not set.
 
 ## Run history
+
+Use **My Reports**, **All Reports**, or **Favorites** to find a report, then open its row. The header shows the last run and provides **Export** (<UiIcon name="download" />) and **Run now** (<UiIcon name="play" />). To open an earlier result, choose **More actions** (<UiIcon name="dots" />) → **Run history** and select a run. This menu also includes **Edit report** and **Disable report**.
 
 Each report keeps a run history with its generated document and available artifacts. A run can have one of these statuses:
 

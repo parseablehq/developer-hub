@@ -1,8 +1,7 @@
 ---
 title: Agent Observability
+offerings: [cloud, enterprise]
 ---
-
-<OfferingPills cloud enterprise className="mb-4" />
 
 Agents are already becoming part of everyday software. Sometimes users work with them directly. Sometimes they sit behind a workflow and quietly make decisions on their own. In both cases, a single request can quickly turn into multiple model calls, tool calls, retries, and intermediate steps before the final answer shows up.
 
@@ -22,9 +21,11 @@ Once your agent is instrumented, the Agents page becomes the place where you und
 
 The Agents page is organized around four tabs: Overview, Models, Tools, and Agent Runs. The dataset selector at the top lets you choose the traces dataset you want to inspect, while the time range picker controls the window used by every chart and table on the page.
 
-### Overview
+If **Agent observability setup needs attention** appears, check **Missing fields** for each affected dataset. Allow time for a completed invocation to send its telemetry, then check the instrumentation for every listed field. Use **View instrumentation docs** to find the setup instructions.
 
-![Agents overview showing invocations, errors, token usage, and duration charts](./agent-observability/static/agent-overview.png)
+![Agents setup check showing a missing telemetry field](./agent-observability/static/instrumentation-check.png)
+
+### Overview
 
 Start with the Overview tab when you want to understand the shape of agent activity before going deeper. It gives you the main health and usage signals in one place.
 
@@ -36,8 +37,6 @@ Use the time range picker in the top-right corner when you want to move from a b
 
 ### Models
 
-![Models tab showing cost, token usage, model usage, and model latency charts](./agent-observability/static/agent-models.png)
-
 The Models tab is for understanding model behavior. Use it when you want to answer questions like: which model is used most, which model is the most expensive, where are tokens being spent, and whether a model is getting slower over time.
 
 The top cards show total cost, most used model, highest spend model, input tokens, output tokens, and cached tokens. This gives you a quick model-level summary before you inspect the charts.
@@ -45,8 +44,6 @@ The top cards show total cost, most used model, highest spend model, input token
 The charts let you compare total cost by model, cost over time by model, tokens by user and model, cost per agent, cost per team, cost by agent run, token usage over time, and model usage over time. This helps you see whether a cost spike came from a model switch, a specific user, a team, or a small number of expensive agent runs.
 
 ### Tools
-
-![Tools tab showing tool calls, latency, usage, failures, and failed tool traces](./agent-observability/static/agent-tools.png)
 
 The Tools tab helps you understand how the agent interacts with the outside world. This matters because many agent failures are not model failures. They happen when a tool is slow, returns unexpected output, fails repeatedly, or gets called too often.
 

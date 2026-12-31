@@ -133,7 +133,7 @@ All three SDKs write to one log stream (default `temporal-logs`). Records share 
 | `event_name`         | `string`                                                                                              | user events only |
 | `event_data`         | object                                                                                                | user events only |
 
-All logs and traces carry a `parseable.plugin.version` resource attribute so consumers can correlate behaviour with plugin releases.
+All logs and traces carry a `parseable.plugin.version` resource attribute so consumers can correlate behavior with plugin releases.
 
 Trace spans are emitted by Temporal's official OTel instrumentation - see the [Temporal observability docs](https://docs.temporal.io/develop/typescript/platform/observability) for the span schema.
 
@@ -193,7 +193,7 @@ The metrics dashboard gives you a quick way to watch SDK level worker and workfl
 - **OTel SDK pinned to 1.x.** Temporal's OTel plugin pins the 1.x line; the Parseable plugins follow until Temporal moves to 2.x.
 - **Empty-body warning on OTLP success is benign.** Parseable returns HTTP 200 with an empty body for accepted OTLP payloads. OTel's deserializer logs `Export succeeded but could not deserialize response - is the response specification compliant?` at `DEBUG` level only.
 
-## Links
+## Worker plugin links [#links]
 
 - TypeScript plugin: [github.com/parseablehq/temporal-plugin](https://github.com/parseablehq/temporal-plugin)
 - Python plugin: [github.com/parseablehq/temporal-plugin-python](https://github.com/parseablehq/temporal-plugin-python)
@@ -277,7 +277,7 @@ After two scrape intervals, open **Metrics** in Parseable and select the dataset
 
 If the dataset remains empty, check the Collector logs first. A `401` from `metrics.temporal.io` points to the Temporal service account or API key. An export error points to the Parseable URL, API key or dataset permission.
 
-## Links
+## Temporal Cloud resources [#links-1]
 
 - [Temporal Cloud metrics integrations](https://docs.temporal.io/cloud/metrics/openmetrics/metrics-integrations)
 - [Parseable OpenTelemetry metrics ingestion](/ingest-data/otel/metrics)

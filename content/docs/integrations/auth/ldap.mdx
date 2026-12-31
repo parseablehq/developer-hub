@@ -74,7 +74,7 @@ P_LDAP_USER_FILTER=(sAMAccountName={username})
 P_LDAP_GROUP_FILTER=(member={dn})
 ```
 
-## Configuration Options
+## Configuration options
 
 | Parameter | Description |
 |-----------|-------------|
@@ -91,25 +91,25 @@ P_LDAP_GROUP_FILTER=(member={dn})
 
 ### OpenLDAP
 
-```
+```text
 (uid={username})
 ```
 
 ### Active Directory
 
-```
+```text
 (sAMAccountName={username})
 ```
 
 ### By Email
 
-```
+```text
 (mail={username})
 ```
 
 ### Multiple Attributes
 
-```
+```text
 (|(uid={username})(mail={username}))
 ```
 
@@ -144,7 +144,7 @@ ldapsearch -x -H ldaps://ldap.example.com:636 \
   "(uid=testuser)"
 ```
 
-## Best Practices
+## Best practices
 
 1. **Use LDAPS** - Always use TLS in production
 2. **Service Account** - Use dedicated bind account
@@ -174,7 +174,7 @@ ldapsearch -x -H ldaps://ldap.example.com:636 \
 2. Check group base DN
 3. Verify user is member of group
 
-## Next Steps
+## Next steps
 
 - Configure [OAuth](/user-guide/openid) for OIDC providers
 - Set up [RBAC](/user-guide/rbac) in Parseable

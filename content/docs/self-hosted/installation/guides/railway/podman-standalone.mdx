@@ -1,0 +1,14 @@
+---
+title: Standalone Podman with Railway Buckets
+description: Set up your own Linux host, configure object storage and disk, and validate Parseable Enterprise.
+---
+
+import { MethodInstallation } from "@/components/MethodInstallation";
+
+Install Parseable Enterprise on your own Linux host with Podman. This guide uses Railway Buckets by default and configures persistent staging and HTTPS for one Enterprise server.
+
+Run the compute workload outside Railway. The Railway resource used here is the Bucket. To run one server directly on the Railway platform, use the [managed Railway guide](/self-hosted/installation/standalone/railway).
+
+## Installation steps
+
+<MethodInstallation provider="railway" method="podman" mode="standalone" />

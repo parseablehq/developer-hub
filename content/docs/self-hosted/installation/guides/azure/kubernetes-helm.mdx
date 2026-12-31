@@ -1,0 +1,12 @@
+---
+title: Kubernetes with Helm on Azure
+description: Set up AKS, configure object storage and disk, and validate Parseable Enterprise.
+---
+
+import { MethodInstallation } from "@/components/MethodInstallation";
+
+Install Parseable Enterprise on AKS with the Parseable Helm chart. This guide uses Azure Blob Storage by default and configures persistent staging and HTTPS for separate Prism, query, and ingestion roles.
+
+## Installation steps
+
+<MethodInstallation provider="azure" method="helm" mode="distributed" />

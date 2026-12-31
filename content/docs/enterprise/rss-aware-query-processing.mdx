@@ -1,9 +1,8 @@
 ---
 title: RSS-aware query processing
 description: Configure memory-aware query admission, cancellation, retry, and spilling in Parseable Enterprise.
+offerings: [enterprise]
 ---
-
-<OfferingPills enterprise className="mb-4" />
 
 RSS-aware processing uses current process memory on cgroup-based deployments, or used system memory when cgroup limits are unavailable. It combines admission control, a bounded DataFusion memory pool, disk spilling, and active-query cancellation.
 

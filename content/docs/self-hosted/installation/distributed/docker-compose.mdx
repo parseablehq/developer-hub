@@ -1,58 +1,138 @@
 ---
-title: Docker Compose
+title: Docker
+description: Install distributed Parseable Enterprise with Docker Compose.
 redirect_from:
   - /installation/distributed/docker-compose
 ---
 
-This page explains how to run distributed Parseable Enterprise or OSS with Docker Compose in `s3-store` mode. Both examples include MinIO as an S3-compatible object store.
+Use Docker Compose to run Prism, querier, and ingestor containers against one object store. This example runs one replica of each role on one Linux host. For production high availability across hosts, use [Helm](/self-hosted/installation/distributed/kubernetes) or the [Operator](/self-hosted/installation/distributed/kubernetes-operator).
 
-## Prerequisites
+## Deployment options
 
-- Docker and Docker Compose installed on your machine. See the [Docker installation guide](https://docs.docker.com/engine/install/).
+<InstallCards>
+  <InstallCard logo="cluster" title="Distributed Compose" href="#1-prepare-the-host" description="Run Prism, querier, and ingestor on one Docker host." />
+  <InstallCard logo="docker" title="Standalone Docker" href="/self-hosted/installation/standalone/docker" description="Run one server on local disk or object storage." />
+</InstallCards>
 
-## Download the Docker Compose file
+## Deploy by cloud provider
 
-Create a working directory:
+<CloudInstallCards method="docker" />
 
-```bash
-mkdir -p parseable && cd parseable
+## 1. Prepare the host
+
+Install Docker Engine with Compose v2 and check `docker compose version`. Keep staging and hot-tier directories on persistent disk.
+
+### Deployment planning
+
+<InstallSizing mode="distributed" />
+
+## 2. Configure object storage
+
+Create a new working directory. Save a file called `parseable.env` with the entries below, restrict it with `chmod 600 parseable.env`, and keep it out of version control. Use a dedicated bucket or container and scoped credentials.
+
+```dotenv
+P_USERNAME=replace-with-admin-username
+P_PASSWORD=replace-with-strong-password
+P_CLUSTER_SECRET=replace-with-shared-random-secret
+P_ADDR=0.0.0.0:8000
+P_CHECK_UPDATE=false
 ```
 
-Choose your Parseable edition and download its Compose file.
+Choose one backend for the cluster. Start with an empty bucket or container. All three roles use the same object store.
 
-### Enterprise
+<ContainerStorageCards />
 
-The Enterprise deployment contains one Prism server, one query server, one ingest server, and MinIO.
+<InstallObjectStores nextLabel="Prepare persistent disk" nextHref="#3-prepare-persistent-disk" />
+
+## 3. Prepare persistent disk
+
+Run these commands from the working directory. On SELinux hosts, label bind mounts for container access. Use private labels for per-role directories and a shared read-only label for the credentials directory if multiple roles mount it.
 
 ```bash
-curl -fL -o docker-compose.yaml \
-  https://www.parseable.com/parseable/docker-compose-enterprise.yaml
+mkdir -p credentials
+sudo install -d -m 0750 -o 10001 -g 10001 \
+  data/prism/staging data/query/staging data/query/hot-tier data/ingest/staging
 ```
 
-### OSS
+Keep a separate staging directory for each role and replica. Object storage holds committed data. The hot tier can rebuild from object storage, while the ingestor needs reliable staging to protect acknowledged data awaiting upload. For GCS, put the key in `credentials/key.json` and ensure UID 10001 can read it.
 
-The OSS deployment contains one query server, four ingest servers, and MinIO.
+## 4. Save and start the Compose deployment
 
-```bash
-curl -fL -o docker-compose.yaml \
-  https://www.parseable.com/parseable/docker-compose.yaml
+Save the following as `compose.yaml`. This uses S3 or MinIO. Set `PARSEABLE_STORE=s3-store`, `gcs-store`, or `blob-store` in a separate Compose `.env` file according to step 2. Set `PARSEABLE_IMAGE` there to pin a different Enterprise release.
+
+```yaml
+x-parseable: &parseable
+  image: ${PARSEABLE_IMAGE:-quay.io/parseablehq/parseable-enterprise:v3.2.10}
+  command: ["parseable-enterprise", "${PARSEABLE_STORE:-s3-store}"]
+  env_file: [./parseable.env]
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8000/api/v1/liveness"]
+    interval: 15s
+    timeout: 5s
+    retries: 8
+
+services:
+  parseable-prism:
+    <<: *parseable
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      P_MODE: prism
+      P_PRISM_ENDPOINT: parseable-prism:8000
+      P_STAGING_DIR: /data/staging
+    volumes:
+      - ./data/prism/staging:/data/staging
+      - ./credentials:/run/parseable-credentials:ro
+
+  parseable-query:
+    <<: *parseable
+    ports: ["127.0.0.1:8010:8000"]
+    environment:
+      P_MODE: query
+      P_QUERIER_ENDPOINT: parseable-query:8000
+      P_STAGING_DIR: /data/staging
+      P_HOT_TIER_DIR: /data/hot-tier
+    volumes:
+      - ./data/query/staging:/data/staging
+      - ./data/query/hot-tier:/data/hot-tier
+      - ./credentials:/run/parseable-credentials:ro
+    depends_on:
+      parseable-prism:
+        condition: service_healthy
+
+  parseable-ingest:
+    <<: *parseable
+    ports: ["127.0.0.1:8020:8000"]
+    environment:
+      P_MODE: ingest
+      P_INGESTOR_ENDPOINT: parseable-ingest:8000
+      P_STAGING_DIR: /data/staging
+    volumes:
+      - ./data/ingest/staging:/data/staging
+      - ./credentials:/run/parseable-credentials:ro
+    depends_on:
+      parseable-prism:
+        condition: service_healthy
 ```
 
-## Run Parseable
-
-Review the downloaded file and replace its example credentials and configuration as needed. Then start the cluster:
+The bootstrap follows the [published Enterprise Compose example](https://www.parseable.com/parseable/docker-compose-enterprise.yaml) and uses your pre-provisioned object store. For a local MinIO evaluation, use the separate disposable MinIO service in the published example. To keep its data across recreation, mount a dedicated persistent disk at its storage path and set its credentials to match `parseable.env`. Keep MinIO on the private Compose network and point `P_S3_URL` at `http://minio:9000`.
 
 ```bash
+docker compose config --quiet
+docker compose pull
 docker compose up -d
 docker compose ps
+docker compose logs --tail 100
 ```
 
-## Access Parseable
+## 5. Configure load balancing and TLS
 
-Open `http://localhost:8000` and sign in with the `P_USERNAME` and `P_PASSWORD` values in the Compose file.
+<InstallProxy mode="distributed" />
 
-## Troubleshooting
+Give each additional ingestor or querier a distinct Compose service name, role endpoint, host port, and staging disk. Keep one Prism for this topology.
 
-### Running Docker on AWS EC2
+## 6. Activate and verify
 
-When trying to fetch credentials over IMDSv2 inside of docker container the client can hang indefinitely. This can happen due to AWS not allowing more than 1 hop in IMDSv2 endpoint response. You can change this configuration, please refer to the consideration section of [retrieve instance metadata](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instancedata-data-retrieval.html#imds-considerations).
+[Activate Enterprise](/self-hosted/installation/plan#activate-enterprise) in Prism and run the [ingestion and query check](/self-hosted/installation/plan#verify-ingestion-and-query) against the HTTPS endpoints. For a local check, use the loopback ports from step 5.
+
+If a node fails to start, check `docker compose logs <service>`. Check the bucket endpoint and permissions for store errors, ownership of the bind mounts for disk errors, and the shared cluster secret for role authentication errors. For EC2 credential issues, see [Docker on EC2](/self-hosted/installation/standalone/docker#troubleshooting-on-aws-ec2).

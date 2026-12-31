@@ -44,7 +44,7 @@ Use Firehose for managed delivery to Parseable's HTTP endpoint.
 
 ### Configure Buffering
 
-```
+```text
 Buffer size: 5 MB
 Buffer interval: 60 seconds
 ```
@@ -167,7 +167,7 @@ service:
       exporters: [otlphttp/parseable]
 ```
 
-## Best Practices
+## Best practices
 
 1. **Use Firehose** - For managed, reliable delivery
 2. **Enable Compression** - Reduce data transfer costs
@@ -190,7 +190,7 @@ service:
 2. Configure dead letter queue
 3. Monitor iterator age
 
-## Next Steps
+## Next steps
 
 - Set up [AWS CloudWatch](/ingest-data/cloud/aws-cloudwatch) for CloudWatch logs
 - Configure [alerts](/user-guide/alerting) for streaming metrics

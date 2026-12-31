@@ -1,75 +1,76 @@
 ---
-title: Home
-icon: House
+title: Overview
+description: Understand Parseable's data lake architecture and find the right guide for your task.
 ---
+
+import {
+  Activity,
+  Cpu,
+  Database,
+  FileStack,
+  Network,
+  Plug,
+  Server,
+  ShieldCheck,
+  Zap,
+} from "lucide-react";
+
+## What is Parseable?
 
 Parseable is an open source, column-oriented data lake built for observability. It brings logs, metrics, traces, and agent telemetry into one system, with SQL and PromQL queries, dashboards, alerting, APM, and AI workflows on top.
 
-Telemetry does not all behave the same way. Logs can be wide and change shape from event to event; metrics can have millions of label combinations; and traces need both individual span lookup and service-level analysis. Parseable stores these signals on a shared, open data lake foundation while letting each be ingested and queried in the way it needs.
+## Why choose Parseable?
 
-## How Parseable works
+<div className="overview-benefits">
 
-Parseable treats growing telemetry as a data engineering problem. Data moves through three stages:
+### Keep more telemetry at a lower cost
 
-1. **Ingest:** The data lake engine accepts events at high volume, stages them locally, and forwards them in batches. Staging helps absorb ingestion spikes while producing efficiently sized objects for storage.
-2. **Store:** Events are compressed into columnar Apache Parquet files on object storage. Queries can read only the columns they need, and other Parquet-compatible tools can use the same data.
-3. **Query:** A separate query engine runs SQL and PromQL. It caches frequently accessed data on local disk, so hot queries do not need to fetch every file from object storage. Ingestion and query capacity can scale independently.
+Parseable stores telemetry as compressed [Parquet files on object storage](/key-concepts/storage) to keep storage costs down as volumes grow. Set [log retention](/user-guide/retention) by [dataset](/key-concepts/data-model) so you can keep a longer history for the services that need it.
 
-![Telemetry flows from ingestion through object storage to the Parseable query engine](./static/main-arch.webp)
+### Scale ingestion and querying independently
 
-Parseable is written in Rust for predictable performance without garbage collection pauses. Apache Arrow provides an in-memory columnar format for vectorized execution; Parquet is the open format at rest. This design supports wide events, high-cardinality metrics, and growing volumes without keeping every byte on always-hot storage. Read the [architecture](/architecture) and [key concepts](/key-concepts) for the deeper model.
+Parseable Cloud and Enterprise support [independent scaling](/key-concepts/high-availability) for ingestion and queries. In a self-hosted Enterprise deployment, add ingestors as event volume grows or query nodes when more teams need to analyze the data.
 
-You can use the self-hosted core as a single binary, run a managed [Cloud workspace](/quickstart/cloud), or choose [Enterprise](/editions/compare) for advanced deployments. See the [edition comparison](/editions/compare) for details.
+### Read less data per query
 
-<Callout title="For Windows users">
-```bash
-powershell -NoProfile -Command "irm https://logg.ing/install-windows | Out-String | iex"
-```
-</Callout>
+The [query engine](/architecture#query) uses the time range and filters to skip irrelevant files and reads only the columns it needs. Cloud and Enterprise can use [Smart Cache](/user-guide/smart-cache) to keep frequently accessed logs on local disk and reduce repeat reads from object storage.
 
-The [ingestion overview](/ingestion) explains the available protocols. Start with the source you already have:
+### Investigate across telemetry sources
 
-<Cards>
-  <Card href="/ingest-data/logging-agents/otel-collector" title="Collector setup">
-    Send telemetry through the OpenTelemetry Collector.
-  </Card>
-  <Card href="/ingest-data/logging-agents/fluent-bit" title="Fluent Bit">
-    Forward logs from lightweight agents and edge workloads.
-  </Card>
-  <Card href="/ingest-data/logging-agents/vector" title="Vector">
-    Route, transform, and send logs with Vector.
-  </Card>
-  <Card href="/ingest-data/containers/docker" title="Docker">
-    Collect logs from Docker containers.
-  </Card>
-  <Card href="/ingest-data/containers/kubernetes" title="Kubernetes">
-    Send logs and telemetry from Kubernetes clusters.
-  </Card>
-  <Card href="/ingest-data/prometheus" title="Prometheus remote write">
-    Ingest Prometheus metrics with remote write.
-  </Card>
-  <Card href="/ingest-data/programming-languages" title="Programming languages">
-    Send telemetry directly from application code.
-  </Card>
-  <Card href="/ingest-data/ai-agents" title="AI infrastructure">
-    Observe agents, LLM gateways, runtimes, and coding assistants.
-  </Card>
-</Cards>
+Use the [SQL Editor](/user-guide/sql-editor) to compare telemetry from multiple datasets over the same time window. For example, check whether a rise in application errors coincides with a spike in infrastructure metrics.
 
-## Work with each signal
+</div>
 
-- **Logs:** Work with events that range from unstructured text to JSON with changing fields. Parseable can read selected columns from wide or sparse events, while [LogIQ](/user-guide/log-iq) can extract fields from verbose log strings. [Send OTLP logs](/ingest-data/otel/logs), then use the [log explorer](/user-guide/logs) or [SQL editor](/user-guide/sql-editor).
-- **Metrics:** Store numeric time series identified by labels. Parseable stores label values as column data for high-cardinality metrics and provides native PromQL. Send metrics with [OpenTelemetry](/ingest-data/otel/metrics) or [Prometheus remote write](/ingest-data/prometheus), then [explore metrics](/user-guide/metrics) or [query with PromQL](/user-guide/promql).
-- **Traces:** Connect spans by trace ID for specific trace lookup and service-level analysis, including latency and error rates. Parseable supports both patterns on the same columnar data. [Send OTLP traces](/ingest-data/otel/traces), then use [traces](/user-guide/traces) or [APM](/user-guide/apm).
-- **Agent telemetry:** Bring activity from AI agents and LLM infrastructure into the same observability foundation. Follow the [AI infrastructure guides](/ingest-data/ai-agents) and [agent observability](/user-guide/agent-observability) to inspect it.
+## Who should use?
 
-## Keep working
+- **Application engineers** who need to compare service traffic, latency, and errors, then drill into individual requests with [APM](/user-guide/apm).
+- **Platform teams and managed service operators** who need to share an observability deployment across engineering groups or customers while keeping datasets and access separate with [multi-tenancy](/user-guide/multi-tenancy).
+- **Teams building and operating AI agents** who need to inspect model calls, tool calls, token usage, and failures across individual runs with [agent observability](/user-guide/agent-observability).
 
-- **Investigate and share:** [Build dashboards](/user-guide/dashboards), [set alerts](/user-guide/alerting), or [connect an integration](/integrations).
-- **Deploy and manage:** Follow the [self-hosted installation guide](/self-hosted/installation), then review [configuration](/self-hosted/configuration) and [access control](/user-guide/rbac).
-- **Use developer tools:** Find endpoints in the [API reference](/api), or use the [MCP server](/mcp) to investigate telemetry with an AI client.
-- **Find a cause:** If data is missing, check the [ingestion overview](/ingestion), your source guide above, and [API key setup](/user-guide/api-keys).
+## Key advantages
 
-## Read with an AI agent
+<div className="overview-advantage-cards">
 
-Use [the full documentation as text](/llms-full.txt), or **Copy Markdown** on any page. Individual pages also have `.mdx` text endpoints, such as [/docs/pb-cli/install.mdx](/pb-cli/install.mdx). For terminal workflows, see [pb CLI for agents](/pb-cli/agents).
+- <Server aria-hidden="true" /> **Simple deployment.** Start locally with [Docker](/get-started#docker), or deploy to production with [Kubernetes](/self-hosted/installation/distributed/kubernetes) and use [Terraform](/self-hosted/installation/terraform) to provision the infrastructure.
+- <Plug aria-hidden="true" /> **Compatible with existing collectors.** Send telemetry through [OpenTelemetry](/ingest-data/otel) or [Prometheus remote write](/ingest-data/prometheus).
+- <FileStack aria-hidden="true" /> **Portable data.** Read the same Parquet files with other compatible analytics tools.
+- <Cpu aria-hidden="true" /> **Efficient processing.** The Rust query engine uses Apache Arrow for vectorized processing in memory.
+- <ShieldCheck aria-hidden="true" /> **Access controls for teams.** Use [OpenID Connect](/user-guide/openid) for single sign-on and [role-based permissions](/user-guide/rbac) to control dataset access. Enterprise can record API activity in [audit logs](/enterprise/audit-and-server-logs).
+- <Activity aria-hidden="true" /> **High-throughput ingestion.** Local [staging](/architecture#ingestion) absorbs traffic spikes and batches writes to object storage.
+- <Database aria-hidden="true" /> **Open, cost-efficient storage.** Compressed [Parquet files on object storage](/key-concepts/storage) save space and let queries read selected columns even when events are wide or sparse.
+- <Zap aria-hidden="true" /> **Faster access to frequently used data.** [Smart Cache](/user-guide/smart-cache) keeps frequently accessed logs on query-node disks in Cloud and Enterprise to reduce repeat reads from object storage.
+- <Network aria-hidden="true" /> **Independent scaling.** In [distributed Cloud and Enterprise deployments](/key-concepts/high-availability), ingestion capacity and query capacity can grow separately.
+
+</div>
+
+## Ready to get started?
+
+Parseable can change how you handle observability. It lowers costs while making things faster and easier to use.
+
+Run the open source core as a self-hosted binary, set up a managed [Parseable Cloud workspace](/editions/cloud), or choose an enterprise deployment. [Compare editions](/editions/compare) to see which features and deployment options each includes.
+
+## Next Steps
+
+- Explore the full [Feature List](/features) to see what Parseable can do.
+- Read the [Getting Started Guide](/get-started) to start exploring.
+- Join our [Community](https://discord.gg/parseable) to connect with other users.

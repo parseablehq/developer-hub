@@ -1,0 +1,913 @@
+[
+  {
+    "name": "Overview",
+    "url": "/"
+  },
+  {
+    "name": "Architecture",
+    "url": "/architecture"
+  },
+  {
+    "name": "QuickStart",
+    "url": "/get-started"
+  },
+  {
+    "name": "Key Concepts",
+    "url": "/key-concepts",
+    "children": [
+      {
+        "name": "Data modeling",
+        "url": "/key-concepts/data-model"
+      },
+      {
+        "name": "Partitioning",
+        "url": "/key-concepts/partitioning"
+      },
+      {
+        "name": "Query",
+        "url": "/key-concepts/query"
+      },
+      {
+        "name": "Storage",
+        "url": "/key-concepts/storage"
+      },
+      {
+        "name": "High availability",
+        "url": "/key-concepts/high-availability"
+      }
+    ]
+  },
+  {
+    "name": "Enterprise",
+    "children": [
+      {
+        "name": "Overview",
+        "url": "/editions/compare"
+      },
+      {
+        "name": "Installation",
+        "url": "/self-hosted/installation"
+      }
+    ]
+  },
+  {
+    "name": "Ingestion",
+    "children": [
+      {
+        "name": "OpenTelemetry",
+        "children": [
+          {
+            "name": "Logs",
+            "url": "/ingest-data/otel/logs"
+          },
+          {
+            "name": "Metrics",
+            "url": "/ingest-data/otel/metrics"
+          },
+          {
+            "name": "Traces",
+            "url": "/ingest-data/otel/traces"
+          }
+        ],
+        "url": "/ingest-data/otel"
+      },
+      {
+        "name": "Prometheus Remote Write",
+        "url": "/ingest-data/prometheus"
+      },
+      {
+        "name": "AI Infrastructure",
+        "children": [
+          {
+            "name": "Coding Assistants",
+            "children": [
+              {
+                "name": "Claude Code",
+                "url": "/ingest-data/ai-agents/coding-assistants/claude-code"
+              },
+              {
+                "name": "GitHub Copilot",
+                "url": "/ingest-data/ai-agents/coding-assistants/github-copilot"
+              },
+              {
+                "name": "OpenAI Codex",
+                "url": "/ingest-data/ai-agents/coding-assistants/codex"
+              }
+            ]
+          },
+          {
+            "name": "Anthropic",
+            "url": "/ingest-data/ai-agents/anthropic"
+          },
+          {
+            "name": "AutoGen",
+            "url": "/ingest-data/ai-agents/autogen"
+          },
+          {
+            "name": "Baseten",
+            "url": "/ingest-data/ai-agents/baseten"
+          },
+          {
+            "name": "CrewAI",
+            "url": "/ingest-data/ai-agents/crewai"
+          },
+          {
+            "name": "Daytona",
+            "url": "/ingest-data/ai-agents/daytona"
+          },
+          {
+            "name": "DBOS",
+            "url": "/ingest-data/ai-agents/dbos"
+          },
+          {
+            "name": "DSPy",
+            "url": "/ingest-data/ai-agents/dspy"
+          },
+          {
+            "name": "Hermes Agent",
+            "url": "/ingest-data/ai-agents/hermes"
+          },
+          {
+            "name": "LangChain",
+            "url": "/ingest-data/ai-agents/langchain"
+          },
+          {
+            "name": "LiteLLM SDK",
+            "url": "/ingest-data/ai-agents/litellm-sdk"
+          },
+          {
+            "name": "LlamaIndex",
+            "url": "/ingest-data/ai-agents/llamaindex"
+          },
+          {
+            "name": "Mastra",
+            "url": "/ingest-data/ai-agents/mastra"
+          },
+          {
+            "name": "Modal",
+            "url": "/ingest-data/ai-agents/modal"
+          },
+          {
+            "name": "n8n",
+            "url": "/ingest-data/ai-agents/n8n"
+          },
+          {
+            "name": "OpenAI",
+            "url": "/ingest-data/ai-agents/openai"
+          },
+          {
+            "name": "OpenLIT Agent Observability",
+            "url": "/ingest-data/ai-agents/openlit"
+          },
+          {
+            "name": "OpenRouter",
+            "url": "/ingest-data/ai-agents/openrouter"
+          },
+          {
+            "name": "Pydantic AI",
+            "url": "/ingest-data/ai-agents/pydantic-ai"
+          },
+          {
+            "name": "Restate",
+            "url": "/ingest-data/ai-agents/restate"
+          },
+          {
+            "name": "Restate",
+            "url": "/ingest-data/ai-agents/restate-openai-agents"
+          },
+          {
+            "name": "Temporal",
+            "children": [
+              {
+                "name": "TypeScript",
+                "url": "/ingest-data/ai-agents/temporal/typescript"
+              },
+              {
+                "name": "Python",
+                "url": "/ingest-data/ai-agents/temporal/python"
+              },
+              {
+                "name": "Java",
+                "url": "/ingest-data/ai-agents/temporal/java"
+              }
+            ],
+            "url": "/ingest-data/ai-agents/temporal"
+          },
+          {
+            "name": "vLLM",
+            "url": "/ingest-data/ai-agents/vllm"
+          }
+        ],
+        "url": "/ingest-data/ai-agents"
+      },
+      {
+        "name": "Telemetry Agents",
+        "children": [
+          {
+            "name": "Apache Log4j 2",
+            "url": "/ingest-data/logging-agents/apache-log-4j"
+          },
+          {
+            "name": "Filebeat",
+            "url": "/ingest-data/logging-agents/filebeat"
+          },
+          {
+            "name": "Fluent Bit",
+            "url": "/ingest-data/logging-agents/fluent-bit"
+          },
+          {
+            "name": "Fluentd",
+            "url": "/ingest-data/logging-agents/fluentd"
+          },
+          {
+            "name": "Logstash",
+            "url": "/ingest-data/logging-agents/logstash"
+          },
+          {
+            "name": "OpenTelemetry Collector",
+            "url": "/ingest-data/logging-agents/otel-collector"
+          },
+          {
+            "name": "Prometheus",
+            "url": "/ingest-data/logging-agents/prometheus"
+          },
+          {
+            "name": "Promtail",
+            "url": "/ingest-data/logging-agents/promtail"
+          },
+          {
+            "name": "Syslog-ng",
+            "url": "/ingest-data/logging-agents/syslog"
+          },
+          {
+            "name": "Vector",
+            "url": "/ingest-data/logging-agents/vector"
+          }
+        ],
+        "url": "/ingest-data/logging-agents"
+      },
+      {
+        "name": "Streaming",
+        "children": [
+          {
+            "name": "Cribl",
+            "url": "/ingest-data/streaming/cribl"
+          },
+          {
+            "name": "Kafka",
+            "url": "/ingest-data/streaming/kafka"
+          },
+          {
+            "name": "Amazon MSK on EKS",
+            "url": "/ingest-data/streaming/aws-msk"
+          },
+          {
+            "name": "Google Cloud Managed Kafka",
+            "url": "/ingest-data/streaming/gcp-managed-kafka"
+          },
+          {
+            "name": "Redpanda",
+            "url": "/ingest-data/streaming/redpanda"
+          },
+          {
+            "name": "RabbitMQ",
+            "url": "/ingest-data/streaming/rabbitmq"
+          },
+          {
+            "name": "NATS",
+            "url": "/ingest-data/streaming/nats"
+          }
+        ]
+      },
+      {
+        "name": "Databases",
+        "children": [
+          {
+            "name": "PostgreSQL",
+            "url": "/ingest-data/databases/postgresql"
+          },
+          {
+            "name": "MySQL",
+            "url": "/ingest-data/databases/mysql"
+          },
+          {
+            "name": "MongoDB",
+            "url": "/ingest-data/databases/mongodb"
+          },
+          {
+            "name": "Redis",
+            "url": "/ingest-data/databases/redis"
+          },
+          {
+            "name": "Microsoft SQL Server",
+            "url": "/ingest-data/databases/sql-server"
+          },
+          {
+            "name": "Elasticsearch",
+            "url": "/ingest-data/databases/elasticsearch"
+          }
+        ]
+      },
+      {
+        "name": "Containers",
+        "children": [
+          {
+            "name": "Docker",
+            "url": "/ingest-data/containers/docker"
+          },
+          {
+            "name": "Kubernetes",
+            "url": "/ingest-data/containers/kubernetes"
+          },
+          {
+            "name": "Amazon ECS",
+            "url": "/ingest-data/containers/amazon-ecs"
+          },
+          {
+            "name": "Amazon EKS",
+            "url": "/ingest-data/containers/amazon-eks"
+          },
+          {
+            "name": "Google GKE",
+            "url": "/ingest-data/containers/google-gke"
+          },
+          {
+            "name": "Azure AKS",
+            "url": "/ingest-data/containers/azure-aks"
+          }
+        ]
+      },
+      {
+        "name": "Parseable Auto Instrumentation",
+        "url": "/ingest-data/auto-instrumentation"
+      },
+      {
+        "name": "Security",
+        "children": [
+          {
+            "name": "Auth0",
+            "url": "/ingest-data/security/auth0"
+          },
+          {
+            "name": "Falco",
+            "url": "/ingest-data/security/falco"
+          },
+          {
+            "name": "Trivy",
+            "url": "/ingest-data/security/trivy"
+          }
+        ]
+      },
+      {
+        "name": "eBPF",
+        "url": "/ingest-data/zero-instrumentation"
+      },
+      {
+        "name": "Gpu",
+        "children": [
+          {
+            "name": "NVIDIA DCGM Exporter",
+            "url": "/ingest-data/gpu/nvidia-dcgm-exporter"
+          }
+        ]
+      },
+      {
+        "name": "Cicd",
+        "children": [
+          {
+            "name": "GitHub Actions",
+            "url": "/ingest-data/cicd/github-actions"
+          },
+          {
+            "name": "Jenkins",
+            "url": "/ingest-data/cicd/jenkins"
+          },
+          {
+            "name": "GitLab CI",
+            "url": "/ingest-data/cicd/gitlab-ci"
+          },
+          {
+            "name": "CircleCI",
+            "url": "/ingest-data/cicd/circleci"
+          },
+          {
+            "name": "ArgoCD",
+            "url": "/ingest-data/cicd/argocd"
+          },
+          {
+            "name": "Terraform",
+            "url": "/ingest-data/cicd/terraform"
+          }
+        ]
+      },
+      {
+        "name": "GitHub connector",
+        "url": "/ingest-data/github-connector"
+      },
+      {
+        "name": "Infrastructure",
+        "children": [
+          {
+            "name": "Traefik",
+            "url": "/ingest-data/infrastructure/traefik"
+          },
+          {
+            "name": "Windows Server",
+            "url": "/ingest-data/infrastructure/windows-server"
+          }
+        ]
+      },
+      {
+        "name": "Cloud",
+        "children": [
+          {
+            "name": "AWS CloudWatch",
+            "url": "/ingest-data/cloud/aws-cloudwatch"
+          },
+          {
+            "name": "AWS Lambda",
+            "url": "/ingest-data/cloud/aws-lambda"
+          },
+          {
+            "name": "AWS Data Firehose",
+            "url": "/ingest-data/cloud/aws-data-firehose"
+          },
+          {
+            "name": "AWS Kinesis",
+            "url": "/ingest-data/cloud/aws-kinesis"
+          },
+          {
+            "name": "Azure Event Hubs",
+            "url": "/ingest-data/cloud/azure-event-hubs"
+          },
+          {
+            "name": "Azure API Service",
+            "url": "/ingest-data/cloud/azure-api-service"
+          },
+          {
+            "name": "Azure Service Bus",
+            "url": "/ingest-data/cloud/azure-service-bus"
+          },
+          {
+            "name": "Google Cloud Pub/Sub",
+            "url": "/ingest-data/cloud/gcp-pubsub"
+          },
+          {
+            "name": "Fly.io",
+            "url": "/ingest-data/cloud/fly-io"
+          }
+        ]
+      },
+      {
+        "name": "Programming Languages",
+        "children": [
+          {
+            "name": "Python",
+            "url": "/ingest-data/programming-languages/python"
+          },
+          {
+            "name": "JavaScript",
+            "url": "/ingest-data/programming-languages/javascript"
+          },
+          {
+            "name": "Go",
+            "url": "/ingest-data/programming-languages/go"
+          },
+          {
+            "name": "Java",
+            "url": "/ingest-data/programming-languages/java"
+          },
+          {
+            "name": "Rust",
+            "url": "/ingest-data/programming-languages/rust"
+          },
+          {
+            "name": "C#",
+            "url": "/ingest-data/programming-languages/csharp"
+          },
+          {
+            "name": ".NET",
+            "url": "/ingest-data/programming-languages/dotnet"
+          },
+          {
+            "name": "PHP",
+            "url": "/ingest-data/programming-languages/php"
+          },
+          {
+            "name": "Ruby",
+            "url": "/ingest-data/programming-languages/ruby"
+          }
+        ],
+        "url": "/ingest-data/programming-languages"
+      }
+    ],
+    "url": "/ingestion"
+  },
+  {
+    "name": "Features",
+    "url": "/features",
+    "children": [
+      {
+        "name": "Observability",
+        "url": "/features/traditional-features"
+      },
+      {
+        "name": "AI native",
+        "url": "/features/ai-enabled-features"
+      },
+      {
+        "name": "Security",
+        "url": "/features/security-based-features"
+      },
+      {
+        "name": "Infrastructure",
+        "url": "/features/infrastructure-features"
+      }
+    ]
+  },
+  {
+    "name": "Release Notes",
+    "url": "/release-notes"
+  },
+  {
+    "name": "User Guides",
+    "children": [
+      {
+        "name": "My preferences",
+        "url": "/user-guide/my-preferences"
+      },
+      {
+        "name": "Agent Observability",
+        "url": "/user-guide/agent-observability"
+      },
+      {
+        "name": "Logs",
+        "url": "/user-guide/logs"
+      },
+      {
+        "name": "Metrics",
+        "url": "/user-guide/metrics"
+      },
+      {
+        "name": "Traces",
+        "url": "/user-guide/traces"
+      },
+      {
+        "name": "PromQL",
+        "url": "/user-guide/promql",
+        "children": [
+          {
+            "name": "Distributed PromQL",
+            "url": "/enterprise/distributed-promql"
+          }
+        ]
+      },
+      {
+        "name": "APM",
+        "url": "/user-guide/apm"
+      },
+      {
+        "name": "Errors",
+        "url": "/user-guide/errors"
+      },
+      {
+        "name": "Alerts",
+        "children": [
+          {
+            "name": "Standard Threshold",
+            "url": "/user-guide/alerting/standard-threshold"
+          },
+          {
+            "name": "Anomaly Detection",
+            "url": "/user-guide/alerting/anomaly"
+          },
+          {
+            "name": "Forecasting",
+            "url": "/user-guide/alerting/forecasting",
+            "children": [
+              {
+                "name": "Forecast model management",
+                "url": "/enterprise/forecast-model-management"
+              }
+            ]
+          }
+        ],
+        "url": "/user-guide/alerting"
+      },
+      {
+        "name": "Dashboards",
+        "url": "/user-guide/dashboards"
+      },
+      {
+        "name": "Reports",
+        "url": "/enterprise/reports"
+      },
+      {
+        "name": "AI Native",
+        "children": [
+          {
+            "name": "Keystone",
+            "url": "/user-guide/ai-native/keystone"
+          },
+          {
+            "name": "Dataset Summarization",
+            "url": "/user-guide/ai-native/summary"
+          },
+          {
+            "name": "Text to SQL",
+            "url": "/user-guide/ai-native/text-to-sql"
+          },
+          {
+            "name": "LLM provider administration",
+            "url": "/enterprise/llm-provider-administration"
+          }
+        ],
+        "url": "/user-guide/ai-native"
+      },
+      {
+        "name": "SQL Editor",
+        "url": "/user-guide/sql-editor"
+      },
+      {
+        "name": "RSS-aware query processing",
+        "url": "/enterprise/rss-aware-query-processing"
+      },
+      {
+        "name": "Log IQ",
+        "url": "/user-guide/log-iq"
+      },
+      {
+        "name": "Slackbot",
+        "url": "/slack-bot"
+      },
+      {
+        "name": "Datasets",
+        "children": [
+          {
+            "name": "Automatic schema detection",
+            "url": "/enterprise/automatic-schema-detection"
+          },
+          {
+            "name": "Vortex dataset storage",
+            "url": "/enterprise/vortex"
+          }
+        ],
+        "url": "/user-guide/datasets"
+      },
+      {
+        "name": "Cluster topology",
+        "url": "/user-guide/cluster-topology"
+      },
+      {
+        "name": "Security",
+        "children": [
+          {
+            "name": "Row-level security",
+            "url": "/enterprise/row-level-security"
+          },
+          {
+            "name": "User groups",
+            "url": "/enterprise/user-groups"
+          },
+          {
+            "name": "Multi-tenancy",
+            "url": "/enterprise/multi-tenancy"
+          },
+          {
+            "name": "Audit and server logs",
+            "url": "/enterprise/audit-and-server-logs"
+          },
+          {
+            "name": "Network access",
+            "url": "/user-guide/network-access"
+          }
+        ]
+      },
+      {
+        "name": "SQL Reference",
+        "url": "/query"
+      },
+      {
+        "name": "API Reference",
+        "children": [
+          {
+            "name": "V1",
+            "children": [
+              {
+                "name": "Create a dataset",
+                "url": "/api/v1/createLogStream"
+              },
+              {
+                "name": "Delete a dataset",
+                "url": "/api/v1/deleteLogStream"
+              },
+              {
+                "name": "Ingest JSON events with headers",
+                "url": "/api/v1/ingestLogsWithHeaders"
+              },
+              {
+                "name": "Ingest OTLP logs",
+                "url": "/api/v1/ingestOtlpLogs"
+              },
+              {
+                "name": "Ingest OTLP metrics",
+                "url": "/api/v1/ingestOtlpMetrics"
+              },
+              {
+                "name": "Ingest OTLP traces",
+                "url": "/api/v1/ingestOtlpTraces"
+              },
+              {
+                "name": "Ingest Prometheus remote write metrics",
+                "url": "/api/v1/prometheusRemoteWrite"
+              },
+              {
+                "name": "Query a dataset with SQL",
+                "url": "/api/v1/queryLogStream"
+              },
+              {
+                "name": "Send JSON events to a dataset",
+                "url": "/api/v1/sendLogsToStream"
+              }
+            ]
+          }
+        ],
+        "url": "/api"
+      },
+      {
+        "name": "Ingestion Reference",
+        "url": "/ingestion-reference"
+      },
+      {
+        "name": "Benchmarks",
+        "url": "/benchmarks"
+      }
+    ]
+  },
+  {
+    "name": "Integration",
+    "children": [
+      {
+        "name": "Visualization",
+        "children": [
+          {
+            "name": "Grafana Data Source",
+            "url": "/integrations/visualization/grafana"
+          },
+          {
+            "name": "Metabase",
+            "url": "/integrations/visualization/metabase"
+          },
+          {
+            "name": "Apache Superset",
+            "url": "/integrations/visualization/apache-superset"
+          },
+          {
+            "name": "Tableau",
+            "url": "/integrations/visualization/tableau"
+          },
+          {
+            "name": "Redash",
+            "url": "/integrations/visualization/redash"
+          },
+          {
+            "name": "Looker",
+            "url": "/integrations/visualization/looker"
+          }
+        ]
+      },
+      {
+        "name": "Auth",
+        "children": [
+          {
+            "name": "Keycloak",
+            "url": "/integrations/auth/keycloak"
+          },
+          {
+            "name": "Okta",
+            "url": "/integrations/auth/okta"
+          },
+          {
+            "name": "Auth0",
+            "url": "/integrations/auth/auth0"
+          },
+          {
+            "name": "Azure AD / Entra ID",
+            "url": "/integrations/auth/azure-ad"
+          },
+          {
+            "name": "Google Workspace",
+            "url": "/integrations/auth/google-workspace"
+          },
+          {
+            "name": "LDAP",
+            "url": "/integrations/auth/ldap"
+          },
+          {
+            "name": "Authentik",
+            "url": "/integrations/auth/authentik"
+          }
+        ]
+      },
+      {
+        "name": "Alerting",
+        "children": [
+          {
+            "name": "Slack",
+            "url": "/integrations/alerting/slack"
+          },
+          {
+            "name": "PagerDuty",
+            "url": "/integrations/alerting/pagerduty"
+          },
+          {
+            "name": "Opsgenie",
+            "url": "/integrations/alerting/opsgenie"
+          },
+          {
+            "name": "Microsoft Teams",
+            "url": "/integrations/alerting/microsoft-teams"
+          },
+          {
+            "name": "Discord",
+            "url": "/integrations/alerting/discord"
+          },
+          {
+            "name": "Email",
+            "url": "/integrations/alerting/email"
+          },
+          {
+            "name": "Webhook",
+            "url": "/integrations/alerting/webhook"
+          }
+        ]
+      },
+      {
+        "name": "Application Platforms",
+        "children": [
+          {
+            "name": "n8n community node",
+            "url": "/integrations/application-platforms/n8n"
+          },
+          {
+            "name": "Vercel",
+            "url": "/integrations/application-platforms/vercel"
+          }
+        ]
+      },
+      {
+        "name": "Data Platforms",
+        "children": [
+          {
+            "name": "Starburst Galaxy",
+            "url": "/integrations/data-platforms/starburst-galaxy"
+          }
+        ]
+      }
+    ],
+    "url": "/integrations"
+  },
+  {
+    "name": "Administration",
+    "children": [
+      {
+        "name": "RBAC",
+        "url": "/user-guide/rbac"
+      },
+      {
+        "name": "Multi-tenancy",
+        "url": "/user-guide/multi-tenancy"
+      },
+      {
+        "name": "API Keys",
+        "url": "/user-guide/api-keys"
+      },
+      {
+        "name": "OpenID Connect",
+        "url": "/user-guide/openid"
+      },
+      {
+        "name": "Retention",
+        "url": "/user-guide/retention"
+      },
+      {
+        "name": "Smart Cache",
+        "url": "/user-guide/smart-cache"
+      },
+      {
+        "name": "Parseable Metrics",
+        "url": "/self-hosted/metrics"
+      },
+      {
+        "name": "Telemetry",
+        "url": "/self-hosted/telemetry"
+      }
+    ],
+    "hidden": true
+  },
+  {
+    "name": "Migration",
+    "url": "/migration",
+    "hidden": true
+  }
+]

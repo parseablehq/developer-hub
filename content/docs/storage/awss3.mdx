@@ -13,7 +13,7 @@ This document is a deep dive into Parseable and AWS S3 setup
 ## Authentication
 Parseable supports authentication to S3 via
 
-- Access Key and Secret Key: The AWS access key and the secret key can be used to authenticate to AWS S3 bucket. To use this method, set the environment variables `P_S3_ACCESS_KEY` and `P_S3_SECRET_KEY` before starting the Parseable server(s).
+- Access Key and Secret Key: Use the AWS access key and secret key to authenticate to an S3 bucket. To use this method, set the environment variables `P_S3_ACCESS_KEY` and `P_S3_SECRET_KEY` before starting the Parseable server(s).
 
 - Instance Metadata Service (IMDS): For Parseable instances running on EC2, AWS credentials can be sourced from the Instance Metadata Service (IMDS), avoiding the need for explicit `P_S3_ACCESS_KEY` and `P_S3_SECRET_KEY`. To use this method,
 

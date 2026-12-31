@@ -4,30 +4,28 @@ redirect_from:
   - /installation/standalone/linux
 ---
 
-This page explains how to run Parseable as a systemd service. Binary installation and operating-system permissions are shared by both storage modes. Choose either local or S3 storage when you create the configuration and install the service.
+Run Parseable Enterprise as a standalone systemd service. Binary installation and operating-system permissions are shared by both storage modes. Choose either local or S3 storage when you create the configuration and install the service.
 
 <Callout type="warn">
 Local storage is recommended for testing only. For production use, use an object store such as S3.
 </Callout>
 
-## 1. Download the binary
+<InstallCards>
+  <InstallCard logo="disk" title="Local disk" href="#local-storage" description="Keep local data and staging on durable disk." />
+  <InstallCard logo="aws" title="Amazon S3" href="#s3-storage" description="Use object storage with a separate staging directory." />
+</InstallCards>
 
-### Enterprise
+## Deployment planning
+
+<InstallSizing mode="standalone" />
+
+## 1. Download the binary
 
 ```bash
 curl -fsSL https://logg.ing/install | sh
 sudo mv "$HOME/.parseable/bin/parseable-enterprise" /usr/local/bin/parseable-enterprise
 sudo chown root:root /usr/local/bin/parseable-enterprise
 sudo chmod 0755 /usr/local/bin/parseable-enterprise
-```
-
-### OSS
-
-```bash
-curl -fsSL https://logg.ing/install-oss | sh
-sudo mv "$HOME/.parseable/bin/parseable" /usr/local/bin/parseable
-sudo chown root:root /usr/local/bin/parseable
-sudo chmod 0755 /usr/local/bin/parseable
 ```
 
 ## 2. Create the service user and storage directories
@@ -158,3 +156,9 @@ sudo systemctl disable --now parseable.local.service
 # S3 storage
 sudo systemctl disable --now parseable.s3.service
 ```
+
+## 5. Configure HTTPS and activate Enterprise
+
+<InstallProxy mode="standalone" />
+
+Then [activate Enterprise](/self-hosted/installation/plan#activate-enterprise) and run the [ingestion and query check](/self-hosted/installation/plan#verify-ingestion-and-query).

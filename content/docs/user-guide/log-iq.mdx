@@ -2,9 +2,8 @@
 title: Log IQ
 redirect_from:
   - /features/log-iq
+offerings: [cloud, enterprise]
 ---
-
-<OfferingPills cloud enterprise className="mb-4" />
 
 Log IQ allows identifying the format of unstructured log data, transforming it into structured columns within ingested events in JSON format. This helps in easy and optimized query, search, debug and visualize the data.
 
@@ -45,7 +44,7 @@ Log IQ requires specific HTTP headers when ingesting data to properly identify a
 
 Let's walk through a practical example of how Log IQ processes a syslog entry:
 
-**1. Original log sent by an agent (e.g., FluentBit):**
+**1. Original log sent by an agent (e.g., Fluent Bit):**
 
 ```json
 {
@@ -55,7 +54,7 @@ Let's walk through a practical example of how Log IQ processes a syslog entry:
 
 **2. HTTP headers used when sending to Parseable:**
 
-```
+```http
 X-P-Log-Source: syslog_log
 X-P-Extract-Log: log
 ```
@@ -81,7 +80,7 @@ X-P-Extract-Log: log
 
 In this example:
 
-1. The agent (like FluentBit) collects the log and places it in the `log` field
+1. The agent (like Fluent Bit) collects the log and places it in the `log` field
 2. Parseable receives this with the appropriate headers
 3. The system identifies it as a syslog format and extracts structured fields:
    - `log_hostname`: The host that generated the log ("node01")

@@ -11,7 +11,11 @@ export function MdxLink({
     return <a href={href} {...props} />;
   }
 
+  const path = !external && typeof href === "string"
+    ? href.replace(/^\/docs(?=\/|[?#]|$)\/?/, "/")
+    : href;
+
   return (
-    <Link href={href} external={external} prefetch={prefetch} {...props} />
+    <Link href={path} external={external} prefetch={prefetch} {...props} />
   );
 }

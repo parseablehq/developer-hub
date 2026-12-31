@@ -5,31 +5,33 @@ redirect_from:
   - /alerts
   - /server/features/alerts
   - /server/alerts/alertmanager-integration
+offerings: [cloud, enterprise]
 ---
 
-<OfferingPills cloud enterprise className="mb-4" />
+Parseable evaluates alerts in real time based on incoming events. Each dataset can have multiple alerts, and Parseable evaluates them independently.
 
-Parseable offers realtime alerting based on contents of incoming events. Each dataset can have several alerts and each alert is evaluated independently.
+![Alert configuration in Parseable](../../static/alert-created.png)
 
-![](../../static/alert-created.png)
+## Set up alerts [#how-to-set-up-alerts]
 
-## How to set-up alerts
+1. Open **Alerts** from the sidebar.
+2. Open **Create alert** (<UiIcon name="plus" />) and choose **Builder**, **SQL**, or **PromQL**.
+3. When a preview is available for the rule, choose a chart or table and select a time range. Use 10 minutes, 1 hour, 5 hours, 1 day, or a custom range.
 
-1. Navigate to the Alerts page from the side navigation menu
-2. Click on "Create Alert" to set up a new alert
-3. Set the "Preview", it could be either chart or table for 10m, 1h, 5h 1d or any custom timerange. 
-![](../../static/preview.png)  
+![Preview of an alert against recent data](../../static/preview.png)
 
-To import an alert, select **Import Alert** from the **Create Alert** menu. You can upload a `.json` file or paste alert JSON. The imported JSON must be an object. The `id`, `version`, and `created` fields are removed before the alert is created. 
+To import an alert, select **Import Alert** from the **Create alert** menu. You can upload a `.json` file or paste alert JSON. The imported JSON must be an object. The `id`, `version`, and `created` fields are removed before the alert is created.
 
-### Configure Alert Rules
+### Configure alert rules
 
-Configure the alert rules for all alert types:
+For a metric expression, select **PromQL** from **Create alert**. Under **Set rule**, choose a metrics dataset. Use **Builder** with **Metric**, **Add filter**, and **Add operation**, or switch to **PromQL** to edit the expression directly.
 
-- **Dataset**: Select the log dataset or dataset you want to monitor
-- **Monitor**: Choose the specific field to track (e.g., `response_time`, `error_count`, `status_code`)
-- **Filter** (Optional): Add conditions to narrow down the data (e.g., `status = 500`, `environment = production`)
-- **Group By** (Optional): Group results by specific fields for more granular alerting (e.g., group by `service_name` or `region`)
+In **Set rule**, choose what the alert monitors. **Builder** provides four controls.
+
+- **Dataset**: Select the dataset you want to monitor.
+- **Monitor**: Choose a field to track, such as `response_time`, `error_count`, or `status_code`.
+- **Filter** (Optional): Add conditions to narrow the data, such as `status = 500` or `environment = production`.
+- **Group By** (Optional): Group results by a field such as `service_name` or `region`.
 
 Threshold settings remain separate from the generated alert query. Queries saved by the alert builder do not include the threshold configuration as a SQL `HAVING` clause. Alert query planning and execution reject logical plans that are not read-only.
 
@@ -37,45 +39,51 @@ Creating or modifying an alert requires Writer-or-higher access to every dataset
 
 <LocalVideo src="/docs-videos/set-rule-alerts.mp4" title="Create an alert rule" />
 
-### Configure Targets
+### Set evaluation
+
+In **Set evaluation**, select **Threshold**, **Anomaly Detection**, or **Forecast** and set the evaluation window and cadence. For each alert type's settings, see [Standard threshold](/user-guide/alerting/standard-threshold), [Anomaly detection](/user-guide/alerting/anomaly), or [Forecasting](/user-guide/alerting/forecasting).
+
+### Configure targets
+
+To create a reusable destination, open **Settings** → **Alert targets** → **Add alert target** (<UiIcon name="plus" />). Set **Title**, **Type** (**Alert Manager**, **Slack**, or **Webhook**), and **Endpoint**. Webhook destinations can include **Custom headers**. [Outbound network policy](/user-guide/network-access)
 
 Targets are the destinations where notifications are sent when an alert is triggered. Parseable supports Webhook, Slack, and Alertmanager targets. Follow the [Alertmanager integration guide](/alerting/alert-manager) for advanced grouping, routing, and notification management.
 
-The list of configured targets can be seen under Settings > Alert Targets.
+In **Targets**, choose **Add target** and set how often to repeat notifications. View configured targets under **Settings** → **Alert targets**.
 
 <LocalVideo src="/docs-videos/target.mp4" title="Configure an alert notification target" />
 
-### Add Title and Save
+### Add title and save
 
-- **Title**: Give your alert a descriptive name (e.g., "High CPU Usage", "API Error Rate")
-- **Severity**: Select the appropriate level: Low, Medium, High, or Critical
-- **Tags** (Optional): Add tags to categorize your alerts
+- **Title**: Enter a name, such as "High CPU Usage" or "API Error Rate".
+- **Severity**: Choose Low, Medium, High, or Critical.
+- **Tags** (optional): Add tags to categorize the alert.
 
-Click **"Save"** to create your alert.
+Select **Create alert** to save the rule.
 
-## Managing Alerts
+## Managing alerts
 
-![](../../static/alerts-page.png)
+![Alerts page showing configured alerts](../../static/alerts-page.png)
 
-After creating alerts, you can manage them from the Alerts page:
+The row's **Actions** (<UiIcon name="dots" />) menu on the Alerts list includes **Evaluate alert**, **Disable alert**, **Mute notifications**, and **Delete alert**.
 
-- **Evaluate alert**: Manually trigger an evaluation
-- **Disable alert**: Temporarily disable without deleting
-- **Mute notifications**: Stop notifications during maintenance
-- **Edit alert**: Modify configuration
-- **Delete Alert**: Permanently remove
+Open an alert to see its **Rule**, **Threshold & Evaluation**, and **Targets**. The detail **Actions** (<UiIcon name="settings-2" />) menu also includes **Duplicate alert**, **Export alert**, and **View data**.
+
+<div className="docs-heading-with-badge">
 
 ## AI-assisted investigation
 
-<OfferingPills enterprise className="mb-4" />
+<OfferingPills enterprise />
 
-Start an AI-assisted investigation directly from a triggered alert by opening the alert and selecting **Investigate**. Parseable carries the alert context into Keystone so you can examine the affected dataset and time window without rebuilding the incident context manually.
+</div>
 
-![Investigate a triggered alert](../ai-native/static/investigate-alert-page.png)
+Open the triggered alert and select **Analyze** (<UiIcon name="sparkles" />) to start an AI-assisted investigation. Parseable carries the alert context into Keystone so you can examine the affected dataset and time window without rebuilding the incident context manually.
 
-You can also investigate a suspicious dashboard tile from its menu. This is useful when a chart reveals a problem before an alert fires.
+![Analyze button on a triggered alert](../ai-native/static/investigate-alert-page.png)
 
-![Investigate from a dashboard tile](../ai-native/static/investigate-from-dashboard.png)
+Open a dashboard tile's actions menu and choose **Explain** to ask about the visualization.
+
+![Explain option in a dashboard tile menu](../ai-native/static/investigate-from-dashboard.png)
 
 In the investigation, use follow-up questions to narrow the affected services, compare the incident window with an earlier baseline, inspect related telemetry, and identify likely causes. Keystone only queries datasets available to the signed-in user.
 
@@ -85,6 +93,6 @@ A configured default LLM provider is required. See [LLM provider administration]
 
 ### View the logs behind an alert
 
-For a log-based alert, select **View logs** from the triggered alert to open the Logs explorer with the alert's investigation context. Parseable carries over the dataset, alert time window, and applicable filters so you can inspect the records that caused the alert to fire.
+For a log-based alert, choose **Actions** (<UiIcon name="settings-2" />) → **View data** to open Logs Explorer in a new tab. Parseable carries over the dataset, alert time window, and applicable filters so you can inspect the records that caused the alert to fire.
 
 Use this path when you need the raw events rather than an AI-generated investigation. Adjust the time range or add filters in Logs when you need more context before or after the triggering window.

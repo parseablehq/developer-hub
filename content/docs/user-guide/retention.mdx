@@ -5,18 +5,16 @@ redirect_from:
   - /server/features/retention
   - /server/features/setting-retention-for-log-stream
   - /features/setting-retention-for-log-stream
+offerings: [cloud, enterprise]
 ---
 
-<OfferingPills cloud enterprise className="mb-4" />
-
-Parseable allows setting the retention, or the amount of time that log data is kept in the system, for each dataset. The time can be set to a multiple of 1 day. Note that retention works at a dataset level, and each dataset can have a different retention period. Also, you can only set a single dataset per retention period.
+Each dataset can have its own retention period, set in whole days. The **Retention period** in the dataset details panel shows how long Parseable keeps that dataset's logs.
 
 ## Setting up
-You can set Retention via the Dataset Management page (Dataset >> Manage >> Retention). If you're using external applications to interact with Parseable, you can also use the retention API calls. Refer to the [API documentation](/api) for details.
+Open **Datasets** → **Actions** (<UiIcon name="settings" />) for the dataset and find **Retention period**. Use **Set** to add a duration in days or **Edit retention** (<UiIcon name="pencil" />) to change an existing duration. **Delete retention** (<UiIcon name="trash" />) removes the retention rule. External applications can also use the retention API calls. Refer to the [API documentation](/api) for details.
 
 ## Configuration
-Here is sample retention configuration, with all the available options.
-
+This example shows all available retention settings.
 
 ```json
 [
@@ -30,9 +28,9 @@ Here is sample retention configuration, with all the available options.
 
 This table explains the configuration options.
 
-|Variable Name|Required|Description|
-|---|---|---|
-duration|Yes|Total duration for which logs should be retained. Can be multiple of 1 day, e.g. 20d.|
-action|Yes|Action to be taken when log data passes retention duration. Currently only delete is supported|
-description|No|Human friendly description of the log retention rule|
+| Name | Required | Description |
+| --- | --- | --- |
+| `duration` | Yes | Retention period in whole days, such as `20d`. |
+| `action` | Yes | Action after the retention period. The supported value is `delete`. |
+| `description` | No | Human-readable description of the retention rule. |
 

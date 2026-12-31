@@ -2,13 +2,13 @@
 title: "AWS"
 ---
 
-This document provides an overview of the AWS services that Parseable integrates with, and how to set up the integration.
+This document provides an overview of how Parseable integrates with AWS services.
 
-### Authentication and access control
+## Authentication and access control
 
 Parseable uses AWS IAM roles to authenticate and authorize access to AWS services. You can create an IAM role with the necessary permissions and attach it to the Parseable instance to enable access to AWS services.
 
-### Deployment and configuration
+## Deployment and configuration
 
 Parseable can be deployed in AWS using the following methods:
 
@@ -16,12 +16,12 @@ Parseable can be deployed in AWS using the following methods:
 - AWS ECS: Install Parseable in your ECS cluster using [this guide here](/self-hosted/installation/standalone/aws-ecs).
 - AWS EC2: You can install Parseable on an EC2 (with an Ubuntu 22.04 LTS AMI) using the [standard Linux installation guide](/self-hosted/installation/standalone/linux).
 
-### Ingest logs and events from AWS services
+## Ingest logs and events from AWS services
 
 Parseable can ingest logs and events from various AWS services, including:
 
 - AWS Lambda: Parseable can ingest logs from AWS Lambda functions. You can use the Lambda function log ingestion guide to set up the integration.
 - AWS Kinesis Firehose: Parseable can ingest logs from Kinesis Firehose. You can use the Kinesis Firehose log ingestion guide to set up the integration.
-- AWS S3: Parseable can ingest logs from S3. You can use any log agent's S3 source to ingest logs from S3. For example Vector, FileBeat, etc.
+- AWS S3: Parseable can ingest logs from S3. Use an S3 source in a log collector such as Vector or Filebeat.
 
 [Request an integration](https://github.com/parseablehq/parseable/issues/new)

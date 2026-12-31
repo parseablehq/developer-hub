@@ -1,0 +1,72 @@
+---
+title: Standalone Podman
+description: Run one rootless Parseable Enterprise container.
+---
+
+For separate Prism, query, and ingest containers, use [Podman Compose](/self-hosted/installation/podman).
+
+## Deploy by cloud provider
+
+<CloudInstallCards method="podman" variant="standalone" />
+
+## 1. Prepare the host and persistent disk
+
+Install Podman on a Linux host and run `podman info`. Prepare persistent staging and data directories on a mounted disk. Run these commands as the account that will own the rootless container.
+
+```bash
+mkdir -p credentials data/standalone/staging data/standalone/store
+podman unshare chown 10001:10001 data/standalone/staging data/standalone/store
+```
+
+If you use a GCS key, store it as `credentials/key.json`. Restrict the directory and key modes to `0700` and `0600` respectively. Set ownership with `podman unshare chown 10001:10001 credentials credentials/key.json`. On SELinux hosts, use private labels for data mounts and a shared read-only label for the credentials mount.
+
+### Deployment sizing
+
+<InstallSizing mode="standalone" />
+
+## 2. Choose a storage backend
+
+<ContainerStorageCards local />
+
+### Local storage
+
+Keep `STORE=local-store` if you want to store committed data on a durable local disk.
+
+<InstallObjectStores nextLabel="Start the Enterprise containers" nextHref="#3-start-the-enterprise-containers" />
+
+
+## 3. Start the Enterprise containers
+
+Create `parseable.env` with the settings below. Replace the credentials and run `chmod 600 parseable.env`.
+
+```dotenv
+P_USERNAME=replace-with-admin-username
+P_PASSWORD=replace-with-strong-password
+P_ADDR=0.0.0.0:8000
+P_STAGING_DIR=/data/staging
+P_FS_DIR=/data/store
+```
+
+For local storage, keep `STORE=local-store`. For object storage, add the variables from your selected backend above, use its store command, and remove the `P_FS_DIR` setting and the `data/standalone/store` mount.
+
+```bash
+STORE=local-store
+podman run -d --name parseable-enterprise --restart unless-stopped \
+  --env-file ./parseable.env \
+  -p 127.0.0.1:8000:8000 \
+  -v "$PWD/data/standalone/staging:/data/staging:Z" \
+  -v "$PWD/data/standalone/store:/data/store:Z" \
+  -v "$PWD/credentials:/run/parseable-credentials:ro,z" \
+  quay.io/parseablehq/parseable-enterprise:v3.2.10 \
+  parseable-enterprise "$STORE"
+podman logs parseable-enterprise
+```
+
+
+## 4. Configure load balancing and TLS
+
+<InstallProxy mode="standalone" />
+
+## 5. Activate and verify
+
+Check the server logs and liveness endpoint. [Activate Enterprise](/self-hosted/installation/plan#activate-enterprise) and run the [ingestion and query check](/self-hosted/installation/plan#verify-ingestion-and-query) with the same HTTPS URL for both endpoints.

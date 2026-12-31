@@ -5,6 +5,7 @@ import { z } from 'zod';
 const extendedPageSchema = pageSchema.extend({
   full: z.boolean().default(false),
   redirect_from: z.array(z.string()).optional(),
+  offerings: z.array(z.enum(['cloud', 'enterprise', 'beta'])).optional(),
 });
 
 export const docs = defineDocs({

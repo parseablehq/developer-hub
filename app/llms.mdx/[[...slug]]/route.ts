@@ -9,7 +9,7 @@ export async function GET(
   { params }: { params: Promise<{ slug?: string[] }> },
 ) {
   const { slug } = await params;
-  const page = source.getPage(slug);
+  const page = source.getPage(slug?.length === 1 && slug[0] === 'index' ? [] : slug);
 
   if (!page) notFound();
 
@@ -21,5 +21,5 @@ export async function GET(
 }
 
 export function generateStaticParams() {
-  return source.generateParams();
+  return [...source.generateParams(), { slug: ['index'] }];
 }

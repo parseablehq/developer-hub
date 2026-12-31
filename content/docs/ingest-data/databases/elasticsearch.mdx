@@ -19,7 +19,7 @@ Migrate from Elasticsearch to Parseable to:
 
 Run both systems in parallel during migration.
 
-```
+```text
 Log Sources → [Fluent Bit] → Elasticsearch
                           → Parseable
 ```
@@ -245,7 +245,7 @@ pipeline:
       header: X-P-Stream apache-logs
 ```
 
-## Best Practices
+## Best practices
 
 1. **Run Parallel First** - Validate data before switching
 2. **Map Fields** - Document field mappings
@@ -267,7 +267,7 @@ pipeline:
 2. Aggregation syntax differences
 3. Time zone handling
 
-## Next Steps
+## Next steps
 
 - Set up [alerts](/user-guide/alerting) in Parseable
 - Create [dashboards](/user-guide/dashboards) for monitoring

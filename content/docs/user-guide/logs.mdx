@@ -103,6 +103,8 @@ Click a grouped-log chart segment to narrow the time range to that segment's buc
 
 ### Log table
 
+Choose the **Edit with SQL** button (<UiIcon name="code" />) above the chart when you want to continue the investigation in the [**SQL Editor**](/user-guide/sql-editor).
+
 The table shows the actual log records. By default, you see ingestion time and log data. If the dataset has many fields, add the columns that are useful for the current task.
 
 ![Logs table actions with expand rows control](../static/logs-table-actions.png)
@@ -112,15 +114,18 @@ Use **Add columns** to choose fields that should appear as table columns. For ex
 The table toolbar also gives you a few useful controls:
 
 - **Expand rows**, to show more of each record without opening records one by one
-- **Share**, to copy a link to the current view
+- **Reset table** (<UiIcon name="reset" />) restores the default table configuration.
+- **Export** (<UiIcon name="share" />) offers **Copy link**, **Export CSV**, and **Export JSON**.
 - **Find in data**, to search within the current rows
 - **Pagination and page size**, to move through large result sets without changing the query
 
-If a record contains a long message or many fields, select its row in Explore. This opens a 70%-width **Event detail** drawer and stores the selected event in the URL. Opening the drawer pauses live updates and displays **Live updates paused while inspecting**. Select **Resume** to continue live updates.
+### Event details
 
-Use the searchable, grouped **Attributes** view to inspect the event's fields. The **Raw** tab shows copyable JSON for the event.
+Select a row to open **Event detail**. Parseable stores the selected event in the URL. Opening the drawer pauses live updates and shows **Live updates paused while inspecting**. Select **Resume** to continue them.
 
-For Enterprise log datasets, **Related trace** correlates the event with a trace by trace ID. It previews the trace waterfall and spans, supports inspecting individual spans, and provides **Open in Traces**.
+- **Attributes** shows the event's grouped fields. Use the search field to find an attribute.
+- **Related trace** matches the event by trace ID on Enterprise log datasets. Inspect the waterfall and individual spans or choose **Open in Traces**.
+- **Raw** shows the full event as JSON. Select **Copy JSON** (<UiIcon name="copy" />) to copy it.
 
 ### Log context
 
@@ -128,7 +133,7 @@ For Enterprise log datasets, **Related trace** correlates the event with a trace
 
 Sometimes one log row is not enough. An error record usually makes more sense when you can see what the service wrote just before it and what happened immediately after it.
 
-Open the row actions menu at the end of a log row and choose **Show context**.
+Select a log row and choose **Show context** (<UiIcon name="brackets-angle" />) in **Event detail**.
 
 Parseable opens the **Log context** view around that row. The row you started from becomes the referenced line. By default, the view starts with one minute before and one minute after the referenced line, so you can inspect the short window around the event without building a new query from scratch.
 
@@ -142,11 +147,11 @@ You can also apply filters inside Log context. This helps when the surrounding w
 
 When you have a useful view, save it. Saved views help you come back to the same dataset, filters, fields, and time range without setting everything again.
 
-Use the share control when you want another teammate to open the same view. Use export when you need the current result set outside Parseable.
+Select the down chevron (<UiIcon name="chevron-down" />) next to **Save** to browse **Saved views**. Use **Recent** to find views you opened recently or **All views** to search the full list.
 
 The **Summarize** button can generate a report for the selected data. Use it when you want a quick read of the current logs before looking deeper.
 
-![Logs summary report with suggested drilldown queries](../static/logs-summary-report.png)
+![Summarize button on the Logs Explorer toolbar](../static/logs-summary-report.png)
 
 The summary can also suggest drilldown queries. Use those as starting points. Open a query in a new tab when you want to keep the current Logs page open and continue in SQL.
 

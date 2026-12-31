@@ -1,0 +1,14 @@
+---
+title: Kubernetes with the Operator with Railway Buckets
+description: Set up your own Kubernetes cluster, configure object storage and disk, and validate Parseable Enterprise.
+---
+
+import { MethodInstallation } from "@/components/MethodInstallation";
+
+Install Parseable Enterprise on your own Kubernetes cluster with the Enterprise Operator. This guide uses Railway Buckets by default and configures persistent staging and HTTPS for separate Prism, query, and ingestion roles.
+
+Run the compute workload outside Railway. The Railway resource used here is the Bucket. To run one server directly on the Railway platform, use the [managed Railway guide](/self-hosted/installation/standalone/railway).
+
+## Installation steps
+
+<MethodInstallation provider="railway" method="operator" mode="distributed" />

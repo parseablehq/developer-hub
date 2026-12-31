@@ -258,7 +258,7 @@ Each log record in the incoming log event is stored as individual record in Pars
 
 ### Flattening of body field
 
-In addition to top level flattening, if the `body` field is a valid JSON string, Parseable automatically flattens its key-value pairs into separate fields in the ingested record. Each key is prefixed with `body_`. The original `body` field is also preserved as-is.
+Parseable also flattens the `body` field if it contains a valid JSON string. It copies each key-value pair to a separate field with the `body_` prefix and preserves the original `body` field.
 
 For example, if a log body is:
 

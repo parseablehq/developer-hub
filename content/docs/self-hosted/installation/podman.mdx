@@ -1,0 +1,89 @@
+---
+title: Podman Compose
+description: Run distributed Parseable Enterprise with rootless Podman Compose.
+---
+
+<span id="standalone" />
+
+## Deployment options
+
+<InstallCards>
+  <InstallCard logo="cluster" title="Podman Compose" href="#3-start-the-enterprise-containers" description="Run Prism, query, and ingest as separate containers." />
+  <InstallCard logo="podman" title="Standalone Podman" href="/self-hosted/installation/standalone/podman" description="Run one Enterprise server with local disk or object storage." />
+</InstallCards>
+
+For Docker, see the [Docker Compose guide](/self-hosted/installation/distributed/docker-compose).
+
+## Deploy by cloud provider
+
+<CloudInstallCards method="podman" />
+
+## 1. Prepare the host
+
+Install Podman and a Compose provider on a Linux host. Check `podman version` and `podman compose version`. Use an empty object store for the cluster.
+
+## Deployment planning
+
+<InstallSizing mode="distributed" />
+
+## 2. Prepare rootless disk
+
+Create persistent staging directories and map ownership to UID 10001 inside the rootless user namespace.
+
+```bash
+mkdir -p credentials data/prism/staging data/query/staging data/query/hot-tier data/ingest/staging
+podman unshare chown 10001:10001 \
+  data/prism/staging data/query/staging data/query/hot-tier data/ingest/staging
+```
+
+If you use a GCS key, put it in `credentials/key.json`, then run `chmod 600 credentials/key.json` and `podman unshare chown 10001:10001 credentials/key.json`. Mount that directory read-only.
+On SELinux hosts, use `:Z` for dedicated writable mounts and `:ro,z` for the shared read-only credentials mount. On other systems those label options can be omitted. See [Podman volume options](https://docs.podman.io/en/stable/markdown/podman-run.1.html#volume-v-source-volume-host-dir-container-dir-options).
+
+## Choose a storage backend
+
+Create a private `parseable.env` file with the entries below. Generate the shared secret with `openssl rand -hex 32` and restrict the file with `chmod 600 parseable.env`.
+
+```dotenv
+P_USERNAME=replace-with-admin-username
+P_PASSWORD=replace-with-strong-password
+P_CLUSTER_SECRET=replace-with-shared-random-secret
+P_ADDR=0.0.0.0:8000
+P_CHECK_UPDATE=false
+```
+
+Add one set of object-store settings to the same file.
+
+<ContainerStorageCards />
+
+<InstallObjectStores nextLabel="Start the Enterprise containers" nextHref="#3-start-the-enterprise-containers" />
+
+## 3. Start the Enterprise containers
+
+<span id="distributed" />
+
+1. Set `PARSEABLE_STORE` in a Compose `.env` file to `s3-store`, `gcs-store`, or `blob-store` as indicated by your storage choice.
+2. Save this example as `compose.yaml` beside `parseable.env`. On systems that reject SELinux volume labels, remove `:Z` and change `:ro,z` to `:ro`.
+
+<PodmanComposeExample />
+
+3. Validate and start the stack. Use a Compose provider that supports health-based dependencies so query and ingestion can wait for Prism.
+
+   ```bash
+   podman compose config --quiet
+   podman compose pull
+   podman compose up -d
+   podman compose ps
+   podman compose logs --tail 100
+   ```
+
+For a persistent Linux host install, configure service startup under the rootless user's service manager and verify behavior after a reboot. See [Podman systemd integration](https://docs.podman.io/en/stable/markdown/podman-systemd.unit.5.html).
+
+## 4. Configure load balancing and TLS
+
+<InstallProxy mode="distributed" />
+
+Each additional role replica needs its own private endpoint and staging directory before you add it to the upstream pool.
+
+## 5. Activate and verify
+
+Check `/api/v1/liveness` on each configured HTTPS endpoint, [activate Enterprise](/self-hosted/installation/plan#activate-enterprise), and run the [ingestion and query check](/self-hosted/installation/plan#verify-ingestion-and-query). If a container cannot write to a disk, check ownership with `podman unshare ls -ln data` and confirm the mount label. If only the external request fails, verify the certificate and that the proxy points to the port for that role.

@@ -82,7 +82,7 @@ module.exports = async function (context, eventHubMessages) {
 
 ### Application Settings
 
-```
+```dotenv
 PARSEABLE_URL=https://your-parseable.com
 PARSEABLE_AUTH=base64-encoded-credentials
 EventHubConnection=Endpoint=sb://...
@@ -92,7 +92,7 @@ EventHubConnection=Endpoint=sb://...
 
 Use OTel Collector with Azure Event Hubs receiver.
 
-### Configuration
+### OpenTelemetry Collector configuration [#configuration]
 
 ```yaml
 receivers:
@@ -118,7 +118,7 @@ service:
 
 Use Fluent Bit with Azure Event Hubs input.
 
-### Configuration
+### Fluent Bit configuration [#configuration-1]
 
 ```yaml
 service:
@@ -154,7 +154,7 @@ Export Azure resource logs to Event Hubs:
 5. Choose **Stream to an event hub**
 6. Select your Event Hubs namespace and hub
 
-## Best Practices
+## Best practices
 
 1. **Use Consumer Groups** - Separate consumers for different purposes
 2. **Configure Partitions** - Scale throughput with partitions
@@ -177,8 +177,8 @@ Export Azure resource logs to Event Hubs:
 2. Check checkpoint storage
 3. Monitor Event Hubs metrics
 
-## Next Steps
+## Next steps
 
-- Set up [Azure Blob Storage](/self-hosted/storage-targets/azure-blob-storage) for log storage
+- Set up [Azure Blob Storage](/self-hosted/installation/container-storage#azure-blob-storage) for log storage
 - Configure [alerts](/user-guide/alerting) for Azure metrics
 - Create [dashboards](/user-guide/dashboards) for monitoring

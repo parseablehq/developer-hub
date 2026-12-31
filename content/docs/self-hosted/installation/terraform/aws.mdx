@@ -3,28 +3,28 @@ title: AWS EKS with Terraform
 description: Create cloud infrastructure and install Parseable using published Terraform Registry modules.
 ---
 
-This guide shows you how to create an EKS cluster and a S3 bucket, then install Enterprise Parseable on the cluster.
+import { InstallStep, InstallSteps } from "@/components/InstallationControls";
 
-This guide includes all the Terraform files and commands you need to complete the installation. Copy the files below into your Terraform project. Both module calls use the published `parseablehq/parseable/kubernetes` Registry release. You can also [browse the source repository](https://github.com/parseablehq/terraform-kubernetes-parseable) to inspect the modules and examples.
+Create an EKS cluster and an S3 bucket, then install Parseable Enterprise on the cluster.
+
+<span id="choose-a-deployment-path" />
+
+## Installation steps
+
+<InstallSteps first="before-you-start">
+
+<InstallStep id="before-you-start" number={1} title="Prepare the environment">
 
 <Callout type="warning">
-  This is a small test installation. Parseable is exposed on public HTTP without TLS, credentials and ingestion traffic are not encrypted on the public connection. Add HTTPS and a recovery policy before production use.
+  This example runs distributed Parseable Enterprise on two workers for evaluation. Credentials and ingestion traffic travel over public HTTP without TLS. The example includes no backup policy. Before production use, configure HTTPS and backups, and size resources for your workload.
 </Callout>
 
-## Resources created by this module
+Use two Terraform configurations.
 
-| Resource | Why it is created |
-| --- | --- |
-| VPC, two public and two private subnets, internet gateway, route tables, and one NAT gateway | Public load balancer traffic enters through the public subnets. Workers stay in private subnets and use NAT to download images. |
-| EKS cluster and two managed worker groups | One group runs ingestors. The other runs querier, Prism, and system pods. Each sample worker is `t3.large` with a 50 GiB node disk. |
-| EKS add-ons and IAM roles | Networking, DNS, and the EBS CSI driver work in the cluster. The driver can create EBS volumes. |
-| Private S3 bucket and bucket-scoped IAM role | Parseable stores its data in S3. Its Kubernetes service account uses the IAM role, so the app needs no S3 access keys. |
-| Parseable namespace, Secret, Helm release, and EBS volumes | Run Parseable and keep ingestor staging, querier hot tier, and Prism cache on persistent disks. |
-| Traefik and one public load balancer | Port 8000 opens Prism; port 8001 accepts ingestion traffic. |
+1. Apply `infra/` to create the network, Kubernetes cluster, worker nodes, and object storage using the cloud infrastructure submodule.
+2. Apply `app/` to read those outputs, connect to the cluster, and install Parseable and its endpoints. Keeping the configurations separate lets you update or remove the app while the cluster is still available.
 
-The worker node disk is separate from each Parseable persistent volume. Cloud resources, load balancers, NAT, and persistent disks can incur charges while they exist.
-
-## Before you start
+Copy the example files into your Terraform project. Both configurations use the published `parseablehq/parseable/kubernetes` Registry release. [Module source and examples](https://github.com/parseablehq/terraform-kubernetes-parseable)
 
 Install Terraform 1.11 or later and the AWS CLI. Sign in with an IAM role or user that can create VPC, EKS, S3, and IAM resources. Use the same AWS identity for both Terraform steps. An IAM role is preferable to the account root user.
 
@@ -51,7 +51,7 @@ cd parseable-aws
 
 All remaining commands run from this `parseable-aws` folder. Save the following code blocks under the shown filenames. In each `terraform.tfvars` file, replace the `REPLACE_...` values before applying.
 
-If this folder is in Git, create `.gitignore` so local credentials and state are not committed:
+Terraform state can contain the Parseable password and cloud storage credentials. If you use Git, keep `.tfvars` and state files out of version control with this `.gitignore`:
 
 ```text
 **/.terraform/
@@ -62,7 +62,32 @@ If this folder is in Git, create `.gitignore` so local credentials and state are
 
 Keep the generated `.terraform.lock.hcl` files in version control so provider versions stay consistent.
 
-## Creating the cloud infrastructure
+For an existing Kubernetes cluster or a Linux deployment with Docker or Podman, see [AWS deployment options](/self-hosted/installation/providers/aws).
+
+</InstallStep>
+
+<InstallStep id="deployment-planning" number={2} title="Plan disk and sizing">
+
+### Resources created by this module
+
+| Resource | Why it is created |
+| --- | --- |
+| VPC, two public and two private subnets, internet gateway, route tables, and one NAT gateway | Public load balancer traffic enters through the public subnets. Workers stay in private subnets and use NAT to download images. |
+| EKS cluster and two managed worker groups | One group runs ingestors. The other runs querier, Prism, and system pods. Each sample worker is `t3.large` with a 50 GiB node disk. |
+| EKS add-ons and IAM roles | Networking, DNS, and the EBS CSI driver work in the cluster. The driver can create EBS volumes. |
+| Private S3 bucket and bucket-scoped IAM role | Parseable stores its data in S3. Its Kubernetes service account uses the IAM role, so the app needs no S3 access keys. |
+| Parseable namespace, Secret, Helm release, and EBS volumes | Run Parseable and keep ingestor staging, querier hot tier, and Prism cache on persistent disks. |
+| Traefik and one public load balancer | Port 8000 opens Prism; port 8001 accepts ingestion traffic. |
+
+The worker node disk is separate from each Parseable persistent volume. Cloud resources, load balancers, NAT, and persistent disks can incur charges while they exist.
+
+<InstallSizing mode="distributed" />
+
+</InstallStep>
+
+<InstallStep id="creating-the-cloud-infrastructure" number={3} title="Provision infrastructure and object storage">
+
+**Object storage.** This Terraform configuration provisions Amazon S3 for Parseable telemetry. Configure the resource name and region with the infrastructure variables below.
 
 Set a globally unique `s3_bucket_name`, a current EKS Kubernetes version supported in your region, two available zones, and your public IP. The sample uses the Mumbai region. Check the node sizes and network CIDRs before applying.
 
@@ -272,7 +297,9 @@ terraform -chdir=infra apply
 
 Review the plan before approving it. Wait for the cluster and both worker pools to finish. The output values from this step are read by `app/` in the next step.
 
-## Install Parseable
+</InstallStep>
+
+<InstallStep id="install-parseable" number={4} title="Install Parseable">
 
 ### 1. Set the required variables
 
@@ -557,7 +584,17 @@ terraform -chdir=app apply
 
 The app creates the Kubernetes namespace and Secrets, installs the Parseable Helm chart, and exposes Prism and ingestion through one load balancer. If you change Parseable credentials later, set `parseable_env_revision = 2` in `app/terraform.tfvars`, then increase it for each later change and apply again. Keep `cluster_secret` stable.
 
-## Check the installation
+</InstallStep>
+
+<InstallStep id="load-balancing-and-tls" number={5} title="Configure TLS and load balancing">
+
+Before sending production traffic, configure an HTTPS Ingress with a trusted certificate and point DNS at the HTTPS load balancer. Route console, ingestion, and query hostnames to their respective ClusterIP Services. Confirm the actual Service names and port mappings with `kubectl get svc -n parseable` before applying this example. Review the Terraform-managed public listeners and restrict client access to HTTPS.
+
+<InstallIngress method="helm" />
+
+</InstallStep>
+
+<InstallStep id="check-the-installation" number={6} title="Verify the installation">
 
 ```bash
 terraform -chdir=app output status
@@ -576,7 +613,11 @@ kubectl get pods,pvc,svc -n parseable
 
 Change the region and cluster name if you changed them in `infra/terraform.tfvars`. Terraform connects to EKS directly; this kubeconfig command is only for your own `kubectl` use.
 
-## Want to move Terraform state to S3?
+</InstallStep>
+
+<InstallStep id="want-to-move-terraform-state-to-s3" number={7} title="Optional Terraform state migration">
+
+By default, `infra/` and `app/` each keep state locally. For a shared deployment, use an encrypted state backend with restricted access.
 
 Create a separate private S3 bucket for Terraform state before switching to a remote backend. This is **not** the S3 bucket that `infra/` creates for Parseable data. Give your Terraform identity access to the state bucket and enable versioning for recovery.
 
@@ -617,7 +658,9 @@ data "terraform_remote_state" "infra" {
 
 Keep the `locals` and provider blocks in `app/versions.tf`. The infra backend and app `terraform_remote_state` settings must point to the **same infra state**. Run `terraform -chdir=infra init -migrate-state` and then `terraform -chdir=app init -migrate-state` to move the existing local state files. Do this before another `plan` or `apply`.
 
-## Destroy the deployment
+</InstallStep>
+
+<InstallStep id="destroy-the-deployment" number={8} title="Remove the test deployment">
 
 Destroy the app while the cluster still exists, then destroy the cloud infrastructure:
 
@@ -629,3 +672,7 @@ terraform -chdir=infra destroy
 The S3 data bucket must be empty before Terraform can delete it. Check the destroy plan before confirming. Terraform does not delete your separate Terraform state bucket.
 
 For all module inputs and outputs, see the [Parseable Terraform Registry page](https://registry.terraform.io/modules/parseablehq/parseable/kubernetes). The code above uses module version `~> 0.1.0`, chart `3.2.8`, and Enterprise image `v3.2.8`.
+
+</InstallStep>
+
+</InstallSteps>

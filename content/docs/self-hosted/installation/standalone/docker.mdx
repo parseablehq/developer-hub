@@ -1,114 +1,75 @@
 ---
-title: Docker
+title: Standalone Docker
+description: Run a standalone Parseable Enterprise container with a local disk or object storage.
 redirect_from:
   - /installation/standalone/docker
-  - /server/installation/standalone/setup-parseable-on-docker
-  - /installation/setup-parseable-on-docker
-  - /installation/docker
 ---
 
-This page explains how to run Parseable Enterprise or OSS in Docker with local or S3-compatible object storage.
+## Deploy by cloud provider
 
-## Prerequisites
+<CloudInstallCards method="docker" variant="standalone" />
 
-- Docker installed on your machine. See the [Docker installation guide](https://docs.docker.com/engine/install/).
-- For S3 storage, an S3-compatible object store, bucket, and credentials with read and write access.
+## 1. Prepare Docker and disk
 
-## Local storage
-
-Local storage keeps both staging and persisted data in the mounted host directory.
-
-<Callout type="warn">
-Local storage is recommended for testing only. For production use, use an object store such as S3.
-</Callout>
-
-### Enterprise
+Install Docker Engine and run `docker version`. On a persistent host disk, create separate storage and staging directories with permissions for the Enterprise container's user.
 
 ```bash
-docker run --rm --name parseable-enterprise \
-  -v "$PWD/data/parseable-enterprise:/data" \
-  -e P_FS_DIR="/data/store" \
-  -e P_STAGING_DIR="/data/staging" \
-  -e P_USERNAME="admin" \
-  -e P_PASSWORD="admin" \
-  -p 8000:8000 \
-  quay.io/parseablehq/parseable-enterprise:latest \
-  parseable-enterprise local-store
+mkdir -p credentials
+sudo install -d -m 0750 -o 10001 -g 10001 data/staging data/store
 ```
 
-### OSS
+### Deployment planning
 
-```bash
-docker run --rm --name parseable \
-  -v "$PWD/data/parseable:/data" \
-  -e P_FS_DIR="/data/store" \
-  -e P_STAGING_DIR="/data/staging" \
-  -e P_USERNAME="admin" \
-  -e P_PASSWORD="admin" \
-  -p 8000:8000 \
-  quay.io/parseablehq/parseable:latest \
-  parseable local-store
-```
+<InstallSizing mode="standalone" />
 
-Replace the example username and password before using either command outside a local test environment.
+Use a distributed deployment when you need independent scaling.
 
-<Callout type="info">
-If Docker reports a permission error for the bind mount, give container user `10001:10001` ownership of the corresponding directory under `$PWD/data`.
-</Callout>
+## 2. Choose a storage backend
 
-## S3 storage
+<ContainerStorageCards local />
 
-Create an environment file with your Parseable credentials and S3 configuration. Replace every placeholder before starting the container.
+Create `parseable.env` with your own credentials and run `chmod 600 parseable.env`.
 
-```bash
-cat > parseable-env <<'EOF'
-P_STAGING_DIR=/data/staging
+```dotenv
+P_USERNAME=replace-with-admin-username
+P_PASSWORD=replace-with-strong-password
 P_ADDR=0.0.0.0:8000
-P_USERNAME=<username>
-P_PASSWORD=<password>
-P_S3_URL=<s3-url>
-P_S3_BUCKET=<s3-bucket>
-P_S3_ACCESS_KEY=<access-key>
-P_S3_SECRET_KEY=<secret-key>
-P_S3_REGION=<region>
-EOF
-chmod 0600 parseable-env
+P_STAGING_DIR=/data/staging
+P_FS_DIR=/data/store
 ```
 
-### Enterprise
+### Local storage
+
+Keep `STORE=local-store` and retain the `P_FS_DIR` setting and data mount.
+
+<InstallObjectStores nextLabel="Start the container" nextHref="#start-the-container" />
+
+### Start the container
+
+If you chose object storage, set `STORE` to the command above. Remove `P_FS_DIR` and the `/data/store` bind mount. Keep the staging mount for all backends.
 
 ```bash
-mkdir -p "$PWD/data/parseable-enterprise"
-sudo chown -R 10001:10001 "$PWD/data/parseable-enterprise"
-
-docker run --rm --name parseable-enterprise \
-  -v "$PWD/data/parseable-enterprise:/data" \
-  --env-file parseable-env \
-  -p 8000:8000 \
-  quay.io/parseablehq/parseable-enterprise:latest \
-  parseable-enterprise s3-store
+STORE=local-store
+docker run -d --name parseable-enterprise --restart unless-stopped \
+  --env-file ./parseable.env \
+  -p 127.0.0.1:8000:8000 \
+  -v "$PWD/data/staging:/data/staging" \
+  -v "$PWD/data/store:/data/store" \
+  -v "$PWD/credentials:/run/parseable-credentials:ro" \
+  quay.io/parseablehq/parseable-enterprise:v3.2.10 \
+  parseable-enterprise "$STORE"
 ```
 
-### OSS
+Set CPU and memory limits with Docker's `--cpus` and `--memory` flags when required by your host's resource plan. Keep the bind mounts when replacing the container.
 
-```bash
-mkdir -p "$PWD/data/parseable"
-sudo chown -R 10001:10001 "$PWD/data/parseable"
+## 3. Configure load balancing and TLS
 
-docker run --rm --name parseable \
-  -v "$PWD/data/parseable:/data" \
-  --env-file parseable-env \
-  -p 8000:8000 \
-  quay.io/parseablehq/parseable:latest \
-  parseable s3-store
-```
+<InstallProxy mode="standalone" />
 
-You can add more values to `parseable-env` as needed. See [Environment Variables](/self-hosted/configuration) for all available options.
+## 4. Activate and verify
 
-## Access Parseable
-
-Open `http://localhost:8000` and sign in with the configured `P_USERNAME` and `P_PASSWORD`.
+Check `docker logs parseable-enterprise` and run `curl --fail-with-body http://127.0.0.1:8000/api/v1/liveness`. [Activate Enterprise](/self-hosted/installation/plan#activate-enterprise), then run the [ingestion and query check](/self-hosted/installation/plan#verify-ingestion-and-query) with the same URL for both endpoints.
 
 ## Troubleshooting on AWS EC2
 
-When a container fetches credentials over IMDSv2, it can hang if the instance metadata response allows only one network hop. See the AWS documentation for [container environment credential considerations](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instancedata-data-retrieval.html#imds-considerations).
+When using an EC2 instance role, check that IMDSv2 is enabled and that the instance metadata response hop limit accommodates the container network. See [EC2 instance metadata options](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-options.html).

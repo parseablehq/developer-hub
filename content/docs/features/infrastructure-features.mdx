@@ -1,0 +1,43 @@
+---
+title: Infrastructure
+---
+
+import { IconRefresh, IconDatabase, IconBrandGithub, IconTopologyStar3 } from '@tabler/icons-react';
+
+Automate Kubernetes telemetry collection, manage retention, and optimize query performance.
+
+<Cards className="feature-cards">
+
+<Card href="/ingest-data/auto-instrumentation" icon={<IconRefresh aria-hidden="true" />} title='PAI'>
+Parseable Auto Instrumentation, or PAI, is a Kubernetes operator that automatically collects logs, metrics, traces, and events from a cluster and exports them to Parseable, with zero manual configuration required.
+</Card>
+
+<Card href="/user-guide/retention" icon={<IconDatabase aria-hidden="true" />} title='Retention Policies'>
+Manage your data lifecycle with customizable retention policies to optimize storage costs and compliance.
+</Card>
+
+<Card href="/user-guide/smart-cache" icon={<IconRefresh aria-hidden="true" />} title='Smart Cache'>
+Optimize query performance with intelligent caching mechanisms for frequently accessed data.
+</Card>
+
+<Card href="/enterprise/rss-aware-query-processing" icon={<IconRefresh aria-hidden="true" />} title="RSS-aware query processing">
+Control query execution and spilling under memory pressure.
+</Card>
+
+<Card href="/enterprise/vortex" icon={<IconDatabase aria-hidden="true" />} title="Vortex dataset storage">
+Configure Vortex storage for user datasets.
+</Card>
+
+<Card href="/ingest-data/github-connector" icon={<IconBrandGithub aria-hidden="true" />} title="GitHub connector">
+Collect repository activity in a Parseable dataset through a customer-owned GitHub App.
+</Card>
+
+<Card href="/user-guide/cluster-topology" icon={<IconTopologyStar3 aria-hidden="true" />} title="Cluster topology">
+Inspect live data flow and resource indicators for Parseable nodes.
+</Card>
+
+<Card href="/user-guide/datasets" icon={<IconDatabase aria-hidden="true" />} title="Datasets">
+Inspect schema, partitioning, ingestion, storage, retention, and cache settings.
+</Card>
+
+</Cards>

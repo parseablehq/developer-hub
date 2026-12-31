@@ -1,9 +1,8 @@
 ---
 title: LLM provider administration
 description: Configure supported hosted, self-hosted, and OpenAI-compatible LLM providers for Parseable Enterprise AI features.
+offerings: [enterprise]
 ---
-
-<OfferingPills enterprise className="mb-4" />
 
 Parseable Enterprise connects to customer-selected LLM providers. Provider configurations are tenant-scoped and supply the models used by Keystone, query assistance, summaries, dashboard generation, reports, and other AI workflows.
 
@@ -22,7 +21,7 @@ Parseable maintains tested model allowlists for the official OpenAI and Anthropi
 ## Add a provider in Prism
 
 1. Open **Settings** > **LLM providers**, or go to `/settings/llm-key`.
-2. Select **Add LLM provider**.
+2. Select **Add LLM provider** (<UiIcon name="plus" />).
 3. Choose a provider type and enter a unique title.
 4. Configure the base URL and credentials.
 5. Fetch or enter the available models and select a default model.
@@ -47,6 +46,8 @@ Set the URL of the reachable Ollama server. An API key is optional. Parseable di
 Set the vLLM base URL. An API key is optional. Parseable discovers available models, supports response generation, and accepts custom headers.
 
 ### Custom OpenAI-compatible providers
+
+In **Add LLM provider**, set **API type** to **Responses API (/responses)** or **Completions API (/chat/completions)**. Under **Models source**, choose **Fetch from endpoint** or **Manual list**. Use **Add custom header** to supply a header key and value, and set **Default model** before saving.
 
 Use **Custom (OpenAI compatible)** for gateways or providers implementing a compatible API. Configure:
 
