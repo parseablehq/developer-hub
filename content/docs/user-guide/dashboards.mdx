@@ -9,14 +9,27 @@ Parseable dashboards combine charts from multiple datasets. Use [Text to SQL](/u
 
 ![Dashboards workspace in Parseable](../static/dashboards.png)
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/mXO2WtV0vBU?si=t1aW3PQUdN0oc9VC" title="Parseable dashboards walkthrough" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
+<YouTubeEmbed src="https://www.youtube.com/embed/mXO2WtV0vBU?si=t1aW3PQUdN0oc9VC" title="Parseable dashboards walkthrough" />
 
 ## Creating a dashboard
 
-1. Open **Dashboards** in the sidebar and select **Create New**.
-2. Enter a name and a tag, then select **Create Dashboard**.
+The list has **My Dashboards**, **All Dashboards**, and **Favorites** views.
+
+1. Open **Dashboards** and choose **New dashboard** (<UiIcon name="plus" />) → **Create**.
+2. Enter a **Title** and an optional **Tag**, then select **Create Dashboard**.
 3. Open the dashboard and select **Add Tiles** to build charts.
 4. Save the dashboard. Mark it as a favorite for quick access.
+
+### Start with a template [#dashboard-templates]
+
+Start with a ready-made dashboard for a signal, integration, or monitoring task. The gallery includes templates for Kubernetes, host metrics, OpenTelemetry demos, audit logs, and agent monitoring.
+
+1. In the sidebar, open **Dashboards** and choose **Template Gallery**.
+2. Search the gallery by template name or use the descriptions to pick a template.
+3. Select a template to inspect its preview. The preview shows screenshots and the query languages the template uses.
+4. Select **Import** in the preview when you are ready to use the template.
+
+To bring in a dashboard you exported separately, use [Import a dashboard from JSON](#exporting-and-importing-dashboards).
 
 ## Adding charts to dashboards
 
@@ -36,9 +49,15 @@ Parseable opens the Alert Builder and carries over the tile's dataset, query con
 
 Creating an alert does not change the dashboard tile. Future tile edits and alert edits are managed independently.
 
+<div className="docs-heading-with-badge">
+
 ## AI dashboard generation
 
-<OfferingPills enterprise className="mb-4" />
+<OfferingPills enterprise />
+
+</div>
+
+You can also start from **Dashboards** → **Generate dashboard** (<UiIcon name="sparkles" />). Enter a request or select a suggested dashboard, choose a model, and select **Generate dashboard**.
 
 Keystone can generate a standalone chart tile or a complete dashboard from a natural-language objective. It can also explain an existing tile and revise a generated draft after you provide feedback.
 
@@ -66,9 +85,9 @@ Write custom SQL queries, visualize the results, and add them to your dashboard.
 
 After running a query, you can use the chart view customization options and add these charts to dashboards directly.
 
-![Updated chart builder interface](../release-notes/static/chart-builder-new.png)
+![SQL Editor bar chart with field selectors and Add to Dashboard](../static/dashboard-sql-chart.png)
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/VjwFONGGqaE?si=hMkSWfwGWmfb4HfY" title="Parseable SQL Editor walkthrough" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
+<YouTubeEmbed src="https://www.youtube.com/embed/VjwFONGGqaE?si=hMkSWfwGWmfb4HfY" title="Parseable SQL Editor walkthrough" />
 
 ### Visual Chart Builder
 
@@ -95,7 +114,7 @@ The chart builder splits setup into three steps:
 **Dataset Selection:**
 Choose a dataset from the dropdown menu, such as `vLLMmetrics` or one of your log datasets.
 
-### Step 2: Plot Configuration
+### Step 2: Plot configuration
 
 The configuration options vary based on your selected chart type:
 
@@ -140,7 +159,7 @@ Heatmaps display a color scale. They do not use the standard chart legend or cro
 
 ![Plot and style settings for a gauge visualization](../static/gauage-plot-style.png)
 
-### Step 3: Style Your Visualization
+### Step 3: Style your visualization
 
 **Customization Options:**
 - **X-axis Label**: Custom label for the X-axis
@@ -175,6 +194,10 @@ A dashboard contains tiles that visualize query results. Each tile can query a d
 Drag a tile to reposition it. The available widths are one-quarter, one-half, three-quarters, and full width.
 
 ## Dashboard Variables
+
+1. Open the dashboard's actions menu (<UiIcon name="settings-2" />) and choose **Variables** → **Add variable** (<UiIcon name="plus" />).
+2. Enter a **Name** and **Label**. For **Type**, choose **PromQL label values**, **PromQL query**, **SQL query**, **List**, **Free Text**, or **Dataset**.
+3. For **PromQL label values**, select the dataset and label name. If needed, scope values with a metric or label filters. **Include All option** adds `.*` as a regex choice. For **SQL query**, the first result column supplies the variable values. Use **Run query** to preview query-backed values before selecting **Create**.
 
 When you save a dashboard, the current runtime value of each dashboard variable is copied to its `defaultValue`. A variable's `defaultValue` can be a string or an array of strings.
 
@@ -226,9 +249,11 @@ Each visualization includes customizable styling options for colors, labels, and
 
 ## Exporting and Importing Dashboards
 
+For an open dashboard, open the actions menu (<UiIcon name="settings-2" />) and choose **Export as JSON**. The same menu contains **Variables**, **Sections**, **Rename**, **Update tags**, **Present**, **Duplicate**, and **Share**.
+
 Exported dashboard JSON includes a top-level `title` field populated with the dashboard title.
 
-When you import a dashboard by pasting or uploading JSON, the import uses the top-level `title` value unless you have already manually edited the title. Imported tiles accept non-empty relative or absolute time-range strings.
+Choose **New dashboard** (<UiIcon name="plus" />) → **Import** to paste or upload a dashboard JSON file. Parseable uses the top-level `title` value unless you edited the title in the import form. Imported tiles accept non-empty relative or absolute time range strings.
 
 ## Time Range
 

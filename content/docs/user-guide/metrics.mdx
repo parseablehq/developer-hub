@@ -4,17 +4,17 @@ title: Metrics
 
 The Metrics explorer is the main interface where you browse, analyze, and take action on your metric data. It provides a clean, visual grid overview of all metrics in a dataset, along with powerful tools to filter data, change time windows, get automated summaries, and more.
 
-![Metrics explorer page overview](../static/metrics_1.png)
+![Metric cards in the All metrics chart view](../static/metrics_1.png)
 
 ## Page layout
 
 The Metrics Explorer page is organized into three tabs. 
 
-![Metrics explorer page overview](../static/metrics_2.png)
+![Metrics Table tab showing raw metric rows](../static/metrics_2.png)
 
 The "All Metrics" tab is the default view, which displays all metrics in the selected dataset as a grid of individual metric cards. This layout makes it easy to monitor items like CPU, memory, and disk utilization right away as you land here. This tab has a toggle on the right side with options to view the metrics as "Chart" or "List". List view shows the same metrics in a tabular form, allowing drill down into a specific metric and its associated labels.
 
-![Metrics explorer page overview](../static/metrics_4.png)
+![All metrics in List view with the Chart and List controls](../static/metrics_4.png)
 
 The "Explore" tab is the second tab. It is an ad-hoc query workspace for isolating specific metrics and comparing performance curves. It is designed for isolating specific metrics, running, and comparing performance curves against static baselines.
 
@@ -31,13 +31,13 @@ Additionally, the page has a top control bar with search and filtering inputs, l
 
 Datasets are the [primary data organization unit](/key-concepts/data-model) in Parseable. Select the dataset you want to explore from the dropdown menu at the very top-left of the page. Changing this option immediately updates the entire page to reflect the telemetry of the new dataset.
 
-![Metrics explorer page overview](../static/metrics_5.png)
+![Metrics dataset selector with available datasets](../static/metrics_5.png)
 
 ### Search and filter
 
 Below the tab selection area, the main search input and `Add filter` button enable you to narrow down data fields by specific label-value attributes. For example, you could filter to a specific `host` or `region` to isolate a single system component across the entire visual dashboard. The search input supports free text search across all label values, while the `Add filter` button provides a structured interface for building complex queries with multiple label conditions.
 
-![Metrics explorer page overview](../static/metrics_3.png)
+![Add filter menu in Metrics Explorer](../static/metrics_3.png)
 
 ### Working with metric cards
 
@@ -50,11 +50,20 @@ Each individual card in the main grid acts as a standalone monitoring panel for 
 Selecting a metric card directly will trigger a comprehensive breakdown view, which also includes quick-access options to analyze additional related telemetry signals.
 </Callout>
 
+<div className="docs-heading-with-badge">
+
 ### Exploring data with PromQL
 
-<OfferingPills cloud enterprise className="mb-4" />
+<OfferingPills cloud enterprise />
 
-![Metrics explorer page overview](../static/metrics_promql.png)
+</div>
+
+1. Select a metrics dataset, then open **Explore**.
+2. In **Builder**, choose a **Metric** and use **Add filter** or **Add operation**. **Raw query** shows the expression the builder produces. Select **PromQL** to edit the expression directly.
+3. Choose **Range** for a series over time, **Instant** for a single evaluation, or **Both** to show both. Use **Step** to set the evaluation interval for range results.
+4. Select **Run** (<UiIcon name="play-filled" />). View the range results under **Chart** and single evaluations under **Instant results**.
+
+![PromQL Builder showing Range, Instant, and Both query modes and results](../static/metrics_promql.png)
 
 Additionally, Parseable enterprise includes a [built-in PromQL engine](https://www.parseable.com/docs/user-guide/promql) that lets you query metrics stored in Parseable using the standard Prometheus Query Language. 
 
@@ -62,16 +71,22 @@ Additionally, Parseable enterprise includes a [built-in PromQL engine](https://w
 * **Standard conventions:** All endpoints live under the `/prometheus/api/v1` base path and follow the Prometheus HTTP API conventions.
 * **Compatibility:** Existing Grafana dashboards and Prometheus-compatible tooling work without changes pointing to the datasource at your Parseable instance. Refer to the [Parseable Grafana plugin](https://www.parseable.com/docs/integrations/visualization/grafana) for details on how to configure Grafana to use Parseable as a Prometheus-compatible datasource.
 
+You can cancel a running PromQL query directly from the editor. [v3.2.9 release notes](/release-notes#v329)
+
+<div className="docs-heading-with-badge">
+
 ## AI-assisted PromQL
 
-<OfferingPills enterprise className="mb-4" />
+<OfferingPills enterprise />
+
+</div>
 
 The PromQL assistant helps you create or understand expressions without having to remember every metric name, label, or function.
 
 To generate a query:
 
-1. Select a metrics dataset and open its PromQL editor.
-2. Open the AI assistant and describe the signal you want to investigate.
+1. Select a metrics dataset and open **Explore**.
+2. Select **Ask AI** (<UiIcon name="sparkles" />) and describe the signal you want to investigate.
 3. Review the generated expression, explanation, and suggested time range.
 4. Run the expression and verify that the returned series answer your question.
 

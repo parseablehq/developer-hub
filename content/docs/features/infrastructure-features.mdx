@@ -2,7 +2,7 @@
 title: Infrastructure
 ---
 
-import { IconRefresh, IconDatabase } from '@tabler/icons-react';
+import { IconRefresh, IconDatabase, IconBrandGithub, IconTopologyStar3 } from '@tabler/icons-react';
 
 Automate Kubernetes telemetry collection, manage retention, and optimize query performance.
 
@@ -26,6 +26,18 @@ Control query execution and spilling under memory pressure.
 
 <Card href="/enterprise/vortex" icon={<IconDatabase aria-hidden="true" />} title="Vortex dataset storage">
 Configure Vortex storage for user datasets.
+</Card>
+
+<Card href="/ingest-data/github-connector" icon={<IconBrandGithub aria-hidden="true" />} title="GitHub connector">
+Collect repository activity in a Parseable dataset through a customer-owned GitHub App.
+</Card>
+
+<Card href="/user-guide/cluster-topology" icon={<IconTopologyStar3 aria-hidden="true" />} title="Cluster topology">
+Inspect live data flow and resource indicators for Parseable nodes.
+</Card>
+
+<Card href="/user-guide/datasets" icon={<IconDatabase aria-hidden="true" />} title="Datasets">
+Inspect schema, partitioning, ingestion, storage, retention, and cache settings.
 </Card>
 
 </Cards>

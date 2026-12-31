@@ -26,7 +26,7 @@ https://demo.parseable.com/api/v1/o/code
 ```
 
 ## Setting up OIDC in Parseable
-Set up requires configuring the OIDC provider via environment variables. Please add these environment variables to your Parseable instance.
+Configure the OIDC provider by setting these environment variables in your Parseable instance.
 
 ```sh
 P_OIDC_CLIENT_ID → Client ID from Authentik OAuth2 provider.
@@ -41,11 +41,11 @@ P_ORIGIN_URI → Parseable host URL.
 After setting the environment variables, restart the Parseable server instance. For more details on environment variables, refer to [Parseable OIDC documentation](/user-guide/openid#environment-variables).
 
 <Callout type="info">
-If you’re running a distributed Parseable set up, please ensure to set these environment variables across all the Parseable instances.
+For a distributed Parseable deployment, set these environment variables on every instance.
 </Callout>
 
 ## Configure OIDC Role in Parseable
-Once the environment variables are setup,
+Once you set the environment variables,
 
 - Login with admin access.
 - Navigate to Users from the left sidebar.

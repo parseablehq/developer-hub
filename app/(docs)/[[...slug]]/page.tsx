@@ -16,6 +16,7 @@ import { KeyConceptContents } from "@/components/KeyConceptContents";
 import { MdxLink } from "@/components/MdxLink";
 import { getPageDescription } from "@/lib/page-metadata";
 import { OpenAPIPage } from "@/components/APIPage";
+import { OfferingPills } from "@/components/OfferingBadges";
 
 const installationGuides = new Set([
   "get-started",
@@ -51,6 +52,7 @@ export default async function Page(props: {
   const showKeyConceptContents =
     section === "key-concepts" && !!topic && pageContent.toc.length > 0;
   const showInstallationSupport = isInstallation || installationGuides.has(slugs);
+  const offerings = page.data.offerings;
 
   const body = (
     <DocsBody>
@@ -61,7 +63,7 @@ export default async function Page(props: {
           OpenAPIPage: (props) => (
             <OpenAPIPage {...props} {...openapiPageProps} />
           ),
-        })}
+        }, { preserveScreenshotQuality: section === "user-guide" })}
       />
       {showInstallationSupport && <InstallationSupport />}
     </DocsBody>
@@ -84,7 +86,16 @@ export default async function Page(props: {
     >
       {isInstallation && <InstallationBreadcrumb slugs={page.slugs} title={page.data.title} />}
       <div className="mb-4 flex w-full flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-        <DocsTitle className="min-w-0 wrap-break-word">{page.data.title}</DocsTitle>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5">
+          <DocsTitle className="min-w-0 wrap-break-word">{page.data.title}</DocsTitle>
+          {offerings?.length ? (
+            <OfferingPills
+              cloud={offerings.includes("cloud")}
+              enterprise={offerings.includes("enterprise")}
+              beta={offerings.includes("beta")}
+            />
+          ) : null}
+        </div>
         <CopyPageDropdown
           slug={page.slugs}
           filePath={page.path}

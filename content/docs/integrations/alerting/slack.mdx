@@ -219,7 +219,7 @@ Configure your Parseable alert to send to the webhook endpoint:
 }
 ```
 
-## Configuration Options
+## Configuration options
 
 ### Fluent Bit Slack Output
 
@@ -248,7 +248,7 @@ pipeline:
       webhook: ${SLACK_WEBHOOK_URL}
 ```
 
-## Best Practices
+## Best practices
 
 1. **Filter Critical Logs** - Only send important events to avoid notification fatigue
 2. **Use Channels Wisely** - Create dedicated channels for different alert severities
@@ -273,7 +273,7 @@ If you're hitting Slack's rate limits:
 2. Aggregate similar events before sending
 3. Filter to reduce message volume
 
-## Next Steps
+## Next steps
 
 - Set up [Parseable alerts](/user-guide/alerting) for automated notifications
 - Configure [PagerDuty](/integrations/alerting/pagerduty) for on-call escalation

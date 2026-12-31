@@ -1,10 +1,9 @@
 ---
-title: Multi tenancy
+title: Multi-tenancy
+offerings: [enterprise]
 ---
 
-<OfferingPills enterprise className="mb-4" />
-
-Multi tenancy lets one Parseable deployment serve multiple teams, customers, or internal workspaces while keeping their data, users, roles, and queries scoped to the right tenant. This matters when you want a shared observability platform without asking every team to run and operate its own Parseable cluster.
+Multi-tenancy lets one Parseable deployment serve multiple teams, customers, or internal workspaces while keeping their data, users, roles, and queries scoped to the right tenant. This matters when you want a shared observability platform without asking every team to run and operate its own Parseable cluster.
 
 See [Enterprise multi-tenancy](/docs/enterprise/multi-tenancy) for the tenant administration API, lifecycle operations, and related Enterprise features.
 
@@ -14,15 +13,15 @@ In Parseable, a tenant is the boundary used to decide where telemetry is written
 
 ## When to use it
 
-Use multi tenancy when you want one Parseable deployment for multiple isolated workspaces. Typical examples are internal platform teams serving several engineering groups, managed environments where every customer needs a separate workspace, or shared clusters where teams should not see each other's datasets.
+Use multi-tenancy when you want one Parseable deployment for multiple isolated workspaces. Typical examples are internal platform teams serving several engineering groups, managed environments where every customer needs a separate workspace, or shared clusters where teams should not see each other's datasets.
 
-A common reason is capacity utilization. If a Parseable cluster is sized for production growth but currently runs below that capacity, multi tenancy lets more teams use the same cluster while tenant isolation keeps their telemetry, users, and permissions separate.
+A common reason is capacity utilization. If a Parseable cluster is sized for production growth but currently runs below that capacity, multi-tenancy lets more teams use the same cluster while tenant isolation keeps their telemetry, users, and permissions separate.
 
 If you only run Parseable for one team, keep the default single-tenant mode. In single-tenant mode, requests do not need a tenant header and Parseable uses the default tenant internally.
 
-## Enable multi tenancy
+## Enable multi-tenancy
 
-Multi tenancy is controlled by `P_MULTI_TENANCY`.
+Enable multi-tenancy with `P_MULTI_TENANCY`.
 
 ```bash
 export P_MULTI_TENANCY=true

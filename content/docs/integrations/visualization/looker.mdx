@@ -51,14 +51,14 @@ For real-time connectivity to Parseable, we recommend using [Apache Superset](/i
 
 Parseable exposes an Arrow Flight endpoint on port 8002 (`P_FLIGHT_PORT`) for high-performance data transfer. You can build a custom pipeline to fetch data via Arrow Flight and load into your Looker-connected data warehouse.
 
-## Best Practices
+## Best practices
 
 1. **Schedule Data Exports** - Set up automated pipelines to export Parseable data to your data warehouse
 2. **Use Incremental Loads** - Only export new data since the last sync
 3. **Filter at Source** - Apply time range filters in Parseable queries to reduce data volume
 4. **Consider Native Options** - For real-time dashboards, use [Apache Superset](/integrations/visualization/apache-superset) or Parseable's built-in [dashboards](/user-guide/dashboards)
 
-## Next Steps
+## Next steps
 
 - Create [dashboards](/user-guide/dashboards) in Parseable's built-in UI
 - Set up [alerts](/user-guide/alerting) for monitoring

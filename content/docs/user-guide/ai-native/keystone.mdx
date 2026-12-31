@@ -1,9 +1,8 @@
 ---
 title: "Keystone"
 position: 1
+offerings: [cloud, enterprise]
 ---
-
-<OfferingPills cloud enterprise className="mb-4" />
 
 ## Introduction
 
@@ -15,17 +14,46 @@ For example, an SRE investigating a spike in error rates might start with a dash
 
 Keystone finds relevant data, generates queries, and can visualize the results.
 
+## Start or reopen an investigation
+
+Open **Keystone** from the sidebar. Enter a question or pick a suggested prompt, choose a model, and select **Create Keystone** (<UiIcon name="arrow-up" />). Use the sessions sidebar to search or reopen an earlier investigation. Select **Collapse Keystone sidebar** (<UiIcon name="sidebar-collapse" />) for more room while reviewing a session.
+
 ## How Keystone works
 
-Keystone uses three specific agents working together to answer your questions:
+Keystone uses three agents to answer your questions.
 
-- **Overview Agent**: Identifies the relevant datasets and time range, then coordinates the other agents.
-- **SQL Agent**: Generates and runs multiple SQL queries to find the best answer. It also works with the overview agent to validate the results from each query.
-- **Charting Agent**: Creates charts on request to explain the results.
+<section aria-label="Keystone architecture" className="not-prose my-6 grid gap-4 rounded-xl border border-fd-border bg-fd-card p-4 sm:p-5">
+  <ol className="m-0 grid list-none gap-2 p-0 sm:grid-cols-3">
+    <li className="rounded-lg border border-fd-border bg-fd-background p-3">
+      <strong className="block text-sm font-semibold">Question</strong>
+      <span className="text-sm text-fd-muted-foreground">Ask in plain language.</span>
+    </li>
+    <li className="rounded-lg border border-fd-primary/25 bg-fd-primary/10 p-3">
+      <strong className="block text-sm font-semibold">Keystone</strong>
+      <span className="text-sm text-fd-muted-foreground">Receives your question.</span>
+    </li>
+    <li className="rounded-lg border border-fd-border bg-fd-background p-3">
+      <strong className="block text-sm font-semibold">Answer</strong>
+      <span className="text-sm text-fd-muted-foreground">The Q&amp;A agent returns the result.</span>
+    </li>
+  </ol>
+  <dl className="m-0 grid gap-3 border-t border-fd-border pt-4 sm:grid-cols-3">
+    <div>
+      <dt className="text-sm font-semibold">Overview Agent</dt>
+      <dd className="m-0 mt-1 text-sm leading-6 text-fd-muted-foreground">Identifies the relevant datasets and time range, then coordinates the other agents.</dd>
+    </div>
+    <div>
+      <dt className="text-sm font-semibold">SQL Agent</dt>
+      <dd className="m-0 mt-1 text-sm leading-6 text-fd-muted-foreground">Works with the Q&amp;A agent to generate and run SQL queries and with the Overview Agent to validate the results.</dd>
+    </div>
+    <div>
+      <dt className="text-sm font-semibold">Charting Agent</dt>
+      <dd className="m-0 mt-1 text-sm leading-6 text-fd-muted-foreground">Creates a chart when the Q&amp;A agent decides it will help explain the results.</dd>
+    </div>
+  </dl>
+</section>
 
-![Keystone Architecture](./static/key-stone-overview.png)
-
-<iframe width="560" height="315" src="https://www.youtube.com/embed/cvX01iZZ_tE?si=Mp6VR2pTjkbLaFHy" title="YouTube video player" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
+<YouTubeEmbed src="https://www.youtube.com/embed/cvX01iZZ_tE?si=Mp6VR2pTjkbLaFHy" title="Keystone investigation walkthrough" />
 
 ### Sample Q&A workflow
 
@@ -71,8 +99,8 @@ Once you validate the selection
 You do not always need to begin with a blank Keystone question. Prism can start an investigation with the context you are already viewing:
 
 - From an [error group or failing trace](/docs/user-guide/errors#escalate-to-keystone-when-the-surface-info-is-not-enough), select **Analyze**. Keystone receives the exception, stack trace, span tree, service, and operation context.
-- From a [triggered alert](/docs/user-guide/alerting#ai-assisted-investigation), select **Investigate**. Keystone receives the alert's dataset and incident time window.
-- From a suspicious dashboard chart, open the tile menu and select **Investigate** to continue from that visualization's context.
+- From a [triggered alert](/user-guide/alerting#ai-assisted-investigation), select **Analyze** (<UiIcon name="sparkles" />). Keystone receives the alert's dataset and incident time window.
+- From a dashboard chart, open the tile menu and choose **Explain** to ask about the visualization.
 
 These entry points reduce the need to restate the incident. Review the carried context before asking follow-up questions, especially when the dashboard or alert covers a broad time range.
 
@@ -84,16 +112,4 @@ When upgrading from legacy global storage, saved Keystones are migrated to the c
 
 ## Configuration
 
-To enable Keystone, configure your LLM provider in your Parseable instance:
-
-* Go to **Settings** > **AI Assistant**.
-* Choose your preferred LLM provider (OpenAI GPT or Anthropic Claude).
-* Add your API key.
-* Save your preferences.
-
-Note that Keystone currently supports the following models and providers:
-
-- **OpenAI**: GPT-4 and GPT-3.5 models
-- **Anthropic**: Claude models
-
-![LLM Configuration](./static/add-llm.png)
+In **Settings** → **LLM providers**, use **Add LLM provider** (<UiIcon name="plus" />) to configure an available model. Use the model selector in Keystone to choose a model for the investigation. [LLM provider administration](/enterprise/llm-provider-administration)

@@ -1,14 +1,15 @@
 ---
 title: PromQL
+offerings: [cloud, enterprise]
 ---
-
-<OfferingPills cloud enterprise className="mb-4" />
 
 Parseable Enterprise includes a built-in PromQL engine that lets you query metrics stored in Parseable using the standard Prometheus Query Language. There is no need to run a separate Prometheus instance — you can ingest, store, and query metrics all within Parseable.
 
 All endpoints live under the `/prometheus/api/v1` base path and follow the Prometheus HTTP API conventions, so existing Grafana dashboards and Prometheus-compatible tooling work without changes — point the datasource at your Parseable instance.
 
 ## Capabilities
+
+To run PromQL in the console, use **Metrics** → **Explore**. The editor supports a visual **Builder** and direct **PromQL** entry, with **Range**, **Instant**, and **Both** evaluation modes. [Run queries in Metrics](/user-guide/metrics#exploring-data-with-promql)
 
 - **Instant and range queries** with full PromQL expression support
 - **50+ PromQL functions** — `rate`, `histogram_quantile`, `holt_winters`, label operations, and more

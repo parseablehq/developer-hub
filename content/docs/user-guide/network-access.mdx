@@ -1,0 +1,18 @@
+---
+title: Network access
+description: Manage the outbound network policy for alert destinations in Parseable.
+---
+
+Open **Settings** → **Network access** to review which destinations alert targets can reach. Deny rules take precedence over allow rules.
+
+## Choose a rule type
+
+| Setting | What it controls |
+| --- | --- |
+| **CIDR ranges** | Allow or block outbound traffic by network range. |
+| **Domains / IPs** | Allow or block traffic by hostname or IP address. Hostname rules support wildcards. |
+| **Allow private IP ranges** | Controls whether the policy permits traffic to private IP ranges. |
+
+Use **Add entry** under the relevant rule type. When the policy is ready, select **Validate & save** (<UiIcon name="shield-check" />).
+
+To configure a notification destination, see [Alert targets](/user-guide/alerting#configure-targets).

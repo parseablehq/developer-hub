@@ -7,6 +7,7 @@ redirect_from:
 import {
   IconActivityHeartbeat,
   IconArrowsShuffle,
+  IconBrandGithub,
   IconBrain,
   IconCloud,
   IconCode,
@@ -52,6 +53,8 @@ Choose the ingestion path that matches the system sending data to Parseable.
 
 ### CI/CD [toc] [#cicd]
 
+### GitHub connector [toc] [#github-connector]
+
 ### Infrastructure [toc] [#infrastructure]
 
 ### Cloud [toc] [#cloud]
@@ -95,6 +98,9 @@ Choose the ingestion path that matches the system sending data to Parseable.
   <Card id="cicd" href="/ingest-data/cicd/github-actions" icon={<IconGitBranch className="text-purple-600" />} title="CI/CD">
     Capture telemetry from GitHub Actions, Jenkins, GitLab CI, CircleCI, ArgoCD, and Terraform.
   </Card>
+  <Card id="github-connector" href="/ingest-data/github-connector" icon={<IconBrandGithub className="text-purple-600" />} title="GitHub connector">
+    Collect repository activity through a GitHub App owned by your organization.
+  </Card>
   <Card id="infrastructure" href="/ingest-data/infrastructure/traefik" icon={<IconServer className="text-purple-600" />} title="Infrastructure">
     Collect telemetry from infrastructure services such as Traefik and Windows Server.
   </Card>
@@ -106,9 +112,9 @@ Choose the ingestion path that matches the system sending data to Parseable.
   </Card>
 </Cards>
 
-You can ingest data to Parseable in JSON format over HTTP(s). This means that any log agent, metric collector, or tracing library that can send data over HTTP in JSON format can be used to ingest data into Parseable. For log data you can use the HTTP output plugins of all the logging agents/shippers. You can also directly integrate Parseable with your application via the [ingestion API](/api/v1/ingestLogsWithHeaders).
+Send JSON events over HTTP or HTTPS through the [ingestion API](/api/v1/ingestLogsWithHeaders). You can use a logging agent with an HTTP output or send events directly from your application.
 
-Parseable also supports OTel native data ingestion via Protobuf over HTTP. OpenTelemetry-compatible agents and libraries can send logs, metrics, and traces to the signal-specific OTLP endpoints: `/v1/logs`, `/v1/metrics`, and `/v1/traces`. Parseable derives the telemetry signal type from the endpoint path and uses `X-P-Stream` to choose the destination dataset.
+Parseable also accepts native OpenTelemetry (OTLP) data as Protobuf over HTTP. OpenTelemetry-compatible agents and libraries can send logs, metrics, and traces to the signal-specific OTLP endpoints: `/v1/logs`, `/v1/metrics`, and `/v1/traces`. Parseable derives the telemetry signal type from the endpoint path and uses `X-P-Stream` to choose the destination dataset.
 
 ## Detailed reference
 

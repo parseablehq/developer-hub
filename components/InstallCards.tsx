@@ -145,14 +145,21 @@ export function CloudMethodCards() {
   );
 }
 
+export const containerStorageAnchors = {
+  aws: "amazon-s3-or-s3-compatible-storage",
+  gcp: "google-cloud-storage",
+  azure: "azure-blob-storage",
+  railway: "railway-buckets",
+} as const;
+
 export function ContainerStorageCards({ local = false }: { local?: boolean }) {
   return (
     <InstallCards>
       {local && <InstallCard logo="disk" title="Local disk" href="#local-storage" description="Store data and staged writes on persistent disks for a single server." />}
-      <InstallCard logo="aws" title="Amazon S3 or compatible storage" href="#amazon-s3-or-s3-compatible-storage" description="Use an S3 endpoint, bucket, and credentials." />
-      <InstallCard logo="gcs" title="Google Cloud Storage" href="#google-cloud-storage" description="Use a GCS bucket and a mounted service-account key." />
-      <InstallCard logo="azure" title="Azure Blob Storage" href="#azure-blob-storage" description="Use a storage account, container, and access key." />
-      <InstallCard logo="railway" title="Railway Buckets" href="#railway-buckets" description="Connect to a private bucket using its S3-compatible endpoint." />
+      <InstallCard logo="aws" title="Amazon S3 or compatible storage" href={`#${containerStorageAnchors.aws}`} description="Use an S3 endpoint, bucket, and credentials." />
+      <InstallCard logo="gcs" title="Google Cloud Storage" href={`#${containerStorageAnchors.gcp}`} description="Use a GCS bucket and a mounted service-account key." />
+      <InstallCard logo="azure" title="Azure Blob Storage" href={`#${containerStorageAnchors.azure}`} description="Use a storage account, container, and access key." />
+      <InstallCard logo="railway" title="Railway Buckets" href={`#${containerStorageAnchors.railway}`} description="Connect to a private bucket using its S3-compatible endpoint." />
     </InstallCards>
   );
 }

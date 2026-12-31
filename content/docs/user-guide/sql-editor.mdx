@@ -6,24 +6,25 @@ redirect_from:
 
 Parseable provides a powerful SQL editor that allows you to query your telemetry data (logs, metrics, and traces) using PostgreSQL compatible SQL syntax.
 
-![SQL Editor](../release-notes/static/chart-builder-new.png)
+![SQL Editor workspace showing a query and its results](../static/sql-editor.png)
 
-## Getting Started
+## Getting started
 
 1. Navigate to the SQL Editor in the Parseable UI
 2. Browse datasets and their schemas in the sidebar
 3. Write your SQL query. The editor derives queried datasets from SQL table names, and autocomplete suggests dataset names and fields from browsed schemas
-4. Click "Run" to execute
+4. Choose **Run** or press **Ctrl + Enter**. If a query is still running, you can cancel it from the editor.
 
 You can also start with one of six templates: `Recent events`, `Total count`, `Events over time`, `Latest 10 rows`, `Daily trend`, or `Unique values`. Selecting a template fills the editor and runs the query against the first available dataset.
 
 ## Features
 
-- **Full SQL Support** - Use standard SQL queries to analyze your data
-- **Auto-completion** - Get suggestions for available datasets and loaded schema fields
+- **Read-only SQL** supports telemetry analysis. Use unqualified dataset names. Parseable rejects DDL, DML, `COPY`, qualified table references, and other write operations.
+- **Autocomplete** suggests available datasets and fields from loaded schemas.
 - **Query History** - Access your previous queries
 - **Export Results** - Download query results in various formats
 - **Multiple tabs** - Open up to 12 SQL editor tabs. At the limit, the New tab button is disabled and shows `Maximum of 12 tabs reached`
+- **Reset table** (<UiIcon name="reset" />) restores the SQL results table configuration.
 
 ## Example Queries
 
@@ -114,33 +115,36 @@ http://localhost:8000/api/v1/query?fields=true
 
 ## Visualize Query Results
 
+After a query runs, switch between **Results** and **Chart** below the editor. In **Results**, use **Export SQL results** (<UiIcon name="share" />) to open the export menu.
+
 SQL results support Line, Bar, Stacked bar, Area, Pie, Donut, Query value, Gauge, Table, Bubble, Scatter, Sankey, and Heatmap views.
 
 A heatmap requires an X-axis field, a numeric value field, and at least one group-by field to use as the Y-axis category. Otherwise, it displays `Please select x-axis, numeric value, and at least one group by field.` Use the `X`, `Y`, and `Value` controls to configure the heatmap. Heatmaps do not display the standard legend or crosshair.
 
 ## Add Charts to Dashboard
 
-After running a query, you can visualize the results and add them directly to a dashboard.
+After running a query, open **Chart**, choose a chart type, and configure its fields. Select **Add to Dashboard** to use the chart on a dashboard.
 
-![Add to Dashboard](../release-notes/static/sql-add-to-dashboard.png)
+![Add to Dashboard](../static/sql-add-to-dashboard.png)
 
 ## Filters and Group By
 
 Use the filter panel to narrow your results and group them by any field.
 
-![Filter panel in the log explorer](../release-notes/static/filter.png)
+![Filter panel in the log explorer](../static/logs-add-filter.png)
 
-![Log results grouped by a field](../release-notes/static/group-by.png)
+![Log results grouped by a field](../static/sql-group-by.png)
 
 ## Query Library
 
-Saved SQL queries are available in a searchable query-library sheet. Use the Save and Update controls to create and update saved queries.
+Select the down chevron (<UiIcon name="chevron-down" />) next to **Save** to open **Query library**. Search saved SQL or use **Recent**, **My queries**, and **All** to narrow the list. Select **Add to editor** (<UiIcon name="script-plus" />) on a saved query to load it into the workspace. Use **Save** or **Update** to manage saved SQL.
 
-![Saved SQL queries in the Query Library](../release-notes/static/query-library.png)
+![Saved SQL queries in the Query Library](../static/sql-query-library.png)
 
 ## Tips
 
 - Use `p_timestamp` for time-based filtering
+- Custom query time ranges preserve seconds and fractional seconds. Eligible bounded queries with `LIMIT` and no explicit sort return the latest events first. Add `ORDER BY` when you need a specific order.
 - Use `LIMIT` to prevent large result sets
 - Use `GROUP BY` for aggregations
 - For AI-powered query generation, see [Text to SQL](/user-guide/ai-native/text-to-sql)

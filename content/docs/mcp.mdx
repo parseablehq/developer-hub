@@ -4,7 +4,7 @@ icon: Cable
 ---
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 
-Parseable MCP Server lets any MCP-compatible AI client work with your existing Parseable deployment. Instead of copying logs, schemas, alert details, or query output into a chat by hand, the client gets a clear tool surface for the work you would normally do in Prism or through APIs, such as finding datasets, checking schemas, running SQL or PromQL, reviewing alerts, and checking access information.
+Parseable MCP Server lets any MCP-compatible AI client work with your existing Parseable deployment. The client can use tools to find datasets, check schemas, run SQL or PromQL, review alerts, and check access information. Those tools let you work with data from Prism and the APIs without copying logs or query results into chat.
 
 It does not ingest telemetry, store query results, or create another observability backend. The MCP server is a bridge. Your AI client talks to the MCP server, the MCP server calls Parseable with the API key you provide, and Parseable still enforces the same RBAC permissions that apply everywhere else.
 

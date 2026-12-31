@@ -2,9 +2,8 @@
 title: Smart Cache
 redirect_from:
   - /features/smart-cache
+offerings: [cloud, enterprise]
 ---
-
-<OfferingPills cloud enterprise className="mb-4" />
 
 <Callout type="warning">
 Smart Cache is not supported when the instance mode is Standalone and the store type is Local drive. In this configuration, Smart Cache data is not fetched and the Smart Cache Set button is disabled.
@@ -12,19 +11,19 @@ Smart Cache is not supported when the instance mode is Standalone and the store 
 
 ## How it works
 
-Tiering in Parseable allows keeping a copy of log data on the query node (in addition to the object store). You can create storage tiers on query node disks, allowing hot/recent data on SSD and older data backed by S3/object storage. This architecture allows for much faster query response, while keeping costs very low because data is always backed on object store.
+Smart Cache keeps a copy of recent log data on query-node disks, such as SSDs. This hot tier speeds up queries for recent data while object storage retains the full dataset, keeping storage costs low.
 
-The tiered storage capacity works at the log dataset level. You can specify the size on disk available to a specific dataset for its hot tier data. This is useful for situations where different datasets have different query patterns, i.e. some dataset need to be queried for predominantly recent data, while others not so much.
+Set the hot-tier disk capacity per log dataset. Allocate more space to datasets you query for recent data more often.
 
-## Setup hot tier
+## Set up the hot tier [#setup-hot-tier]
 
-To enable hot tier for a query node, add the environment variable `P_HOT_TIER_DIR` to the query node (or the standalone node) before starting the server. The value of environment variable should be set to the path of directory that you want to use for the data store. For example, `P_HOT_TIER_DIR=/path/to/hot/tier/directory`.
+To enable hot tier for a query node, add the environment variable `P_HOT_TIER_DIR` to the query node (or the standalone node) before starting the server. Set the variable to the directory path you want to use for the hot tier. For example, `P_HOT_TIER_DIR=/path/to/hot/tier/directory`.
 
-Setting the environment variable enables the global hot tier mechanism. You'll now need to set hot tier size for specific datasets based on your requirements. The setting is available in the Manage page of each dataset, under the Hot Tier Storage Size section.
+Setting the environment variable enables the global hot tier mechanism. You'll now need to set hot tier size for specific datasets based on your requirements. Open **Datasets** → **Actions** (<UiIcon name="settings" />) for the dataset and locate **Smart cache** in the details panel.
 
 ## Under the hood
 
-When the global hot tier mechanism is enabled, the server identifies the drive (where the hot tier directory is created) and calculates the total size and the free size of the drive. The upper threshold for hot tier size is set to 80% of the total drive capacity. So if the drive is of 10 TiB, then 8 TiB is automatically considered the maximum size of hot tier (subject to disk availability).
+When you enable the hot tier, Parseable checks the capacity and free space of the drive containing the hot-tier directory. The hot tier can use up to 80% of total drive capacity, subject to available space. On a 10 TiB drive, the upper limit is 8 TiB.
 
 ## Size allocation
 
@@ -48,10 +47,10 @@ The `hottier.manifest.json` is updated to reflect the removal of old files, ensu
 
 ## Query flow for hot tier
 
-On receiving a query, the server fetches the dataset.json and related manifest.json files based on the query time range. It then identifies the list of Parquet file paths from the manifest. The server checks if these files are available in the hot tier. If any of the Parquet files are present in the hot tier path, server utilizes those file, avoiding S3 GET calls. For files not in the hot tier, the system fetches the necessary data from S3.
+For each query, Parseable reads the dataset and manifest files for the requested time range. The manifests identify the relevant Parquet files. Parseable reads any cached files from the hot tier and fetches the remaining files from S3.
 
-## Adjusting the hot tier Size
-If you need to adjust the size of the hot tier for an existing dataset, you can do so with via the dataset Management page. Here’s how it works:
+## Adjusting the hot tier size
+To adjust an existing allocation, use **Smart cache** in the dataset details panel.
 
-- Increasing the hot tier Size: When you increase the size of an existing hot tier, the system updates the meta file to reflect the new size. This allows for additional data to be stored locally without any interruption in service.
-- Decreasing the hot tier Size: Reducing the size of the hot tier is not allowed. If you attempt to do so, the server will respond with an error, maintaining the integrity of your current data storage setup.
+- Increasing the hot-tier size: When you increase the size of an existing hot tier, the system updates the meta file to reflect the new size. This allows for additional data to be stored locally without any interruption in service.
+- Decreasing the hot-tier size: Reducing the size of the hot tier is not allowed. If you attempt to do so, the server will respond with an error, maintaining the integrity of your current data storage setup.

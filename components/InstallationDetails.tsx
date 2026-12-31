@@ -1,8 +1,9 @@
 import Link from "next/link";
 import mdxComponents from "fumadocs-ui/mdx";
+import { containerStorageAnchors } from "./InstallCards";
 import { InstallExample } from "./InstallExample";
 
-const { table: Table } = mdxComponents;
+const { h3: Heading, table: Table } = mdxComponents;
 
 const install = "/self-hosted/installation";
 const liveness = "/api/v1/liveness";
@@ -234,7 +235,7 @@ export function InstallObjectStores({
 }) {
   return storeSections.map(([backend, title]) => (
     <section key={backend}>
-      <h3>{title}</h3>
+      <Heading id={containerStorageAnchors[backend]}>{title}</Heading>
       <InstallObjectStore backend={backend} nextHref={nextHref} nextLabel={nextLabel} />
     </section>
   ));

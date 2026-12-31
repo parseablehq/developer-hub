@@ -45,9 +45,13 @@ Choose a protocol below, or browse [Integrations](/integrations) for source-spec
 In case of otel-metrics, there may be key collision in the attributes key, as the attributes are present in different hierarchical levels in the otel metrics event. In such scenarios, the key values are overridden by the last available attribute.
 </Callout>
 
+<div className="docs-heading-with-badge">
+
 ## Log processing
 
-<OfferingPills cloud enterprise className="mb-4" />
+<OfferingPills cloud enterprise />
+
+</div>
 
 When agents like Fluent Bit or Vector send logs to Parseable, they typically send the entire log line in a single field (usually named `log` or `message`). With log extraction enabled, Parseable can automatically parse this raw log line and extract structured fields using regex patterns.
 

@@ -162,7 +162,7 @@ Parseable v3.2.7 adds new visualizations, persistent user preferences, improved 
 - **Persistent user preferences:** Save user-level settings such as default timezone and restore them across sessions.
 - **Alert portability and stable IDs:** Import or export alerts feature added to alerts.
 - **Flexible API key management:** Supply custom API key values, update key names or values, filter keys by multiple privileges (used in MCP connect), and create writer or ingestor keys directly (used in onboarding flow).
-- <EnterpriseBadge /> **License management experience:** Upload license file via UI instead of setting the envs for license json and signature files, hence updating the cluster with new license without restarting the cluster.
+- <EnterpriseBadge /> **License management:** Upload the license file in the UI to update the cluster without restarting it or setting environment variables for the license JSON and signature files.
 - **Unified settings navigation:** Access general, access-management, agent, billing, license, and cluster settings unified in one place.
 - **Find in data:** Perform text search within the loaded data to locate matching values faster during investigation.
 - **Resilient stream deletion:** Stream deletion now runs asynchronously and resumes safely after service restarts.
@@ -254,7 +254,7 @@ Instead of looking at disconnected logs or traces, you can follow the agent work
 
 #### Log context
 
-Logs now include a **Log context** view in Prism. From any log row, open the row actions menu and choose **Show context** to see the records around that exact line. This helps when an error log does not explain enough on its own, because you can quickly check what happened before and after it, adjust the surrounding time window, jump back to the referenced line, and apply filters while staying in the same investigation.
+Logs now include a **Log context** view in Prism. From any log row, open the row actions menu and choose **Show context** to see the records around that exact line. Use this view to see what happened before and after an error. You can adjust the time window, return to the referenced line, or apply filters within the same investigation.
 
 #### Prism UI refresh
 
@@ -440,17 +440,17 @@ September 22, 2025
 
 We're excited to announce Parseable v2.4.3. This release improves the experience of writing SQL in the SQL Editor.
 
-###  New SQL editor
+### New SQL editor
 
 The SQL editor has a new sidebar to showcase all the columns and their types for fast lookups. After the query is run and results are available, you can now use the chart view customization options and add these charts to dashboards directly.
 
-AI assistant, saved queries are now rearranged to the right side of the screen for better visibility and access.
+The AI assistant and saved queries now appear on the right side of the editor.
 
 ![Dashboard SQL Chart Builder](./release-notes/static/chart-builder-new.png)
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/VjwFONGGqaE?si=hMkSWfwGWmfb4HfY" title="YouTube video player" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
+<YouTubeEmbed src="https://www.youtube.com/embed/VjwFONGGqaE?si=hMkSWfwGWmfb4HfY" title="Parseable SQL Editor walkthrough" />
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/O_lyg-0wBFY?si=FdfyUFnVs1zkHiql" title="YouTube video player" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
+<YouTubeEmbed src="https://www.youtube.com/embed/O_lyg-0wBFY?si=FdfyUFnVs1zkHiql" title="SQL Editor and charts walkthrough" />
 
 ### Create alerts from Dashboard
 
@@ -484,7 +484,13 @@ August 18, 2025
 
 We're thrilled to announce Parseable v2.4.1, packed with powerful new features that enhance monitoring, visualization, and data ingestion capabilities. This release introduces advanced alerting mechanisms, expanded dashboard visualization options, and native Protocol Buffer support.
 
+<div className="docs-heading-with-badge">
+
 ### 1. Advanced Alert Types
+
+<OfferingPills cloud enterprise />
+
+</div>
 
 Building on our alerting capabilities, v2.4.1 introduces three sophisticated alert types to help you proactively monitor your systems. [Learn more about Alerts](/user-guide/alerting)
 
@@ -496,16 +502,12 @@ Building on our alerting capabilities, v2.4.1 introduces three sophisticated ale
 
 **Anomaly Detection** 
 
-<OfferingPills cloud enterprise className="mb-4" />
-
 - Leverage machine learning to automatically identify unusual patterns.
 - No manual threshold configuration required.
 - Detects deviations from normal behavior patterns.
 - Reduces alert fatigue by focusing on genuine anomalies.
 
-**Forecasting Alerts**
-
-<OfferingPills cloud enterprise className="mb-4" />
+**Forecasting Alerts** <OfferingPills cloud enterprise className="ms-1.5 align-middle" />
 
 - Predict future metric values based on historical trends.
 - Alert on expected limit violations before they occur.
@@ -545,9 +547,13 @@ Expand your data visualization capabilities with four new chart types. [Learn mo
 - Threshold-based color coding
 - Responsive design for all screen sizes
 
+<div className="docs-heading-with-badge">
+
 ### 3. Protocol Buffer (Protobuf) Support
 
-<OfferingPills cloud enterprise className="mb-4" />
+<OfferingPills cloud enterprise />
+
+</div>
 
 Native support for Protocol Buffer format significantly improves data ingestion efficiency:
 
@@ -591,9 +597,13 @@ July 22, 2025
 
 It’s that time again, a new Parseable release, and this one’s big. We’re moving up from v2.3.x to v2.4.0. Read on for all the highlights, new features, and tips to get the most out of v2.4.0
 
+<div className="docs-heading-with-badge">
+
 ### 1. AI Powered Summarization
 
-<OfferingPills cloud enterprise className="mb-4" />
+<OfferingPills cloud enterprise />
+
+</div>
 
 We're excited to introduce AI-powered summarization, a powerful new feature designed to simplify data analysis and debugging in Parseable.
 
@@ -609,7 +619,7 @@ We're excited to introduce AI-powered summarization, a powerful new feature desi
 
 - Receive actionable recommendations and SQL queries to drill deeper into specific issues directly from the summary.
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/mKjn_uNLZV0?si=J2A1SmWiQERsalMs" title="YouTube video player" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
+<YouTubeEmbed src="https://www.youtube.com/embed/mKjn_uNLZV0?si=J2A1SmWiQERsalMs" title="Dataset summarization walkthrough" />
 
 **Benefits:**
 
@@ -639,9 +649,13 @@ GROUP BY host
 ORDER BY error_count DESC;
 ```
 
+<div className="docs-heading-with-badge">
+
 ### 2. User Groups
 
-<OfferingPills cloud enterprise className="mb-4" />
+<OfferingPills cloud enterprise />
+
+</div>
 
 We’ve added **User Groups** to Parseable’s RBAC system to make access management enterprise ready.
 
@@ -805,9 +819,13 @@ Troubleshooting an incident in the `payments` service?
 * The panel is as easy as typing, no complex query syntax required.
 * Perfect for SREs and devs who want fast, repeatable root cause analysis.
 
+<div className="docs-heading-with-badge">
+
 ### 2. **AI-Powered Forecasts—Now Available for Filters**
 
-<OfferingPills cloud enterprise className="mb-4" />
+<OfferingPills cloud enterprise />
+
+</div>
 
 We’ve extended our **AI-based ingestion forecasting** to work with *any* filter you apply. This means you can select a filtered view (e.g., just logs for a specific team or region) and get **automatic predictions** for future log volumes based on your selection.
 
@@ -837,7 +855,7 @@ Investigating API failures?
 
 Here's a demo video showcasing the filters feature: 
 
-<YouTubeEmbed videoId="btme5j9kzKY" />
+<YouTubeEmbed src="https://www.youtube.com/embed/btme5j9kzKY" title="Parseable log filters walkthrough" />
 
 ### 4. **Multi-Role Support for OIDC Users**
 

@@ -1,8 +1,7 @@
 ---
 title: APM
+offerings: [cloud, enterprise]
 ---
-
-<OfferingPills cloud enterprise className="mb-4" />
 
 APM in Parseable gives you a service-level view of your traced applications. It is where you start when you know something is happening in the application, but you still need to understand which service is involved and which trace explains the behavior.
 
@@ -10,7 +9,7 @@ The page is built on trace data. You choose a trace dataset and then look at the
 
 ## APM with Parseable
 
-![APM service map showing request, latency, and error signals across application services](../static/apm-map.png)
+![APM service map detail showing frontend dependencies, request rates, and error rates](../static/apm-map.png)
 
 The APM page is most helpful when you want to compare services by request volume, latency, and errors before opening individual traces. For example, you may want to know which service is receiving the most traffic, which one has the highest p95 duration, or whether errors are isolated to one service or visible across a larger request path.
 
@@ -36,7 +35,7 @@ Next to the dataset selector, the `view selector` switches between `Map` and `Se
 
 The `time range` picker controls how much data is included. Use the presets (`10 min`, `30 min`, `1 hr`, `5 hrs`, `1 day`, and `3 days`) or pick a custom range with the calendar and the `From` and `To` fields. Hover over the picker to see the exact start and end of the current range.
 
-A shorter range works well during an active incident or rollout, and it also loads faster. A wider range is better when you want to compare service behavior across days.
+A shorter range works well during an active incident or rollout, and it also loads faster. A wider range is better when you want to compare service behavior across days. If the selected range has no services, use **View data from** when it appears to open a window around the latest available data.
 
 You can also choose the timezone in the picker, including UTC or your local timezone, so the charts and trace timestamps match how your team is investigating the issue.
 
@@ -106,7 +105,7 @@ The `Services` view lists the services found in the selected trace dataset. Each
 
 By default, the table shows the service name, request count, total duration, p95 duration, errors, and errors per second. This makes it easy to scan the application from a service point of view instead of starting with thousands of individual spans.
 
-The `search` bar helps when you already know the service name. Click a column header to sort by it, which brings the busiest, slowest, or highest-error services to the top.
+Use **Search services** when you already know the service name. Click a column header to sort by it, which brings the busiest, slowest, or highest-error services to the top.
 
 Use `Add columns` to change which metrics the table shows. You can choose:
 
@@ -200,7 +199,7 @@ The error count in `Insights` and the groups in `Errors` do not always match. If
 
 ### Error detail
 
-![APM error detail view with occurrences, first seen, last seen, and AI summary](../static/apm-errors.png)
+![APM error details with occurrences, first seen, last seen, and impacted spans](../static/apm-errors.png)
 
 Click an error group to open its detail view. The top of the view shows the service, the number of occurrences, when the error was first and last seen, and an `Error frequency` chart.
 

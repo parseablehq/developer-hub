@@ -8,7 +8,7 @@ The Traces page in Parseable is built for that flow. You choose a trace dataset,
 
 ## Traces with Parseable
 
-![Traces page with trace bubbles, filters, and trace list](../static/traces-overview-current.png)
+![Traces Explorer showing the duration heatmap and count of matching spans](../static/traces-overview-current.png)
 
 Parseable stores trace data as structured records. That means you can start with a high-level trace view and still move into the fields behind each span when you need detail.
 
@@ -44,7 +44,9 @@ Every trace query is scoped by time. This keeps the query focused on the period 
 
 ### Traces view
 
-The **Traces** tab is the main place to start. The `Duration distribution` heatmap shows the complete filtered population independently of listing pagination, with time on the horizontal axis and duration bands from `< 1 ms` through `≥ 30 s` on the vertical axis. The matching traces appear below the heatmap.
+Use **Configure error tolerance** (<UiIcon name="settings" />) next to **Duration distribution** to open the heatmap threshold in [My preferences](/user-guide/my-preferences#trace-heatmap-error-tolerance). Heatmap cells turn red when their error percentage exceeds that setting.
+
+Open **Traces** and choose the **Traces** tab. If the selected window is empty, use **View data from** to jump to the last available data when that option appears. The `Duration distribution` heatmap shows the complete filtered population independently of listing pagination, with time on the horizontal axis and duration bands from `< 1 ms` through `≥ 30 s` on the vertical axis. Matching records appear below the heatmap for the selected view.
 
 Select a heatmap cell to apply its time window and `span_duration_ns` bounds. Drag horizontally across the heatmap to select a wider time range without applying a duration filter.
 
@@ -54,7 +56,7 @@ Use the controls above the heatmap to change what you are looking at:
 
 - **Traces**, for regular trace exploration
 - **Error spans**, when you want to focus on errors
-- **Spans**, when span count is the main signal
+- **Spans**, to inspect individual spans and their duration distribution
 - **Sort**, when you want to move between most recent, longest first, shortest first, most spans, and least spans
 - **Lookup by Trace ID**, when you already have a trace id from logs or another system
 

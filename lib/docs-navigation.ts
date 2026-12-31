@@ -4,6 +4,7 @@ import navigation from './docs-navigation.json';
 interface NavigationEntry {
   name: string;
   url?: string;
+  hidden?: boolean;
   children?: NavigationEntry[];
 }
 
@@ -29,6 +30,8 @@ export function organizeDocs(nodes: Node[]): Node[] {
       const index = page && { ...page, name: entry.name };
       if (page) moved.add(page.url);
       const children = build(entry.children ?? [], id);
+      // Hidden pages still count as assigned so they stay out of References.
+      if (entry.hidden) return [];
       if (children.length) {
         return [{ $id: id, type: 'folder', name: entry.name, icon: index?.icon, index, children }];
       }

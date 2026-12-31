@@ -401,6 +401,10 @@
         ]
       },
       {
+        "name": "GitHub connector",
+        "url": "/ingest-data/github-connector"
+      },
+      {
         "name": "Infrastructure",
         "children": [
           {
@@ -529,6 +533,10 @@
     "name": "User Guides",
     "children": [
       {
+        "name": "My preferences",
+        "url": "/user-guide/my-preferences"
+      },
+      {
         "name": "Agent Observability",
         "url": "/user-guide/agent-observability"
       },
@@ -643,7 +651,12 @@
             "name": "Vortex dataset storage",
             "url": "/enterprise/vortex"
           }
-        ]
+        ],
+        "url": "/user-guide/datasets"
+      },
+      {
+        "name": "Cluster topology",
+        "url": "/user-guide/cluster-topology"
       },
       {
         "name": "Security",
@@ -663,6 +676,10 @@
           {
             "name": "Audit and server logs",
             "url": "/enterprise/audit-and-server-logs"
+          },
+          {
+            "name": "Network access",
+            "url": "/user-guide/network-access"
           }
         ]
       },
@@ -858,7 +875,7 @@
         "url": "/user-guide/rbac"
       },
       {
-        "name": "Multi tenancy",
+        "name": "Multi-tenancy",
         "url": "/user-guide/multi-tenancy"
       },
       {
@@ -885,6 +902,12 @@
         "name": "Telemetry",
         "url": "/self-hosted/telemetry"
       }
-    ]
+    ],
+    "hidden": true
+  },
+  {
+    "name": "Migration",
+    "url": "/migration",
+    "hidden": true
   }
 ]

@@ -1,9 +1,8 @@
 ---
 title: Row-level security
 description: Create reusable row-level security policies and attach them to Reader roles in Parseable Enterprise.
+offerings: [enterprise]
 ---
-
-<OfferingPills enterprise className="mb-4" />
 
 Row-level security (RLS) policies are reusable, tenant-scoped allow policies for one dataset. Administrators attach a policy to a Reader privilege with `rlsPolicyId`. Parseable then injects the effective policy as a mandatory filter into SQL, structured query APIs, Flight queries, and PromQL query and metadata paths.
 
@@ -16,6 +15,15 @@ Policies support nested `and` and `or` groups and these operators:
 RLS supports allow conditions only. Parseable validates referenced columns, values, and operators against the current dataset schema before saving a policy.
 
 ## Create and attach a policy
+
+### From Settings
+
+1. Open **Settings** → **Row level security** and select **Create new policy** (<UiIcon name="plus" />).
+2. Add a **Policy name**, choose one **Dataset**, and define which rows are visible under **Row conditions**. Select **Create policy**.
+3. Under **Settings** → **Roles**, add or edit a role. Select the **reader** privilege, choose **Dataset** as the resource type, and select the dataset.
+4. Turn on **Enable row level security (RLS)** and use **Select RLS policies** to attach the policy for that dataset. Save the role and assign it to the users or groups that need access.
+
+### Using the API [#using-the-api]
 
 Create a policy that exposes only production rows from `app_logs`:
 

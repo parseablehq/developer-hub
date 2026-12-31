@@ -5,11 +5,11 @@ redirect_from:
   - /features/api-keys
 ---
 
-You can use API Keys to authenticate API calls to Parseable. They are best suited for log forwarders, CLI tools, automation scripts, AI agents, and any other client where Basic Auth or OIDC is impractical.
+Use API keys to authenticate API calls to Parseable from log forwarders, CLI tools, automation scripts, AI agents, and other clients where Basic Auth or OIDC is impractical.
 
 A Parseable instance has three types of identities — **Native** (Basic Auth), **OAuth** (OIDC), and **API Key**. API keys behave like users, i.e. they are assigned roles, and each role is a set of [RBAC](/user-guide/rbac) privileges. The key inherits exactly the access its roles grant.
 
-You can create and manage API keys via the Parseable Prism UI or the REST API. This section covers the API operations. For UI, click on your profile on top right corner and then select **Access management > API Keys**.
+You can [create an API key](#create-an-api-key) in Prism or through the REST API.
 
 ## When to use API keys
 
@@ -25,7 +25,7 @@ Treat an API key like a password. The full key value is shown **only once** at c
 
 An API key has:
 
-- a **key id** (`keyId`) — a stable identifier used for management operations
+- a **key ID** (`keyId`), a stable identifier used for management operations
 - a **key name** (`keyName`) — a human-readable label, must be unique within the tenant/organization
 - a **secret value** (`apiKey`) — a UUID, sent on each request as a Bearer token in the `Authorization` header
 - a set of **roles** — pre-existing roles that grant privileges (same roles used for Native and OAuth users)
@@ -33,6 +33,8 @@ An API key has:
 When a request arrives with an `Authorization: Bearer <api-key>` header, Parseable looks up the key, resolves its roles into permissions, and authorizes the request the same way it authorizes any other user.
 
 ## Create an API key
+
+In **Settings** → **API keys**, select **Add API key** (<UiIcon name="plus" />). Enter a key name, choose the existing roles to assign, then select **Create API key**.
 
 Roles must already exist in the tenant/organization. See [RBAC](/user-guide/rbac) for how to create roles.
 

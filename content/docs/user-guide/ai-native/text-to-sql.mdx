@@ -1,37 +1,27 @@
 ---
 title: "Text to SQL"
 position: 4
+offerings: [cloud, enterprise]
 ---
-
-<OfferingPills cloud enterprise className="mb-4" />
 
 In Prism’s SQL Editor, describe what you want to query in plain language. The AI assistant can generate SQL or suggest fixes to a query you’ve already written.
 
 ## 1. Choosing Your LLM Provider
 
-**Parseable supports multiple AI models out of the box.**
-
-* Go to **Settings** > **AI Assistant**.
-* Choose your preferred LLM provider (e.g., OpenAI GPT, Anthropic Claude).
-* Add your API key.
-* Save your preferences.
-
-![LLM provider settings for SQL assistance](./static/add-llm.png)
-
-You can change this any time to fit team policies, costs, or performance needs.
+Configure a model under **Settings** → **LLM providers**. Then choose an available model in the SQL Editor's **Ask AI** panel. [LLM provider administration](/enterprise/llm-provider-administration)
 
 ## 2. Generating SQL from Plain English
 
 **How to:**
 
-* In the SQL Editor, select **Generate with AI** at the bottom.
+* In **SQL editor**, select **Ask AI** (<UiIcon name="sparkles" />) to open the assistant panel. Start with a suggested prompt or enter your own.
 * Enter a question or describe what you want to query. For example:
 
   * `Show me all error logs for the last hour grouped by host`
   * `Find top 5 most common user agents in the backend table`
   * `Summarize response statuses per environment tag`
 
-![Generating a SQL query from a prompt](./static/generate-with-ai.png)
+Use **Populate code from editor** (<UiIcon name="code" />) when you want to include the current SQL in your question.
 
 The assistant generates a SQL query that you can copy, run, or edit.
 
@@ -40,7 +30,7 @@ The assistant generates a SQL query that you can copy, run, or edit.
 **Ask the AI anything in your SQL workflow:**
 
 * **Write a new query:**
-  `Generate with AI` > "Show all 5xx errors grouped by host in the last hour."
+  In **Ask AI**, try “Show all 5xx errors grouped by host in the last hour.”
 * **Fix a query:**
   Paste a broken query, then prompt, "Fix this query, it's giving a syntax error."
 * **Explain a query:**
@@ -53,7 +43,7 @@ The assistant uses your current datasets and history for context, so results are
 ## 4. Using Chat History
 
 * All prompts and AI responses are saved automatically.
-* Click the **History** tab in the assistant panel to view previous conversations.
+* Select **Chat history** (<UiIcon name="history" />) in **Ask AI** to open an earlier conversation or **New chat** (<UiIcon name="plus" />) to start a separate one.
 * Rerun, reuse, or refine past queries from here.
 * Use your history to review incidents, repeat analyses, or retrace troubleshooting steps.
 
@@ -80,7 +70,7 @@ The Library is searchable and can be personal or shared with your team.
 
 This is especially useful in high-pressure situations or when exploring unfamiliar datasets.
 
-![Fix with AI in the SQL editor](./static/fix.png)
+![Fix with AI button beside a SQL syntax error](./static/fix.png)
 
 ## Example Workflow
 

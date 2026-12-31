@@ -286,14 +286,14 @@ WHERE timestamp > NOW() - INTERVAL '7 days'
 GROUP BY project
 ```
 
-## Best Practices
+## Best practices
 
 1. **Use Orbs** - Centralize logging logic
 2. **Log All Jobs** - Track every job in workflow
 3. **Include Context** - Add branch, commit, and user info
 4. **Handle Failures** - Use `when: always` for logging steps
 
-## Next Steps
+## Next steps
 
 - Set up [alerts](/user-guide/alerting) for failed builds
 - Create [dashboards](/user-guide/dashboards) for CI/CD metrics

@@ -9,6 +9,7 @@
     "gpu",
     "prometheus",
     "cicd",
+    "github-connector",
     "security",
     "infrastructure",
     "cloud",

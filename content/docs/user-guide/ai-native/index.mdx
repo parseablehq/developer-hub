@@ -1,8 +1,7 @@
 ---
 title: AI Native
+offerings: [cloud, enterprise]
 ---
-
-<OfferingPills cloud enterprise className="mb-4" />
 
 Parseable brings AI-native capabilities to your observability workflow, helping you get answers faster and reduce mean time to resolution.
 
@@ -20,7 +19,7 @@ Ask questions about your telemetry data in natural language. Keystone uses multi
 
 Get AI-powered summaries of your datasets to quickly identify patterns, anomalies, and potential issues.
 
-![Summarization](./static/summarize-homepage.png)
+![Summarize button on the Logs Explorer toolbar](./static/summarize-homepage.png)
 
 [Learn more about Summarization →](/user-guide/ai-native/summary)
 
@@ -28,17 +27,21 @@ Get AI-powered summaries of your datasets to quickly identify patterns, anomalie
 
 Generate SQL queries from plain English descriptions. The AI assistant can also fix broken queries and explain complex SQL.
 
-![Text to SQL](./static/generate-with-ai.png)
+![Ask AI panel in SQL Editor beside a query and chart](./static/generate-with-ai.png)
 
 [Learn more about Text to SQL →](/user-guide/ai-native/text-to-sql)
 
 See also: [Parseable AI Assistant](/llm/text-to-sql) for advanced LLM configuration options.
 
+<div className="docs-heading-with-badge">
+
 ### Platform summary
 
-<OfferingPills enterprise className="mb-4" />
+<EnterpriseBadge />
 
-The Enterprise home page can display a tenant-scoped, AI-generated overview of platform health. It emphasizes the most recent hour while retaining relevant context from the previous 24 hours.
+</div>
+
+On Enterprise **Home**, **Oncall Agent** shows an AI-generated overview of platform health for the current tenant. It emphasizes the most recent hour and uses relevant context from the previous 24 hours.
 
 The summary includes:
 
@@ -48,9 +51,15 @@ The summary includes:
 - generation time, next scheduled run, selected model, and token and cost usage;
 - three suggested questions that can start a deeper Keystone investigation.
 
-Configure a default LLM provider before enabling the summary. Authorized users can generate a summary on demand or run it on a schedule. An optional Slack destination can receive completed summaries.
+Configure a default LLM provider and open **Settings** → **Oncall agent** to manage the overview. On **Home**, use **Refresh platform overview** (<UiIcon name="refresh" />) to generate a summary on demand, **View data** to inspect a finding, or **Investigate** to follow it in Keystone. Authorized users can run summaries on a schedule and send completed summaries to an optional Slack destination.
 
 The summary is read-only and uses only telemetry and platform information the current tenant can access. Review the evidence behind each highlight before acting on a suggested remediation. If a scheduled refresh fails, Parseable retains the previous successful summary rather than replacing it with a partial result.
+
+In **Settings** → **Oncall agent**, use **Enable platform overview** to control whether background scans and home findings are enabled. **Overview scan frequency** sets the cadence. Use **Connect Slack** under **Slack notifications** to set up delivery for new summaries.
+
+## Connect MCP from Prism
+
+Select **Connect MCP** (<UiIcon name="plug-connected" />) in the Parseable header, choose an **API key**, and use **Copy** (<UiIcon name="copy" />) to copy the generated shell command for your MCP client. [Parseable MCP setup](/mcp)
 
 ## Configuration
 
@@ -63,4 +72,4 @@ To enable AI features, configure an LLM provider:
 
 See [LLM provider administration](/docs/enterprise/llm-provider-administration) for provider requirements, permissions, security guidance, and supported AI features.
 
-![LLM Configuration](./static/add-llm.png)
+![Add LLM provider form in Parseable settings](./static/add-llm.png)

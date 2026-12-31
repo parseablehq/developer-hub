@@ -98,9 +98,9 @@ Set the required variables before starting Parseable with Azure Blob Storage (`p
 | Variable Name | Required | Description | Default | Example |
 | --- | --- | --- | --- | --- |
 | `P_AZR_URL` | `Yes` | URL to communicate with blob storage. | `-` | `https://parseable.blob.core.windows.net` |
-| `P_AZR_ACCOUNT` | `Yes` | Azure storage account name. [See Azure Storage account documentation](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview). | `-` | `parseable` |
+| `P_AZR_ACCOUNT` | `Yes` | Azure Storage account name. [See Azure Storage account documentation](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview). | `-` | `parseable` |
 | `P_AZR_CONTAINER` | `Yes` | Name of the container in the storage account. | `-` | `parseable` |
-| `P_AZR_ACCESS_KEY` | `No` | Access key for authenticating to the Azure storage account. | `-` | `AKIAIOSFODNN7EXAMPLE` |
+| `P_AZR_ACCESS_KEY` | `No` | Access key for authenticating to the Azure Storage account. | `-` | `AKIAIOSFODNN7EXAMPLE` |
 | `P_AZR_CLIENT_ID` | `No` | Client ID of the app registered in Azure AD to authenticate to the storage account. | `-` | `AKIAIOSFODNN7EXAMPLE` |
 | `P_AZR_CLIENT_SECRET` | `No` | Client secret of the app registered in Azure AD to authenticate to the storage account. | `-` | `wJalrXUtnaEXAMPLEKEY` |
 | `P_AZR_TENANT_ID` | `No` | Tenant ID associated with your Azure AD | `-` | `AKIAIOSFODNN7EXAMPLE` |
@@ -137,9 +137,13 @@ Set the required variables to configure OpenID Connect (OIDC).
 
 See the [OpenID Connect guide](/user-guide/openid) for setup details.
 
+<div className="docs-heading-with-badge">
+
 ## Applicable to Parseable Enterprise
 
-<OfferingPills enterprise className="mb-4" />
+<OfferingPills enterprise />
+
+</div>
 
 Parseable Enterprise starts with a built-in license for up to 50 GB of ingestion per month for 12 months.
 

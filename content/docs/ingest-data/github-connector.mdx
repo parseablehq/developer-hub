@@ -1,0 +1,29 @@
+---
+title: GitHub connector
+description: Collect repository activity in Parseable with a GitHub App owned by your organization.
+---
+
+Collect repository activity in a Parseable dataset using a GitHub App owned by your organization. GitHub sends signed events directly to your Parseable deployment.
+
+## Configure telemetry
+
+1. In Parseable, open **Settings**. Under **Connectors**, choose **GitHub**.
+2. Enter your **GitHub organization** and review the proposed **GitHub App name**. You can edit it before continuing. The name must be globally unique and at most 34 characters.
+3. Set the **Parseable dataset** where events should land. The form starts with `github_events`. Parseable normalizes the selected events and writes them to this dataset.
+4. Under **Events**, select the categories you want to collect.
+
+| Category | Repository activity |
+| --- | --- |
+| Code | Pushes, branches, tags, forks, releases, and repository changes |
+| Collaboration | Pull requests, reviews, issues, and comments |
+| CI/CD | Actions, checks, deployments, and commit statuses |
+| Security | Security settings, code and dependency alerts, secret-related events, and deploy keys |
+| Access | Repository collaborators and organization team membership |
+
+## Install the GitHub App
+
+1. Select **Continue to GitHub** (<UiIcon name="external-link" />).
+2. Review the generated permissions and app name in GitHub.
+3. Choose which repositories the app can access during installation.
+
+Open [Logs Explorer](/user-guide/logs) and select the configured dataset to inspect incoming events.

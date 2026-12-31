@@ -53,14 +53,37 @@
   font-size: inherit;
 }
 
+/* Keep the availability badge on the heading row. */
+.docs-heading-with-badge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 1.5rem 0.75rem;
+}
+
+.prose .docs-heading-with-badge > :is(h2, h3, h4) {
+  position: relative;
+  margin-block: 0;
+}
+
+.docs-heading-with-badge > :is(h2, h3, h4) > svg {
+  position: absolute;
+  inset-inline-start: -1.25rem;
+}
+
 /* Keep article media within the same frame. */
+.prose {
+  --docs-media-max-width: 48rem;
+}
+
 .prose :where([data-rmiz], .architecture-diagram, video, iframe[src^="https://www.youtube.com/embed/"]) {
   inline-size: 100%;
-  max-inline-size: 48rem;
+  max-inline-size: var(--docs-media-max-width);
   margin-inline: auto;
 }
 
-.prose :where(p:has(> [data-rmiz]:only-child), .architecture-diagram, video, iframe[src^="https://www.youtube.com/embed/"]) {
+.prose :where(p:has(> :is([data-rmiz], .docs-screenshot):only-child), .architecture-diagram, video, iframe[src^="https://www.youtube.com/embed/"]) {
   margin-block: 1.5rem;
 }
 
@@ -68,6 +91,7 @@
   display: block;
   block-size: auto;
   aspect-ratio: 16 / 9;
+  border: 0;
   border-radius: var(--radius-lg);
 }
 
@@ -88,6 +112,54 @@
   max-height: min(42rem, 85svh);
   margin: 0;
   object-fit: contain;
+}
+
+.prose .docs-screenshot {
+  position: relative;
+  display: block;
+  inline-size: fit-content;
+  max-inline-size: min(100%, var(--docs-media-max-width));
+  margin-inline: auto;
+  border: 1px solid var(--color-fd-border);
+  border-radius: var(--radius-lg);
+}
+
+.docs-screenshot > [role="button"],
+.prose .docs-screenshot img {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  margin: 0;
+  border-radius: inherit;
+}
+
+.prose .docs-screenshot img {
+  display: block;
+  block-size: auto;
+}
+
+.docs-screenshot-zoom {
+  position: absolute;
+  inset-inline-end: 0.625rem;
+  inset-block-end: 0.625rem;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0.375rem;
+  color: var(--color-fd-foreground);
+  background: var(--color-fd-background);
+  border: 1px solid var(--color-fd-border);
+  border-radius: var(--radius-md);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.docs-screenshot:is(:hover, :focus-within) .docs-screenshot-zoom {
+  opacity: 1;
+}
+
+@media (hover: none), (width < 48rem) {
+  .docs-screenshot-zoom {
+    opacity: 1;
+  }
 }
 
 @media (64rem <= width < 80rem) {

@@ -80,6 +80,8 @@ const config = {
       { source: "/get-started/docker-quick-start", destination: "/get-started#docker", permanent: true },
       { source: "/quickstart/binary", destination: "/get-started#curl", permanent: true },
       { source: "/quickstart/cloud", destination: "/editions/cloud", permanent: true },
+      { source: "/user-guide/dashboard-templates", destination: "/user-guide/dashboards#dashboard-templates", permanent: true },
+      { source: "/user-guide/github-connector", destination: "/ingest-data/github-connector", permanent: true },
       { source: "/enterprise", destination: "/editions/compare", permanent: true },
     ];
   },
