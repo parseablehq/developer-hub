@@ -5,80 +5,95 @@ description: Create reusable row-level security policies and attach them to Read
 
 <OfferingPills enterprise className="mb-4" />
 
-Row-level security (RLS) policies are reusable, tenant-scoped allow policies for one dataset. Administrators attach a policy to a Reader privilege with `rlsPolicyId`. Parseable then injects the effective policy as a mandatory filter into SQL, structured query APIs, Flight queries, and PromQL query and metadata paths.
+Row-level security (RLS) limits which rows a Reader can see within a dataset. An administrator creates a reusable policy for one dataset and attaches it to a Reader privilege in one or more roles.
 
-Policies support nested `and` and `or` groups and these operators:
+Parseable applies the effective policy as a mandatory filter to SQL, structured queries, Flight queries, and applicable PromQL query and metadata paths.
 
-- Comparison: `=`, `!=`, `<`, `>`, `<=`, `>=`
-- Null checks: `is null`, `is not null`
-- String matching: `contains`, `ilike`, `begins with`, `ends with`, `does not contain`, `does not begin with`, `does not end with`
+## How RLS access works
 
-RLS supports allow conditions only. Parseable validates referenced columns, values, and operators against the current dataset schema before saving a policy.
+An RLS policy is an allow policy: rows that satisfy its conditions remain visible. Prism builds the required **AND** and **OR** groups from the conditions and values you select.
 
-## Create and attach a policy
+Available operators depend on the selected field type:
 
-Create a policy that exposes only production rows from `app_logs`:
+- numeric fields: `=`, `!=`, `<`, `>`, `<=`, `>=`, `is null`, and `is not null`;
+- text fields: equality, inequality, case-insensitive matching, contains, begins with, ends with, their negative variants, and null checks;
+- boolean fields: equality, inequality, and null checks;
+- list fields: equality, inequality, contains, does not contain, and null checks.
 
-```bash
-curl -u admin:admin \
-  -H 'Content-Type: application/json' \
-  -X POST http://localhost:8000/api/v1/rls \
-  -d '{
-    "name": "Production logs",
-    "dataset": "app_logs",
-    "allow": [
-      {
-        "operator": "and",
-        "conditionConfig": [
-          {
-            "column": "environment",
-            "operator": "=",
-            "value": "production"
-          }
-        ]
-      }
-    ]
-  }'
-```
+Parseable validates the selected fields, values, and operators against the current dataset schema before saving.
 
-The response includes the generated policy `id`. Attach that ID to a Reader privilege for the same dataset:
+## Create a policy
 
-```bash
-curl -u admin:admin \
-  -H 'Content-Type: application/json' \
-  -X PUT http://localhost:8000/api/v1/role/production-log-reader \
-  -d '[
-    {
-      "privilege": "reader",
-      "resource": { "stream": "app_logs" },
-      "rlsPolicyId": "01REPLACE_WITH_POLICY_ID"
-    }
-  ]'
-```
+1. Open **Settings** > **Access management** > **Row level security policies**.
+2. Select **Create new policy**.
+3. Enter a policy name.
+4. Select exactly one dataset.
+5. Under **Row conditions**, select a field, an operator, and one or more values.
+6. Repeat the condition row to add further restrictions.
+7. Select **Create policy**.
 
-Assign the role to users or groups through the normal RBAC workflow. Existing sessions linked to an updated role or policy are refreshed.
+Conditions added to the policy are combined with **AND**. Selecting multiple values creates a nested group: positive matches are combined with **OR**, while exclusion operators are combined with **AND**.
 
-## Policy API
+Use the dataset filter and search field on the policy list to find policies by name or dataset.
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| `POST` | `/api/v1/rls` | Create a policy. |
-| `GET` | `/api/v1/rls` | List policies. Supports `dataset`, `offset`, and `limit`; `limit` defaults to `100` and cannot exceed `500`. |
-| `GET` | `/api/v1/rls/{id}` | Get policy details and linked roles. |
-| `PUT` | `/api/v1/rls/{id}` | Replace a policy. |
-| `DELETE` | `/api/v1/rls/{id}` | Delete an unlinked policy. |
+## Attach a policy to a role
 
-Policy management uses the existing role-management actions: `PutRole`, `ListRole`, `GetRole`, and `DeleteRole`.
+An RLS policy affects access only after it is attached to a Reader privilege for the same dataset.
+
+### Attach while creating a role
+
+1. Open **Settings** > **Access management** > **Roles**.
+2. Select **Add role**.
+3. Choose the **Reader** privilege and **Dataset** resource type.
+4. Select one or more explicit datasets. RLS cannot be attached to **All datasets**.
+5. Enable row-level security and select the compatible policies.
+6. Create the role and assign it to the required users, groups, or API keys.
+
+### Attach to an existing role
+
+1. Open the role's action menu and select **Add privilege to role**.
+2. Choose **Reader**, select the dataset, and enable row-level security.
+3. Select the policy and add the privilege.
+
+A policy can be attached only to a Reader privilege for its own dataset.
+
+## Inspect and detach assignments
+
+Select a policy row to inspect its dataset, conditions, creation details, last update, and attached roles.
+
+To detach a policy, select the detach control beside an attached role and confirm. You can also detach it from the policy badge shown on the Roles page.
+
+Detaching the last RLS policy for a dataset may remove that restricted Reader grant from the role. Review the role after detaching and add the intended replacement access explicitly.
+
+## Edit a policy
+
+1. Open the policy's action menu and select **Edit policy**, or open its details and use the policy action menu.
+2. Change its name, dataset, or conditions.
+3. Select **Save changes**.
+
+Changes apply immediately to every role that uses the policy. Review the attached-role count shown in Prism before saving a broad change.
+
+Changing the dataset resets the condition editor because the previous fields and values may not exist in the new schema. A linked role for the old dataset blocks this change; detach or update those role assignments first.
+
+## Delete a policy
+
+A policy cannot be deleted while a role links to it.
+
+1. Open the policy details and detach every attached role.
+2. Open the policy's action menu.
+3. Select **Delete policy** and confirm.
+
+Deleting a policy does not delete the dataset or its roles.
 
 ## Effective-access rules
 
-- A policy can be attached only to a Reader privilege for the same dataset.
-- Multiple restricted grants are combined as independent allows.
-- Any Super Admin, Admin, Editor, Writer, or unrestricted Reader grant for the dataset gives the user unrestricted access. Review all roles and group memberships when testing a policy.
-- A role cannot contain both restricted and unrestricted access to the same dataset.
-- A policy cannot be deleted while a role links to it.
-- Queries that explicitly request a value outside a finite allow list are rejected with HTTP 403 and `Query blocked by RLS policy`. Other queries receive only rows allowed by the injected filter.
+- Multiple restricted Reader grants are combined as independent allows.
+- Admin, Editor, Writer, or unrestricted Reader access to the same dataset gives unrestricted access.
+- A role cannot contain both restricted and unrestricted Reader access to the same dataset.
+- Queries outside a finite allow list can be rejected; otherwise query results contain only allowed rows.
+- Editing a role or policy refreshes affected authorization sessions.
+- PromQL with an effective RLS filter uses the policy-aware loading path rather than the distributed sorted-fold optimization.
 
-PromQL queries with an effective RLS filter use the policy-aware local loading path and do not use the distributed sorted-fold optimization.
+When testing a policy, review all direct roles, group memberships, and API-key roles. An additional unrestricted grant is the most common reason a policy appears not to filter results.
 
-See [RBAC](/docs/user-guide/rbac) for the broader role, user, and group model.
+See [RBAC](/user-guide/rbac) for the broader role and identity model.

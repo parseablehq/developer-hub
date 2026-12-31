@@ -1,0 +1,72 @@
+---
+title: Coordinated schema resolution
+description: Keep dynamic schemas consistent across distributed Parseable ingestors.
+---
+
+Coordinated schema resolution prevents distributed ingestors from assigning incompatible types to the same field independently. It is available in Parseable OSS and Enterprise and is enabled by default for distributed ingestion.
+
+The feature applies to dynamic-schema user datasets on nodes running in ingest mode. Static-schema datasets, internal datasets, and standalone deployments do not use this coordination path.
+
+## How it works
+
+Each ingestor can infer fields while receiving events, but one node acts as the schema authority for the cluster:
+
+- the querier is the authority in an OSS cluster;
+- Prism is the authority when an Enterprise Prism node is registered.
+
+Before staged Arrow data is converted to its persistent format, an ingestor sends unresolved fields and inferred types to the authority. The authority serializes changes for each tenant and dataset, persists the resulting dataset schema, and returns the decision to the ingestor.
+
+The authority choice does not fall back merely because that node is temporarily unavailable. This prevents two nodes from making competing schema decisions.
+
+## Type conflicts
+
+The first accepted scalar type for a field name becomes authoritative. Compatible nested shapes can be widened. When an incoming value has a genuinely incompatible type, Parseable preserves it in a typed sibling column instead of discarding it or changing the existing column.
+
+For example, if `status` is already an integer and another ingestor observes a string value, the string is stored under `status_utf8`. Other suffixes include `_bool`, `_int64`, `_float64`, and type-specific list suffixes.
+
+Applications querying dynamic datasets should account for typed sibling columns when producers may send inconsistent field types. Fixing the producer schema is preferable to relying on sibling columns indefinitely.
+
+## Configuration
+
+Set these variables on distributed ingestors:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `P_SCHEMA_RESOLUTION` | `true` | Enables coordinated resolution for eligible datasets. |
+| `P_SCHEMA_RESOLVE_MAX_DEFERRED_CYCLES` | `3` | Number of failed resolution cycles before ingestion for the affected dataset is rejected. Set `0` to keep deferring without rejecting ingestion for this reason. |
+| `P_SCHEMA_RESOLVE_CONCURRENCY` | `8` | Maximum concurrent resolution requests from one ingestor. The value must be at least `1`. |
+
+The authority must advertise a reachable cluster endpoint. In multi-tenant clusters, configure the cluster secret consistently so ingestors can identify the tenant when contacting the authority.
+
+See [Self-hosted configuration](/self-hosted/configuration#applicable-to-distributed-mode) for the complete distributed-mode settings.
+
+## Upgrade order
+
+Upgrade the schema authority before upgrading ingestors:
+
+1. Upgrade Prism in an Enterprise cluster, or the querier in an OSS cluster.
+2. Wait for the authority to become healthy and register its current endpoint.
+3. Upgrade the ingestors.
+
+An ingestor with a newer schema-resolution protocol will block datasets with unresolved fields when the authority does not support that protocol. It will not silently make an independent schema decision.
+
+## Failure and recovery behavior
+
+Temporary network, timeout, overload, or authority-readiness failures defer affected staged files for a later conversion cycle. Successfully resolved datasets continue normally.
+
+After the configured number of deferred cycles, new ingestion for the affected dataset returns `503 Service Unavailable` with a `Retry-After: 60` response. The dataset becomes writable again after a resolution succeeds; no manual schema reset is required.
+
+For the built-in Kafka connector, Parseable pauses the affected partition, retains the blocked records without committing their offsets, and retries every 60 seconds. Other partitions can continue processing.
+
+## Troubleshooting
+
+When a dataset is blocked by schema resolution:
+
+1. Confirm that the authority node is running and registered.
+2. Verify that ingestors can reach the advertised Prism or querier endpoint.
+3. Check that the authority was upgraded before the ingestors.
+4. In a multi-tenant cluster, verify the shared cluster secret and tenant-aware node registration.
+5. Review authority and ingestor logs for protocol, authorization, timeout, or stream-deletion errors.
+6. Retry ingestion after restoring the authority; avoid disabling schema resolution as a first response.
+
+Disabling coordination can allow different ingestors to make incompatible schema decisions. Use it only when you understand how the affected dynamic schemas will be reconciled.

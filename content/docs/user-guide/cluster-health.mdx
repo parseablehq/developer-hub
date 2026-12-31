@@ -1,0 +1,86 @@
+---
+title: Cluster topology and health
+description: Inspect node reachability, resource usage, and data flow in a distributed Parseable deployment.
+---
+
+The Cluster page shows the live topology and health signals for a distributed, self-hosted Parseable deployment. It is available in both OSS and Enterprise cluster mode. It is not shown for standalone or Parseable Cloud deployments.
+
+An account needs Cluster access, normally through an Admin role, to open this page.
+
+## Open the Cluster page
+
+Open **Settings** > **Infrastructure** > **Cluster**.
+
+The topology connects:
+
+- telemetry sources that send logs, metrics, and traces;
+- ingestor nodes that receive and stage telemetry;
+- querier nodes that read and execute queries;
+- Prism nodes in an Enterprise deployment, or Prism and API clients in OSS;
+- the configured object store.
+
+The arrows describe the expected flow, such as **events**, **write**, **query**, **API**, and **results**.
+
+## Interpret node health
+
+Each registered machine displays its node type, endpoint, reachability, and available process metrics.
+
+| Display | Meaning |
+| --- | --- |
+| Green node border and animated connection | The node responded to the cluster health check. |
+| Red node border and dashed `unreachable` connection | The node did not respond to the health check. |
+| CPU | Average Parseable process CPU usage reported for the node. |
+| Memory | Average Parseable process memory usage reported for the node. |
+| **Metrics unavailable** | The node is registered, but its process metrics could not be collected. |
+
+Reachability indicates whether Parseable can contact the advertised node endpoint. It does not by itself prove that every ingestion, query, storage, or network path is healthy.
+
+## Refresh metrics
+
+Select **Refresh** to fetch the latest cluster metrics. Topology information is loaded when the page opens; after removing a stale node, Prism reloads the registered cluster information.
+
+If metrics remain unavailable:
+
+1. confirm that the node is reachable from the service collecting cluster metrics;
+2. verify the advertised node endpoint and port;
+3. check TLS and certificate trust for intra-cluster communication;
+4. verify that every node can access the shared object store;
+5. inspect the affected node's server logs.
+
+See [configuration](/self-hosted/configuration) for cluster endpoint and TLS settings.
+
+## Remove an unreachable node
+
+The delete control is shown only for an unreachable machine. Parseable checks reachability again before removing it and refuses to remove a live node.
+
+1. Confirm that the process has been intentionally stopped or permanently replaced.
+2. Hover over the unreachable node and select the delete control.
+3. Confirm **Delete Node**.
+
+This removes the stale node registration from shared cluster metadata. It does not stop a running process, delete a Kubernetes resource or virtual machine, or remove telemetry stored in object storage.
+
+<Callout type="warning">
+Do not remove a temporarily unreachable node until you understand the network or service failure. If the old process returns after its registration is removed, investigate and correct the deployment before relying on the topology.
+</Callout>
+
+## Troubleshoot the topology
+
+### A node is missing
+
+- Confirm the service is running in distributed mode rather than standalone mode.
+- Verify that the node advertises the correct reachable endpoint.
+- Confirm that all nodes use the same object-store and cluster configuration.
+- Review startup logs for metadata registration errors.
+
+### A node is red
+
+- Test the advertised endpoint from the relevant Parseable service.
+- Check DNS, network policy, firewall, load-balancer, and TLS configuration.
+- Confirm that the service is listening on the advertised port.
+- Review server logs for liveness failures or repeated restarts.
+
+### The page is not visible
+
+- Confirm that the deployment is self-hosted and distributed.
+- Confirm that the signed-in user has an Admin role or equivalent Cluster access.
+- Standalone and SaaS deployments intentionally hide the Cluster navigation item.

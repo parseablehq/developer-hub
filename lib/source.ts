@@ -31,6 +31,7 @@ function isOperatePage(item: Node): item is Item {
       '/user-guide/rbac',
       '/user-guide/multi-tenancy',
       '/user-guide/api-keys',
+      '/user-guide/cluster-health',
       '/user-guide/openid',
       '/user-guide/retention',
       '/user-guide/smart-cache',

@@ -1,0 +1,53 @@
+---
+title: Global search and command palette
+description: Find Parseable resources, reopen recent work, and start common actions from one place.
+---
+
+Global search is also Parseable's command palette. Use it to find resources, return to recently visited pages, navigate between workspaces, or start a common action without moving through the sidebar.
+
+## Open global search
+
+Use either method:
+
+- Select **Search** at the top of the sidebar.
+- Press **Command K** on macOS or **Ctrl K** on Windows and Linux.
+
+The keyboard shortcut is ignored while the cursor is in an input, text area, selectable field, or other editable control.
+
+## Before you enter a search
+
+With fewer than three characters entered, the palette shows:
+
+- recently visited resources;
+- actions to create an alert, dashboard, or Keystone;
+- quick navigation to Logs, Metrics, Traces, Dashboards, Reports, Alerts, Errors, Datasets, SQL editor, Settings, and other available pages.
+
+Telemetry navigation uses an available dataset for the selected signal. A Logs, Metrics, or Traces shortcut is omitted when there is no matching dataset.
+
+## Search resources
+
+Enter at least three characters to search datasets, dashboards, alerts, and saved filters. Results also include matching recent items, actions, and navigation commands.
+
+Use the tabs to narrow results to **Datasets**, **Filters**, or **Alerts**. The **All** tab also contains dashboards and command results.
+
+Selecting a result performs the appropriate action:
+
+- a dataset opens its Logs, Metrics, or Traces exploration page;
+- a dashboard or alert opens its detail page;
+- a saved filter restores its query and, when saved, its time range;
+- an action or navigation command opens the target workflow.
+
+Search runs in your current tenant and signed-in session. Dataset, alert, and saved-filter results are limited by the access available to that session.
+
+## Keyboard navigation
+
+You can operate the palette without a mouse:
+
+| Key | Action |
+| --- | --- |
+| Up or Down arrow | Move through visible results. |
+| Enter | Open the selected result or run the selected command. |
+| Tab | Cycle through All, Datasets, Filters, and Alerts. |
+| Escape | Close the palette. |
+
+The palette closes after a result is selected.

@@ -5,44 +5,82 @@ description: Assign tenant-scoped roles to groups of users in Parseable Enterpri
 
 <OfferingPills enterprise className="mb-4" />
 
-User groups simplify access management by assigning roles to a collection of native or OAuth users. Members inherit the group's roles in addition to roles assigned directly to their accounts.
+User groups let administrators manage access for a collection of native and OAuth users. A member inherits the group's roles in addition to roles assigned directly to the member's account.
 
 Groups are tenant-scoped. A group, its members, and its roles must belong to the same tenant.
 
-## Manage groups in Prism
+## Open group management
 
-Open **Settings** > **Team** > **Groups**, or go directly to `/settings/team/groups`.
+Open **Settings** > **Access management** > **Groups**. The Groups page is visible only to an account with group-management access.
 
-From this page you can:
+## Create a group
 
-- create a group with initial users and roles;
-- search and inspect existing groups;
-- add or remove members;
-- add or remove roles;
-- delete an empty group.
+1. Select **Add group**.
+2. Enter a unique group name. Names can contain letters, numbers, underscores, and hyphens.
+3. Select the initial roles. This selection can be empty and updated later.
+4. Select the initial users. This selection can also be empty.
+5. Select **Create Group**.
 
-The signed-in user must have permission to manage groups. Prism hides group management when the account lacks group access.
+Both native and OAuth users can be selected. Prism preserves the correct identity type when adding the membership.
 
-## Effective access
+## Add or remove users
 
-When Parseable authorizes a request, it combines applicable direct role assignments with roles inherited from group membership. Removing a user or role from a group removes that inherited access but does not remove roles assigned directly to the user.
+To add members from the Groups page:
 
-Group roles can include normal user-defined roles and the server-managed `__global_ingestor__` and `__global_querier__` roles. Other internal roles cannot be assigned to groups. A protected super administrator cannot be added as a group member.
+1. Open the group's action menu.
+2. Select **Add users**.
+3. Select one or more users and confirm.
 
-For dataset-specific access, create a role with the required privileges and assign that role to the group. A Reader privilege can also reference a reusable [row-level security policy](/docs/enterprise/row-level-security).
+To remove a member, select the close control on the user's badge and type the user name to confirm.
 
-## Native and OAuth users
+You can also manage membership from **Settings** > **Access management** > **Users**:
 
-Groups can contain both types of users:
+- select **Assign group** to add a user to a group;
+- select the close control on a group badge to remove the membership.
 
-- **Native users** are identified by their Parseable user ID.
-- **OAuth users** are identified by the stable subject provided by the identity provider.
+Removing a user from a group removes only access inherited from that group. Direct roles and roles inherited from other groups remain effective.
 
-OIDC group-to-role mapping is separate from Parseable user groups. See [OpenID Connect](/docs/user-guide/openid) when roles should be synchronized directly from identity-provider claims.
+## Add or remove roles
 
-Remove every member before deleting a group. Parseable rejects deletion while the group still contains users.
+1. Open the group's action menu.
+2. Select **Add roles**.
+3. Select one or more roles and confirm.
 
-Changes are persisted in tenant metadata and synchronized across Enterprise cluster nodes.
+Select the close control on a role badge to remove it. Access changes apply to every current group member.
 
-See [RBAC](/docs/user-guide/rbac) for role and privilege definitions.
+For dataset-specific access, first create a role with the required privilege and datasets, then assign it to the group. An Enterprise Reader role can also reference a [row-level security policy](/docs/enterprise/row-level-security).
 
+Group roles can include normal user-defined roles and the server-managed `__global_ingestor__` and `__global_querier__` roles. Other protected internal roles cannot be assigned to a group.
+
+## Understand effective access
+
+Parseable combines direct role assignments and every applicable group role. Access is additive:
+
+- removing a direct role does not remove the same access inherited from a group;
+- removing a group role does not remove the same access granted directly or by another group;
+- an unrestricted grant to a dataset takes precedence over the practical restriction expected from an RLS-enabled role.
+
+Review both the user's direct role badges and group badges when troubleshooting unexpected access.
+
+## Native users, OAuth users, and OIDC groups
+
+Parseable user groups can contain:
+
+- **Native users**, whose credentials are managed by Parseable;
+- **OAuth users**, whose stable identity comes from the configured provider.
+
+OIDC group-to-role mapping is separate from Parseable user groups. Use [OpenID Connect](/docs/user-guide/openid) when roles should be synchronized directly from identity-provider claims.
+
+A protected super administrator cannot be added as a group member.
+
+## Delete a group
+
+A group cannot be deleted while it contains users. Remove every member, then:
+
+1. Open the group's action menu.
+2. Select **Delete group**.
+3. Type the group name to confirm.
+
+Deleting a group removes the group assignment. It does not delete its users or roles. Group names cannot be renamed; create a replacement group and move the assignments when a different name is required.
+
+See [RBAC](/user-guide/rbac) for role creation and privilege definitions.

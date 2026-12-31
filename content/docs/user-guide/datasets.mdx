@@ -1,0 +1,83 @@
+---
+title: Dataset administration
+description: Create, inspect, configure, and remove telemetry datasets in Parseable.
+---
+
+Datasets are queryable containers for logs, metrics, or traces. The **Datasets** page gives you one place to review ingestion and storage, inspect dataset configuration, and manage its lifecycle. The actions you can perform depend on your assigned permissions.
+
+## Browse datasets
+
+Open **Datasets** from the sidebar.
+
+Use the **All Datasets**, **Logs**, **Metrics**, and **Traces** tabs to filter by telemetry type. Search by name when the list is long. Column headers can sort the list by name, ingestion, storage, partition field, retention, and other available attributes.
+
+Each row shows:
+
+- the dataset name and telemetry type;
+- total ingested and stored data;
+- compression percentage when enough data is available;
+- ingestion activity over the last hour;
+- time and custom partition fields;
+- retention;
+- Smart Cache status when the feature is available.
+
+Select the dataset name to explore its telemetry. Select the settings control at the end of the row to administer it.
+
+## Create a dataset
+
+Dataset creation is part of the **Ingest telemetry** workflow:
+
+1. Open **Ingest telemetry**.
+2. Select a source or choose the dataset creation flow.
+3. Enter a unique dataset name containing letters, numbers, underscores, or hyphens.
+4. Select **Logs**, **Metrics**, or **Traces**.
+5. Choose whether the dataset accepts OpenTelemetry data.
+6. For non-OpenTelemetry data, choose a static or dynamic schema.
+7. Configure an optional custom partition field and finish the workflow.
+
+OpenTelemetry datasets use automatic schema detection for their selected signal. When a compatible OpenTelemetry dataset already exists, Prism lets you use it or deliberately create another one.
+
+### Static and dynamic schemas
+
+A static schema defines fields and types before ingestion. You can enter fields manually or upload or paste representative JSON and select **Detect fields**. Static schemas provide strict consistency, and the schema type cannot be changed after creation.
+
+A dynamic schema adds fields as Parseable observes incoming records. Use it when the event shape is expected to evolve and strict up-front validation is not required.
+
+For schema concepts and supported field types, see [Data model](/key-concepts/data-model). For distributed dynamic-schema ingestion, see [Coordinated schema resolution](/self-hosted/distributed-schema-resolution).
+
+## Manage a dataset
+
+Open the dataset's settings panel to review or change:
+
+- schema type;
+- time partition duration where applicable;
+- custom partition field;
+- dataset tags;
+- Smart Cache configuration when available;
+- retention policy;
+- creation time and first-event time;
+- ingestion statistics and detected sources.
+
+Use **View logs**, **View metrics**, or **View traces** to move from administration to the corresponding exploration page.
+
+### Retention
+
+Retention controls how long data remains available. Review the impact before shortening a policy because data outside the new duration becomes eligible for deletion. See [Retention](/user-guide/retention).
+
+### Smart Cache
+
+Smart Cache keeps eligible recent data on faster local storage. See [Smart Cache](/user-guide/smart-cache) for availability, capacity, and operational guidance.
+
+### Tags
+
+Tags classify datasets for workflows that discover specific telemetry. Add only tags understood by the feature you are configuring; changing a tag does not transform existing records.
+
+## Delete a dataset
+
+From the dataset settings panel, select **Delete dataset** and enter the requested confirmation value.
+
+<Callout type="warn">
+Deleting a dataset removes its stored telemetry and configuration. Confirm that ingestion has stopped and that dashboards, alerts, reports, and saved queries no longer depend on it.
+</Callout>
+
+Dataset deletion runs asynchronously. Large datasets may remain visible briefly while the operation completes, and interrupted deletion work resumes after a server restart.

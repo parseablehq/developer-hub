@@ -1,0 +1,35 @@
+---
+title: User preferences
+description: Configure user-specific display and analysis defaults in Parseable.
+---
+
+User preferences are saved for your account and restored when you sign in again. They apply across supported Parseable pages without changing settings for other users in the tenant.
+
+Open **Settings** > **My preferences**.
+
+## Default timezone
+
+The default timezone controls how dates and timestamps are displayed across charts, tables, time pickers, and query workflows.
+
+Select a timezone from **Default timezone**. Parseable saves the change immediately. You can still choose a different timezone from an individual telemetry page when an investigation needs another view.
+
+Changing the display timezone does not rewrite stored timestamps or telemetry data.
+
+## Trace heatmap error tolerance
+
+The trace heatmap uses an error tolerance percentage to decide when a cell should be highlighted in red.
+
+Enter a value from `0` to `100`. The preference is saved when you press Enter or leave the field.
+
+- A lower value highlights cells with a smaller proportion of errors.
+- A higher value requires a larger error proportion before a cell turns red.
+
+This changes heatmap highlighting only. It does not filter traces, change error counts, or affect ingestion.
+
+See [Explore traces](/user-guide/traces#traces-view) for the heatmap and trace-list workflow.
+
+## Time-series models
+
+Cloud and Enterprise users can also manage local forecasting models from **My preferences**. Model availability and download state affect forecasting features, not the timezone or trace settings above.
+
+See [Forecast model management](/enterprise/forecast-model-management) for model storage, lifecycle, and deployment requirements.
